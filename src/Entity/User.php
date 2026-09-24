@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\Roles;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -25,12 +26,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180, unique: true)]
     private ?string $userEmail = null;
 
-    /**
-     * @var list<string> The user roles
-     */
-    #[ORM\Column]
-    private array $roles = [];
-
+    #[ORM\Column(type: 'string', enumType: Roles::class)]
+    private Roles $roles = Roles::ROLE_PLAYER;
     /**
      * @var string The hashed password
      */
@@ -92,8 +89,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        // guarantee every user at least has ROLE_USER
+        $roles = [$this->roles->value];
+        // Garantit qu'un utilisateur a au moins ROLE_USER si nécessaire
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
@@ -104,7 +101,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function setRoles(array $roles): static
     {
-        $this->roles = $roles;
+        if (!empty($roles[0])) {
+            // Conversion de la string en instance de l'Enum Roles
+            $this->roles = Roles::from($roles[0]);
+        }
 
         return $this;
     }
