@@ -1,0 +1,15 @@
+parameters:
+    level: 6
+    paths:
+        - bin/
+        - config/
+        - public/
+        - src/
+        - tests/
+    ignoreErrors:
+        -
+            identifier: function.alreadyNarrowedType
+            path: tests/bootstrap.php
+        -
+            identifier: method.unused
+            path: src/Kernel.php
