@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\ChoiceRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: ChoiceRepository::class)]
+#[ApiResource]
+class Choice
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $choiceLabel = null;
+
+    #[ORM\Column]
+    private ?bool $isCorrect = null;
+
+    #[ORM\Column]
+    private ?int $choicePosition = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getChoiceLabel(): ?string
+    {
+        return $this->choiceLabel;
+    }
+
+    public function setChoiceLabel(string $choiceLabel): static
+    {
+        $this->choiceLabel = $choiceLabel;
+
+        return $this;
+    }
+
+    public function isCorrect(): ?bool
+    {
+        return $this->isCorrect;
+    }
+
+    public function setIsCorrect(bool $isCorrect): static
+    {
+        $this->isCorrect = $isCorrect;
+
+        return $this;
+    }
+
+    public function getChoicePosition(): ?int
+    {
+        return $this->choicePosition;
+    }
+
+    public function setChoicePosition(int $choicePosition): static
+    {
+        $this->choicePosition = $choicePosition;
+
+        return $this;
+    }
+}
