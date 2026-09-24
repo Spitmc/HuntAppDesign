@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\IncludeToRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: IncludeToRepository::class)]
+#[ORM\UniqueConstraint(name: 'unique_hunt_riddle', columns: ['hunt_id', 'riddle_id'])]
+#[ORM\UniqueConstraint(name: 'unique_hunt_position', columns: ['hunt_id', 'riddle_position'])]
+#[ApiResource]
+class IncludeTo
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?int $riddlePosition = null;
+
+    #[ORM\ManyToOne(inversedBy: 'includeTos')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Hunt $hunt = null;
+
+    #[ORM\ManyToOne(inversedBy: 'includeTos')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Riddle $riddle = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getRiddlePosition(): ?int
+    {
+        return $this->riddlePosition;
+    }
+
+    public function setRiddlePosition(int $riddlePosition): static
+    {
+        $this->riddlePosition = $riddlePosition;
+
+        return $this;
+    }
+
+    public function getHunt(): ?Hunt
+    {
+        return $this->hunt;
+    }
+
+    public function setHunt(?Hunt $hunt): static
+    {
+        $this->hunt = $hunt;
+
+        return $this;
+    }
+
+    public function getRiddle(): ?Riddle
+    {
+        return $this->riddle;
+    }
+
+    public function setRiddle(?Riddle $riddle): static
+    {
+        $this->riddle = $riddle;
+
+        return $this;
+    }
+}
