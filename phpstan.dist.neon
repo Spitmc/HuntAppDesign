@@ -13,3 +13,7 @@ parameters:
         -
             identifier: method.unused
             path: src/Kernel.php
+
+        -
+            identifier: property.unusedType
+            path: src/Entity/
