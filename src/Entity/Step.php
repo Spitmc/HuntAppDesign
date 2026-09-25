@@ -5,6 +5,7 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\StepRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StepRepository::class)]
 #[ApiResource]
@@ -22,6 +23,7 @@ class Step
     private ?\DateTimeImmutable $solvedAt = null;
 
     #[ORM\Column]
+    #[Assert\PositiveOrZero]
     private ?int $attemptCount = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
