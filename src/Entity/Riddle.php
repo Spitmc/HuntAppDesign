@@ -61,10 +61,23 @@ class Riddle
     #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
     private ?riddleTypeEnum $riddleType = null;
 
+    #[ORM\ManyToOne(inversedBy: 'riddles')]
+    private ?Location $location = null;
+
+    #[ORM\ManyToOne(inversedBy: 'ridlles')]
+    private ?Hunt $hunt = null;
+
+    /**
+     * @var Collection<int, Choice>
+     */
+    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle')]
+    private Collection $choices;
+
     public function __construct()
     {
         $this->includeTos = new ArrayCollection();
         $this->steps = new ArrayCollection();
+        $this->choices = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -236,6 +249,60 @@ class Riddle
     public function setRiddleType(riddleTypeEnum $riddleType): static
     {
         $this->riddleType = $riddleType;
+
+        return $this;
+    }
+
+    public function getLocation(): ?Location
+    {
+        return $this->location;
+    }
+
+    public function setLocation(?Location $location): static
+    {
+        $this->location = $location;
+
+        return $this;
+    }
+
+    public function getHunt(): ?Hunt
+    {
+        return $this->hunt;
+    }
+
+    public function setHunt(?Hunt $hunt): static
+    {
+        $this->hunt = $hunt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Choice>
+     */
+    public function getChoices(): Collection
+    {
+        return $this->choices;
+    }
+
+    public function addChoice(Choice $choice): static
+    {
+        if (!$this->choices->contains($choice)) {
+            $this->choices->add($choice);
+            $choice->setRiddle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeChoice(Choice $choice): static
+    {
+        if ($this->choices->removeElement($choice)) {
+            // set the owning side to null (unless already changed)
+            if ($choice->getRiddle() === $this) {
+                $choice->setRiddle(null);
+            }
+        }
 
         return $this;
     }
