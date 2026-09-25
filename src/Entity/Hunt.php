@@ -50,9 +50,32 @@ class Hunt
     #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'hunt')]
     private Collection $includeTos;
 
+    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    private ?User $participant = null;
+
+    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    private ?Team $team = null;
+
+    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    private ?Location $location = null;
+
+    /**
+     * @var Collection<int, Run>
+     */
+    #[ORM\OneToMany(targetEntity: Run::class, mappedBy: 'hunt')]
+    private Collection $runs;
+
+    /**
+     * @var Collection<int, Riddle>
+     */
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt')]
+    private Collection $riddles;
+
     public function __construct()
     {
         $this->includeTos = new ArrayCollection();
+        $this->runs = new ArrayCollection();
+        $this->riddles = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -180,6 +203,102 @@ class Hunt
             // set the owning side to null (unless already changed)
             if ($includeTo->getHunt() === $this) {
                 $includeTo->setHunt(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getParticipant(): ?User
+    {
+        return $this->participant;
+    }
+
+    public function setParticipant(?User $participant): static
+    {
+        $this->participant = $participant;
+
+        return $this;
+    }
+
+    public function getTeam(): ?Team
+    {
+        return $this->team;
+    }
+
+    public function setTeam(?Team $team): static
+    {
+        $this->team = $team;
+
+        return $this;
+    }
+
+    public function getLocation(): ?Location
+    {
+        return $this->location;
+    }
+
+    public function setLocation(?Location $location): static
+    {
+        $this->location = $location;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Run>
+     */
+    public function getRuns(): Collection
+    {
+        return $this->runs;
+    }
+
+    public function addRun(Run $run): static
+    {
+        if (!$this->runs->contains($run)) {
+            $this->runs->add($run);
+            $run->setHunt($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRun(Run $run): static
+    {
+        if ($this->runs->removeElement($run)) {
+            // set the owning side to null (unless already changed)
+            if ($run->getHunt() === $this) {
+                $run->setHunt(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Riddle>
+     */
+    public function getRiddles(): Collection
+    {
+        return $this->riddles;
+    }
+
+    public function addRidlle(Riddle $ridlle): static
+    {
+        if (!$this->riddles->contains($ridlle)) {
+            $this->riddles->add($ridlle);
+            $ridlle->setHunt($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRidlle(Riddle $ridlle): static
+    {
+        if ($this->riddles->removeElement($ridlle)) {
+            // set the owning side to null (unless already changed)
+            if ($ridlle->getHunt() === $this) {
+                $ridlle->setHunt(null);
             }
         }
 
