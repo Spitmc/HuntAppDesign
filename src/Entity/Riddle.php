@@ -3,10 +3,12 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use App\Enum\riddleTypeEnum;
 use App\Repository\RiddleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RiddleRepository::class)]
 #[ApiResource]
@@ -27,6 +29,7 @@ class Riddle
     private ?string $riddleHint = null;
 
     #[ORM\Column]
+    #[Assert\PositiveOrZero]
     private ?int $riddlePoints = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -36,9 +39,11 @@ class Riddle
     private ?string $expectedAnswer = null;
 
     #[ORM\Column]
+    #[Assert\Range(min: 5, max: 500)]
     private ?int $toleranceRadiusMeters = null;
 
     #[ORM\Column]
+    #[Assert\Positive]
     private ?int $riddleEstimatedMinutes = null;
 
     /**
@@ -47,9 +52,19 @@ class Riddle
     #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'riddle')]
     private Collection $includeTos;
 
+    /**
+     * @var Collection<int, Step>
+     */
+    #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'riddle')]
+    private Collection $steps;
+
+    #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
+    private ?riddleTypeEnum $riddleType = null;
+
     public function __construct()
     {
         $this->includeTos = new ArrayCollection();
+        $this->steps = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -179,6 +194,48 @@ class Riddle
                 $includeTo->setRiddle(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Step>
+     */
+    public function getSteps(): Collection
+    {
+        return $this->steps;
+    }
+
+    public function addStep(Step $step): static
+    {
+        if (!$this->steps->contains($step)) {
+            $this->steps->add($step);
+            $step->setRiddle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStep(Step $step): static
+    {
+        if ($this->steps->removeElement($step)) {
+            // set the owning side to null (unless already changed)
+            if ($step->getRiddle() === $this) {
+                $step->setRiddle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getRiddleType(): ?string
+    {
+        return $this->riddleType->value;
+    }
+
+    public function setRiddleType(riddleTypeEnum $riddleType): static
+    {
+        $this->riddleType = $riddleType;
 
         return $this;
     }
