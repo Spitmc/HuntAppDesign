@@ -35,6 +35,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 180,
         maxMessage: 'The email address is too long.'
     )]
+    #[Groups(['user:read:self', 'user:write'])]
     private ?string $userEmail = null;
 
     #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
