@@ -26,6 +26,9 @@ class Choice
     #[Assert\GreaterThanOrEqual(1)]
     private ?int $choicePosition = null;
 
+    #[ORM\ManyToOne(inversedBy: 'choices')]
+    private ?Riddle $riddle = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -63,6 +66,18 @@ class Choice
     public function setChoicePosition(int $choicePosition): static
     {
         $this->choicePosition = $choicePosition;
+
+        return $this;
+    }
+
+    public function getRiddle(): ?Riddle
+    {
+        return $this->riddle;
+    }
+
+    public function setRiddle(?Riddle $riddle): static
+    {
+        $this->riddle = $riddle;
 
         return $this;
     }
