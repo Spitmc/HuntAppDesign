@@ -7,6 +7,7 @@ use App\Repository\RunRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RunRepository::class)]
 #[ApiResource]
@@ -27,6 +28,7 @@ class Run
     private ?string $runStatus = null;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero]
     private ?int $finalScore = null;
 
     /**
