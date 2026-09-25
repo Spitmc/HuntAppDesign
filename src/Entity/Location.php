@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\LocationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -27,6 +29,24 @@ class Location
 
     #[ORM\Column(type: Types::BLOB)]
     private mixed $locationImage = null;
+
+    /**
+     * @var Collection<int, Hunt>
+     */
+    #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'location')]
+    private Collection $hunts;
+
+    /**
+     * @var Collection<int, Riddle>
+     */
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'location')]
+    private Collection $riddles;
+
+    public function __construct()
+    {
+        $this->hunts = new ArrayCollection();
+        $this->riddles = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -77,6 +97,66 @@ class Location
     public function setLocationImage(mixed $locationImage): static
     {
         $this->locationImage = $locationImage;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Hunt>
+     */
+    public function getHunts(): Collection
+    {
+        return $this->hunts;
+    }
+
+    public function addHunt(Hunt $hunt): static
+    {
+        if (!$this->hunts->contains($hunt)) {
+            $this->hunts->add($hunt);
+            $hunt->setLocation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeHunt(Hunt $hunt): static
+    {
+        if ($this->hunts->removeElement($hunt)) {
+            // set the owning side to null (unless already changed)
+            if ($hunt->getLocation() === $this) {
+                $hunt->setLocation(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Riddle>
+     */
+    public function getRiddles(): Collection
+    {
+        return $this->riddles;
+    }
+
+    public function addRiddle(Riddle $riddle): static
+    {
+        if (!$this->riddles->contains($riddle)) {
+            $this->riddles->add($riddle);
+            $riddle->setLocation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRiddle(Riddle $riddle): static
+    {
+        if ($this->riddles->removeElement($riddle)) {
+            // set the owning side to null (unless already changed)
+            if ($riddle->getLocation() === $this) {
+                $riddle->setLocation(null);
+            }
+        }
 
         return $this;
     }
