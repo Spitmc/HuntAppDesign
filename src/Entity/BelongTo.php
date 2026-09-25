@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\teamRolesEnum;
 use App\Repository\BelongToRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -14,8 +15,8 @@ class BelongTo
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 20)]
-    private ?string $teamRole = null;
+    #[ORM\Column(type: 'string', enumType: teamRolesEnum::class)]
+    private ?teamRolesEnum $teamRole = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $joinedAt = null;
@@ -38,10 +39,10 @@ class BelongTo
 
     public function getTeamRole(): ?string
     {
-        return $this->teamRole;
+        return $this->teamRole?->value;
     }
 
-    public function setTeamRole(string $teamRole): static
+    public function setTeamRole(teamRolesEnum $teamRole): static
     {
         $this->teamRole = $teamRole;
 
