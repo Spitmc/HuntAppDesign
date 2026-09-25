@@ -5,6 +5,7 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\ChoiceRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ChoiceRepository::class)]
 #[ApiResource]
@@ -22,6 +23,7 @@ class Choice
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
+    #[Assert\GreaterThanOrEqual(1)]
     private ?int $choicePosition = null;
 
     public function getId(): ?int
