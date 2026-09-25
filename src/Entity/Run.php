@@ -37,6 +37,12 @@ class Run
     #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'run', orphanRemoval: true)]
     private Collection $steps;
 
+    #[ORM\ManyToOne(inversedBy: 'runs')]
+    private ?User $player = null;
+
+    #[ORM\ManyToOne(inversedBy: 'runs')]
+    private ?Hunt $hunt = null;
+
     public function __construct()
     {
         $this->steps = new ArrayCollection();
@@ -121,6 +127,30 @@ class Run
                 $step->setRun(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getPlayer(): ?User
+    {
+        return $this->player;
+    }
+
+    public function setPlayer(?User $player): static
+    {
+        $this->player = $player;
+
+        return $this;
+    }
+
+    public function getHunt(): ?Hunt
+    {
+        return $this->hunt;
+    }
+
+    public function setHunt(?Hunt $hunt): static
+    {
+        $this->hunt = $hunt;
 
         return $this;
     }
