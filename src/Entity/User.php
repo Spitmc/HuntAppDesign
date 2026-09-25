@@ -64,11 +64,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: BeFriend::class, mappedBy: 'addressee', orphanRemoval: true)]
     private Collection $addressed;
 
+    /**
+     * @var Collection<int, Message>
+     */
+    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'Sender')]
+    private Collection $messages;
+
+    /**
+     * @var Collection<int, Hunt>
+     */
+    #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'participant')]
+    private Collection $hunts;
+
+    /**
+     * @var Collection<int, Run>
+     */
+    #[ORM\OneToMany(targetEntity: Run::class, mappedBy: 'player')]
+    private Collection $runs;
+
+    /**
+     * @var Collection<int, PrivateMessage>
+     */
+    #[ORM\OneToMany(targetEntity: PrivateMessage::class, mappedBy: 'sender')]
+    private Collection $privatesMessages;
+
     public function __construct()
     {
         $this->belongTos = new ArrayCollection();
         $this->requested = new ArrayCollection();
         $this->addressed = new ArrayCollection();
+        $this->messages = new ArrayCollection();
+        $this->hunts = new ArrayCollection();
+        $this->runs = new ArrayCollection();
+        $this->privatesMessages = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -281,6 +309,126 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($addressed->getAddressee() === $this) {
                 $addressed->setAddressee(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Message>
+     */
+    public function getMessages(): Collection
+    {
+        return $this->messages;
+    }
+
+    public function addMessage(Message $message): static
+    {
+        if (!$this->messages->contains($message)) {
+            $this->messages->add($message);
+            $message->setSender($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMessage(Message $message): static
+    {
+        if ($this->messages->removeElement($message)) {
+            // set the owning side to null (unless already changed)
+            if ($message->getSender() === $this) {
+                $message->setSender(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Hunt>
+     */
+    public function getHunts(): Collection
+    {
+        return $this->hunts;
+    }
+
+    public function addHunt(Hunt $hunt): static
+    {
+        if (!$this->hunts->contains($hunt)) {
+            $this->hunts->add($hunt);
+            $hunt->setParticipant($this);
+        }
+
+        return $this;
+    }
+
+    public function removeHunt(Hunt $hunt): static
+    {
+        if ($this->hunts->removeElement($hunt)) {
+            // set the owning side to null (unless already changed)
+            if ($hunt->getParticipant() === $this) {
+                $hunt->setParticipant(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Run>
+     */
+    public function getRuns(): Collection
+    {
+        return $this->runs;
+    }
+
+    public function addRun(Run $run): static
+    {
+        if (!$this->runs->contains($run)) {
+            $this->runs->add($run);
+            $run->setPlayer($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRun(Run $run): static
+    {
+        if ($this->runs->removeElement($run)) {
+            // set the owning side to null (unless already changed)
+            if ($run->getPlayer() === $this) {
+                $run->setPlayer(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PrivateMessage>
+     */
+    public function getPrivatesMessages(): Collection
+    {
+        return $this->privatesMessages;
+    }
+
+    public function addPrivatesMessage(PrivateMessage $privatesMessage): static
+    {
+        if (!$this->privatesMessages->contains($privatesMessage)) {
+            $this->privatesMessages->add($privatesMessage);
+            $privatesMessage->setSender($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrivatesMessage(PrivateMessage $privatesMessage): static
+    {
+        if ($this->privatesMessages->removeElement($privatesMessage)) {
+            // set the owning side to null (unless already changed)
+            if ($privatesMessage->getSender() === $this) {
+                $privatesMessage->setSender(null);
             }
         }
 
