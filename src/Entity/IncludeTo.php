@@ -5,6 +5,7 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\IncludeToRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IncludeToRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_hunt_riddle', columns: ['hunt_id', 'riddle_id'])]
@@ -18,6 +19,7 @@ class IncludeTo
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Assert\GreaterThanOrEqual(1)]
     private ?int $riddlePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
