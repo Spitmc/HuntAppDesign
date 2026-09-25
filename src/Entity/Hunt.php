@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use App\Enum\difficultyEnum;
+use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -24,8 +26,8 @@ class Hunt
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $huntDescription = null;
 
-    #[ORM\Column(length: 20)]
-    private ?string $huntStatus = null;
+    #[ORM\Column(type: 'string', enumType: huntStatusEnum::class)]
+    private ?huntStatusEnum $huntStatus = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $huntCreatedAt = null;
@@ -36,8 +38,8 @@ class Hunt
     #[ORM\Column]
     private ?int $huntEstimatedMinutes = null;
 
-    #[ORM\Column(length: 20)]
-    private ?string $difficultyLevel = null;
+    #[ORM\Column(type: 'string', nullable: true, enumType: difficultyEnum::class)]
+    private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
     private mixed $coverImage = null;
@@ -82,12 +84,12 @@ class Hunt
         return $this;
     }
 
-    public function getHuntStatus(): ?string
+    public function getHuntStatus(): string
     {
-        return $this->huntStatus;
+        return $this->huntStatus?->value;
     }
 
-    public function setHuntStatus(string $huntStatus): static
+    public function setHuntStatus(huntStatusEnum $huntStatus): static
     {
         $this->huntStatus = $huntStatus;
 
@@ -130,12 +132,12 @@ class Hunt
         return $this;
     }
 
-    public function getDifficultyLevel(): ?string
+    public function getDifficultyLevel(): string
     {
-        return $this->difficultyLevel;
+        return $this->difficultyLevel->value;
     }
 
-    public function setDifficultyLevel(string $difficultyLevel): static
+    public function setDifficultyLevel(difficultyEnum $difficultyLevel): static
     {
         $this->difficultyLevel = $difficultyLevel;
 
