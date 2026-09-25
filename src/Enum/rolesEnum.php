@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
-enum Roles: string
+enum rolesEnum: string
 {
     case ROLE_PLAYER = 'ROLE_PLAYER';
     case ROLE_DESIGNER = 'ROLE_DESIGNER';
