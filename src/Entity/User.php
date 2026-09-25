@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\Enum\Roles;
+use App\Enum\rolesEnum;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -26,8 +26,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180, unique: true)]
     private ?string $userEmail = null;
 
-    #[ORM\Column(type: 'string', enumType: Roles::class)]
-    private Roles $roles = Roles::ROLE_PLAYER;
+    #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
+    private rolesEnum $roles = rolesEnum::ROLE_PLAYER;
     /**
      * @var string The hashed password
      */
@@ -52,9 +52,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180, unique: true)]
     private ?string $userNickname = null;
 
+    /**
+     * @var Collection<int, BeFriend>
+     */
+    #[ORM\OneToMany(targetEntity: BeFriend::class, mappedBy: 'requester', orphanRemoval: true)]
+    private Collection $requested;
+
+    /**
+     * @var Collection<int, BeFriend>
+     */
+    #[ORM\OneToMany(targetEntity: BeFriend::class, mappedBy: 'addressee', orphanRemoval: true)]
+    private Collection $addressed;
+
     public function __construct()
     {
         $this->belongTos = new ArrayCollection();
+        $this->requested = new ArrayCollection();
+        $this->addressed = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -103,7 +117,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!empty($roles[0])) {
             // Conversion de la string en instance de l'Enum Roles
-            $this->roles = Roles::from($roles[0]);
+            $this->roles = rolesEnum::from($roles[0]);
         }
 
         return $this;
@@ -209,6 +223,66 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setUserNickname(string $userNickname): static
     {
         $this->userNickname = $userNickname;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, BeFriend>
+     */
+    public function getRequested(): Collection
+    {
+        return $this->requested;
+    }
+
+    public function addRequested(BeFriend $requested): static
+    {
+        if (!$this->requested->contains($requested)) {
+            $this->requested->add($requested);
+            $requested->setRequester($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRequested(BeFriend $requested): static
+    {
+        if ($this->requested->removeElement($requested)) {
+            // set the owning side to null (unless already changed)
+            if ($requested->getRequester() === $this) {
+                $requested->setRequester(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, BeFriend>
+     */
+    public function getAddressed(): Collection
+    {
+        return $this->addressed;
+    }
+
+    public function addAddressed(BeFriend $addressed): static
+    {
+        if (!$this->addressed->contains($addressed)) {
+            $this->addressed->add($addressed);
+            $addressed->setAddressee($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAddressed(BeFriend $addressed): static
+    {
+        if ($this->addressed->removeElement($addressed)) {
+            // set the owning side to null (unless already changed)
+            if ($addressed->getAddressee() === $this) {
+                $addressed->setAddressee(null);
+            }
+        }
 
         return $this;
     }
