@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -24,6 +25,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
@@ -44,6 +46,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
         maxMessage: 'The last name is too long.'
@@ -52,6 +55,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $userLastName = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
         maxMessage: 'The first name is too long.'
@@ -60,6 +64,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $userFirstName = null;
 
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?\DateTimeImmutable $registeredAt = null;
 
     /**
@@ -69,6 +74,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $belongTos;
 
     #[ORM\Column(length: 180, unique: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $userNickname = null;
 
     /**
