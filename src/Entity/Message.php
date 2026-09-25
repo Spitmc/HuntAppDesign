@@ -21,6 +21,12 @@ class Message
     #[ORM\Column]
     private ?\DateTimeImmutable $sendAt = null;
 
+    #[ORM\ManyToOne(inversedBy: 'messages')]
+    private ?User $Sender = null;
+
+    #[ORM\ManyToOne(inversedBy: 'messages')]
+    private ?Team $team = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -46,6 +52,30 @@ class Message
     public function setSendAt(\DateTimeImmutable $sendAt): static
     {
         $this->sendAt = $sendAt;
+
+        return $this;
+    }
+
+    public function getSender(): ?User
+    {
+        return $this->Sender;
+    }
+
+    public function setSender(?User $Sender): static
+    {
+        $this->Sender = $Sender;
+
+        return $this;
+    }
+
+    public function getTeam(): ?Team
+    {
+        return $this->team;
+    }
+
+    public function setTeam(?Team $team): static
+    {
+        $this->team = $team;
 
         return $this;
     }
