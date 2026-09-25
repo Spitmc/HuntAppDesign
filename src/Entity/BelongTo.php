@@ -2,12 +2,14 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
 use App\Enum\teamRolesEnum;
 use App\Repository\BelongToRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BelongToRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_user_team', columns: ['user_relation_id', 'team_id'])]
+#[ApiResource]
 class BelongTo
 {
     #[ORM\Id]
