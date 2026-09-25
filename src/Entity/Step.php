@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\StepRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: StepRepository::class)]
+#[ApiResource]
+class Step
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $arrivedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $solvedAt = null;
+
+    #[ORM\Column]
+    #[Assert\PositiveOrZero]
+    private ?int $attemptCount = null;
+
+    #[ORM\ManyToOne(inversedBy: 'steps')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Run $run = null;
+
+    #[ORM\ManyToOne(inversedBy: 'steps')]
+    private ?Riddle $riddle = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getArrivedAt(): ?\DateTimeImmutable
+    {
+        return $this->arrivedAt;
+    }
+
+    public function setArrivedAt(?\DateTimeImmutable $arrivedAt): static
+    {
+        $this->arrivedAt = $arrivedAt;
+
+        return $this;
+    }
+
+    public function getSolvedAt(): ?\DateTimeImmutable
+    {
+        return $this->solvedAt;
+    }
+
+    public function setSolvedAt(?\DateTimeImmutable $solvedAt): static
+    {
+        $this->solvedAt = $solvedAt;
+
+        return $this;
+    }
+
+    public function getAttemptCount(): ?int
+    {
+        return $this->attemptCount;
+    }
+
+    public function setAttemptCount(int $attemptCount): static
+    {
+        $this->attemptCount = $attemptCount;
+
+        return $this;
+    }
+
+    public function getRun(): ?Run
+    {
+        return $this->run;
+    }
+
+    public function setRun(?Run $run): static
+    {
+        $this->run = $run;
+
+        return $this;
+    }
+
+    public function getRiddle(): ?Riddle
+    {
+        return $this->riddle;
+    }
+
+    public function setRiddle(?Riddle $riddle): static
+    {
+        $this->riddle = $riddle;
+
+        return $this;
+    }
+}

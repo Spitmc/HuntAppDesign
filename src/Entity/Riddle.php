@@ -1,0 +1,309 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Enum\riddleTypeEnum;
+use App\Repository\RiddleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: RiddleRepository::class)]
+#[ApiResource]
+class Riddle
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 120)]
+    private ?string $riddleTitle = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $riddleStatement = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $riddleHint = null;
+
+    #[ORM\Column]
+    #[Assert\PositiveOrZero]
+    private ?int $riddlePoints = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $riddleImage = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $expectedAnswer = null;
+
+    #[ORM\Column]
+    #[Assert\Range(min: 5, max: 500)]
+    private ?int $toleranceRadiusMeters = null;
+
+    #[ORM\Column]
+    #[Assert\Positive]
+    private ?int $riddleEstimatedMinutes = null;
+
+    /**
+     * @var Collection<int, IncludeTo>
+     */
+    #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'riddle')]
+    private Collection $includeTos;
+
+    /**
+     * @var Collection<int, Step>
+     */
+    #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'riddle')]
+    private Collection $steps;
+
+    #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
+    private ?riddleTypeEnum $riddleType = null;
+
+    #[ORM\ManyToOne(inversedBy: 'riddles')]
+    private ?Location $location = null;
+
+    #[ORM\ManyToOne(inversedBy: 'ridlles')]
+    private ?Hunt $hunt = null;
+
+    /**
+     * @var Collection<int, Choice>
+     */
+    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle')]
+    private Collection $choices;
+
+    public function __construct()
+    {
+        $this->includeTos = new ArrayCollection();
+        $this->steps = new ArrayCollection();
+        $this->choices = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getRiddleTitle(): ?string
+    {
+        return $this->riddleTitle;
+    }
+
+    public function setRiddleTitle(string $riddleTitle): static
+    {
+        $this->riddleTitle = $riddleTitle;
+
+        return $this;
+    }
+
+    public function getRiddleStatement(): ?string
+    {
+        return $this->riddleStatement;
+    }
+
+    public function setRiddleStatement(string $riddleStatement): static
+    {
+        $this->riddleStatement = $riddleStatement;
+
+        return $this;
+    }
+
+    public function getRiddleHint(): ?string
+    {
+        return $this->riddleHint;
+    }
+
+    public function setRiddleHint(?string $riddleHint): static
+    {
+        $this->riddleHint = $riddleHint;
+
+        return $this;
+    }
+
+    public function getRiddlePoints(): ?int
+    {
+        return $this->riddlePoints;
+    }
+
+    public function setRiddlePoints(int $riddlePoints): static
+    {
+        $this->riddlePoints = $riddlePoints;
+
+        return $this;
+    }
+
+    public function getRiddleImage(): ?string
+    {
+        return $this->riddleImage;
+    }
+
+    public function setRiddleImage(?string $riddleImage): static
+    {
+        $this->riddleImage = $riddleImage;
+
+        return $this;
+    }
+
+    public function getExpectedAnswer(): ?string
+    {
+        return $this->expectedAnswer;
+    }
+
+    public function setExpectedAnswer(string $expectedAnswer): static
+    {
+        $this->expectedAnswer = $expectedAnswer;
+
+        return $this;
+    }
+
+    public function getToleranceRadiusMeters(): ?int
+    {
+        return $this->toleranceRadiusMeters;
+    }
+
+    public function setToleranceRadiusMeters(int $toleranceRadiusMeters): static
+    {
+        $this->toleranceRadiusMeters = $toleranceRadiusMeters;
+
+        return $this;
+    }
+
+    public function getRiddleEstimatedMinutes(): ?int
+    {
+        return $this->riddleEstimatedMinutes;
+    }
+
+    public function setRiddleEstimatedMinutes(int $riddleEstimatedMinutes): static
+    {
+        $this->riddleEstimatedMinutes = $riddleEstimatedMinutes;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, IncludeTo>
+     */
+    public function getIncludeTos(): Collection
+    {
+        return $this->includeTos;
+    }
+
+    public function addIncludeTo(IncludeTo $includeTo): static
+    {
+        if (!$this->includeTos->contains($includeTo)) {
+            $this->includeTos->add($includeTo);
+            $includeTo->setRiddle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeIncludeTo(IncludeTo $includeTo): static
+    {
+        if ($this->includeTos->removeElement($includeTo)) {
+            // set the owning side to null (unless already changed)
+            if ($includeTo->getRiddle() === $this) {
+                $includeTo->setRiddle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Step>
+     */
+    public function getSteps(): Collection
+    {
+        return $this->steps;
+    }
+
+    public function addStep(Step $step): static
+    {
+        if (!$this->steps->contains($step)) {
+            $this->steps->add($step);
+            $step->setRiddle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStep(Step $step): static
+    {
+        if ($this->steps->removeElement($step)) {
+            // set the owning side to null (unless already changed)
+            if ($step->getRiddle() === $this) {
+                $step->setRiddle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getRiddleType(): ?string
+    {
+        return $this->riddleType->value;
+    }
+
+    public function setRiddleType(riddleTypeEnum $riddleType): static
+    {
+        $this->riddleType = $riddleType;
+
+        return $this;
+    }
+
+    public function getLocation(): ?Location
+    {
+        return $this->location;
+    }
+
+    public function setLocation(?Location $location): static
+    {
+        $this->location = $location;
+
+        return $this;
+    }
+
+    public function getHunt(): ?Hunt
+    {
+        return $this->hunt;
+    }
+
+    public function setHunt(?Hunt $hunt): static
+    {
+        $this->hunt = $hunt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Choice>
+     */
+    public function getChoices(): Collection
+    {
+        return $this->choices;
+    }
+
+    public function addChoice(Choice $choice): static
+    {
+        if (!$this->choices->contains($choice)) {
+            $this->choices->add($choice);
+            $choice->setRiddle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeChoice(Choice $choice): static
+    {
+        if ($this->choices->removeElement($choice)) {
+            // set the owning side to null (unless already changed)
+            if ($choice->getRiddle() === $this) {
+                $choice->setRiddle(null);
+            }
+        }
+
+        return $this;
+    }
+}

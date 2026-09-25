@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\RunRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: RunRepository::class)]
+#[ApiResource]
+class Run
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $runStartedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $runEndedAt = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $runStatus = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero]
+    private ?int $finalScore = null;
+
+    /**
+     * @var Collection<int, Step>
+     */
+    #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'run', orphanRemoval: true)]
+    private Collection $steps;
+
+    #[ORM\ManyToOne(inversedBy: 'runs')]
+    private ?User $player = null;
+
+    #[ORM\ManyToOne(inversedBy: 'runs')]
+    private ?Hunt $hunt = null;
+
+    public function __construct()
+    {
+        $this->steps = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getRunStartedAt(): ?\DateTimeImmutable
+    {
+        return $this->runStartedAt;
+    }
+
+    public function setRunStartedAt(\DateTimeImmutable $runStartedAt): static
+    {
+        $this->runStartedAt = $runStartedAt;
+
+        return $this;
+    }
+
+    public function getRunEndedAt(): ?\DateTimeImmutable
+    {
+        return $this->runEndedAt;
+    }
+
+    public function setRunEndedAt(?\DateTimeImmutable $runEndedAt): static
+    {
+        $this->runEndedAt = $runEndedAt;
+
+        return $this;
+    }
+
+    public function getRunStatus(): ?string
+    {
+        return $this->runStatus;
+    }
+
+    public function setRunStatus(string $runStatus): static
+    {
+        $this->runStatus = $runStatus;
+
+        return $this;
+    }
+
+    public function getFinalScore(): ?int
+    {
+        return $this->finalScore;
+    }
+
+    public function setFinalScore(?int $finalScore): static
+    {
+        $this->finalScore = $finalScore;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Step>
+     */
+    public function getSteps(): Collection
+    {
+        return $this->steps;
+    }
+
+    public function addStep(Step $step): static
+    {
+        if (!$this->steps->contains($step)) {
+            $this->steps->add($step);
+            $step->setRun($this);
+        }
+
+        return $this;
+    }
+
+    public function removeStep(Step $step): static
+    {
+        if ($this->steps->removeElement($step)) {
+            // set the owning side to null (unless already changed)
+            if ($step->getRun() === $this) {
+                $step->setRun(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getPlayer(): ?User
+    {
+        return $this->player;
+    }
+
+    public function setPlayer(?User $player): static
+    {
+        $this->player = $player;
+
+        return $this;
+    }
+
+    public function getHunt(): ?Hunt
+    {
+        return $this->hunt;
+    }
+
+    public function setHunt(?Hunt $hunt): static
+    {
+        $this->hunt = $hunt;
+
+        return $this;
+    }
+}

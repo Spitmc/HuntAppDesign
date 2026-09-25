@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\LocationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: LocationRepository::class)]
+#[ApiResource]
+class Location
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 120)]
+    private ?string $locationLabel = null;
+
+    #[ORM\Column]
+    private ?int $latitude = null;
+
+    #[ORM\Column]
+    private ?int $longitude = null;
+
+    #[ORM\Column(type: Types::BLOB)]
+    private mixed $locationImage = null;
+
+    /**
+     * @var Collection<int, Hunt>
+     */
+    #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'location')]
+    private Collection $hunts;
+
+    /**
+     * @var Collection<int, Riddle>
+     */
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'location')]
+    private Collection $riddles;
+
+    public function __construct()
+    {
+        $this->hunts = new ArrayCollection();
+        $this->riddles = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getLocationLabel(): ?string
+    {
+        return $this->locationLabel;
+    }
+
+    public function setLocationLabel(string $locationLabel): static
+    {
+        $this->locationLabel = $locationLabel;
+
+        return $this;
+    }
+
+    public function getLatitude(): ?int
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(int $latitude): static
+    {
+        $this->latitude = $latitude;
+
+        return $this;
+    }
+
+    public function getLongitude(): ?int
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(int $longitude): static
+    {
+        $this->longitude = $longitude;
+
+        return $this;
+    }
+
+    public function getLocationImage(): mixed
+    {
+        return $this->locationImage;
+    }
+
+    public function setLocationImage(mixed $locationImage): static
+    {
+        $this->locationImage = $locationImage;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Hunt>
+     */
+    public function getHunts(): Collection
+    {
+        return $this->hunts;
+    }
+
+    public function addHunt(Hunt $hunt): static
+    {
+        if (!$this->hunts->contains($hunt)) {
+            $this->hunts->add($hunt);
+            $hunt->setLocation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeHunt(Hunt $hunt): static
+    {
+        if ($this->hunts->removeElement($hunt)) {
+            // set the owning side to null (unless already changed)
+            if ($hunt->getLocation() === $this) {
+                $hunt->setLocation(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Riddle>
+     */
+    public function getRiddles(): Collection
+    {
+        return $this->riddles;
+    }
+
+    public function addRiddle(Riddle $riddle): static
+    {
+        if (!$this->riddles->contains($riddle)) {
+            $this->riddles->add($riddle);
+            $riddle->setLocation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRiddle(Riddle $riddle): static
+    {
+        if ($this->riddles->removeElement($riddle)) {
+            // set the owning side to null (unless already changed)
+            if ($riddle->getLocation() === $this) {
+                $riddle->setLocation(null);
+            }
+        }
+
+        return $this;
+    }
+}
