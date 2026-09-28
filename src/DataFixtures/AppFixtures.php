@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\Enum\rolesEnum;
 use App\Enum\teamRolesEnum;
 use App\Factory\BelongToFactory;
+use App\Factory\HuntFactory;
 use App\Factory\LocationFactory;
 use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
@@ -41,6 +42,7 @@ class AppFixtures extends Fixture
             ]);
         }
         LocationFactory::createMany(15);
+        HuntFactory::createMany(30);
 
         $manager->flush();
     }
