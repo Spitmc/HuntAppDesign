@@ -39,6 +39,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $userEmail = null;
 
     #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
+    #[Groups(['user:read'])]
     private rolesEnum $roles = rolesEnum::ROLE_PLAYER;
     /**
      * @var string The hashed password
