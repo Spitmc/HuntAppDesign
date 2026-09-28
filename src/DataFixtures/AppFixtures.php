@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\Enum\rolesEnum;
 use App\Enum\teamRolesEnum;
 use App\Factory\BelongToFactory;
+use App\Factory\LocationFactory;
 use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -39,6 +40,7 @@ class AppFixtures extends Fixture
                 'userRelation' => $user,
             ]);
         }
+        LocationFactory::createMany(15);
 
         $manager->flush();
     }
