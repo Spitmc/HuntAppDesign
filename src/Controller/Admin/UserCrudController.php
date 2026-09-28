@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\User;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+
+/**
+ * @extends BaseCrudController<User>
+ */
+class UserCrudController extends BaseCrudController
+{
+    public static function getEntityFqcn(): string
+    {
+        return User::class;
+    }
+
+    public function configureFields(string $pageName): iterable
+    {
+        return [
+            IdField::new('id')->hideOnForm(),
+            TextField::new('user_nickname', 'Pseudo'),
+            TextField::new('user_first_name', 'Prénom'),
+            TextField::new('user_last_name', 'Nom'),
+            EmailField::new('user_email', 'Email'),
+            TextField::new('password', 'Mot de passe')
+                ->setFormType(PasswordType::class)
+                ->onlyOnForms()
+                ->setRequired(false)
+                ->setFormTypeOptions([
+                    'mapped' => false,
+                    'empty_data' => '',
+                    'attr' => ['autocomplete' => 'new-password'],
+                ]),
+            ChoiceField::new('roles')
+                    ->setChoices([
+                        'Utilisateur' => 'ROLE_PLAYER',
+                        'Concepteur' => 'ROLE_DESIGNER',
+                        'Admin' => 'ROLE_ADMIN',
+                        'Suspendu' => 'ROLE_SUSPENDED',
+                    ])
+                    ->allowMultipleChoices()
+                    ->renderAsBadges(),
+        ];
+    }
+}
