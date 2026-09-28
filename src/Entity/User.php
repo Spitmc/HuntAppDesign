@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
@@ -24,6 +25,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
+    #[Assert\NotBlank(message: 'You must provide an email address.')]
+    #[Assert\Email(message: 'This value is not a valid email address.')]
+    #[Assert\Length(
+        max: 180,
+        maxMessage: 'The email address is too long.'
+    )]
     private ?string $userEmail = null;
 
     #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
@@ -35,9 +42,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Assert\Length(
+        max: 80,
+        maxMessage: 'The last name is too long.'
+    )]
+    #[Assert\NotBlank(message: 'You must provide a last name.')]
     private ?string $userLastName = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Assert\Length(
+        max: 80,
+        maxMessage: 'The first name is too long.'
+    )]
+    #[Assert\NotBlank(message: 'You must provide a first name.')]
     private ?string $userFirstName = null;
 
     #[ORM\Column]
@@ -67,7 +84,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Message>
      */
-    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'Sender')]
+    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'sender')]
     private Collection $messages;
 
     /**
@@ -97,6 +114,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->hunts = new ArrayCollection();
         $this->runs = new ArrayCollection();
         $this->privatesMessages = new ArrayCollection();
+        $this->registeredAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
