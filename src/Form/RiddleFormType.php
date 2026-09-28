@@ -73,12 +73,12 @@ class RiddleFormType extends AbstractType
             ])
             ->add('location', EntityType::class, [
                 'class' => Location::class,
-                'choice_label' => 'id',
+                'choice_label' => 'locationLabel',
                 'required' => false,
             ])
             ->add('hunt', EntityType::class, [
                 'class' => Hunt::class,
-                'choice_label' => 'id',
+                'choice_label' => 'huntTitle',
                 'required' => false,
             ])
         ;
