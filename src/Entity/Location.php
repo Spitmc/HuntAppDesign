@@ -32,7 +32,6 @@ class Location
     private ?float $longitude = null;
 
     #[ORM\Column(type: Types::BLOB)]
-    #[Assert\NotNull]
     private mixed $locationImage = null;
 
     /**
