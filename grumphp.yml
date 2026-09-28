@@ -4,6 +4,8 @@ grumphp:
     tasks:
         composer: null
         git_blacklist:
+            ignore_patterns:
+                - /^config\/reference\.php$/
             keywords:
                 - "die("
                 - "var_dump("
