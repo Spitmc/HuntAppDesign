@@ -3,6 +3,8 @@
 namespace App\DataFixtures;
 
 use App\Enum\rolesEnum;
+use App\Enum\teamRolesEnum;
+use App\Factory\BelongToFactory;
 use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -16,7 +18,7 @@ class AppFixtures extends Fixture
             'userEmail' => 'admin@iut-reims.fr',
             'roles' => [rolesEnum::ROLE_ADMIN->value],
         ]);
-        UserFactory::createOne([
+        $designer = UserFactory::createOne([
             'userEmail' => 'designer@iut-reims.fr',
             'roles' => [rolesEnum::ROLE_DESIGNER->value],
         ]);
@@ -24,8 +26,19 @@ class AppFixtures extends Fixture
             'userEmail' => 'player@iut-reims.fr',
             'roles' => [rolesEnum::ROLE_PLAYER->value],
         ]);
-        UserFactory::createMany(50);
-        TeamFactory::createMany(10);
+        $randomUsers = UserFactory::createMany(50);
+        $teams = TeamFactory::createMany(10);
+        BelongToFactory::createOne([
+            'userRelation' => $designer,
+            'team' => $teams[0],
+            'teamRole' => teamRolesEnum::cases()[0],
+        ]);
+
+        foreach ($randomUsers as $user) {
+            BelongToFactory::createOne([
+                'userRelation' => $user,
+            ]);
+        }
 
         $manager->flush();
     }
