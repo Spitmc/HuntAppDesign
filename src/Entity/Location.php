@@ -20,16 +20,16 @@ class Location
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    #[Assert\NotNull]
+    #[Assert\NotBlank]
     private ?string $locationLabel = null;
 
     #[ORM\Column]
-    #[Assert\NotNull]
+    #[Assert\NotBlank]
     #[Assert\Range(min: -90, max: 90)]
     private ?float $latitude = null;
 
     #[ORM\Column]
-    #[Assert\NotNull]
+    #[Assert\NotBlank]
     #[Assert\Range(min: -180, max: 180)]
     private ?float $longitude = null;
 
