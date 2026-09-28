@@ -10,6 +10,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: HuntRepository::class)]
 #[ApiResource]
@@ -21,6 +22,8 @@ class Hunt
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
+    #[Assert\NotBlank]
+    #[Assert\Length(120)]
     private ?string $huntTitle = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -32,13 +35,15 @@ class Hunt
     #[ORM\Column]
     private ?\DateTimeImmutable $huntCreatedAt = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $huntPublishedAt = null;
 
     #[ORM\Column]
+    #[Assert\Positive]
+    #[Assert\NotBlank]
     private ?int $huntEstimatedMinutes = null;
 
-    #[ORM\Column(type: 'string', nullable: true, enumType: difficultyEnum::class)]
+    #[ORM\Column(type: 'string', enumType: difficultyEnum::class)]
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
@@ -107,9 +112,9 @@ class Hunt
         return $this;
     }
 
-    public function getHuntStatus(): string
+    public function getHuntStatus(): ?huntStatusEnum
     {
-        return $this->huntStatus?->value;
+        return $this->huntStatus;
     }
 
     public function setHuntStatus(huntStatusEnum $huntStatus): static
@@ -136,7 +141,7 @@ class Hunt
         return $this->huntPublishedAt;
     }
 
-    public function setHuntPublishedAt(\DateTimeImmutable $huntPublishedAt): static
+    public function setHuntPublishedAt(?\DateTimeImmutable $huntPublishedAt): static
     {
         $this->huntPublishedAt = $huntPublishedAt;
 
@@ -155,9 +160,9 @@ class Hunt
         return $this;
     }
 
-    public function getDifficultyLevel(): string
+    public function getDifficultyLevel(): ?difficultyEnum
     {
-        return $this->difficultyLevel->value;
+        return $this->difficultyLevel;
     }
 
     public function setDifficultyLevel(difficultyEnum $difficultyLevel): static
