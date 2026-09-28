@@ -7,6 +7,7 @@ use App\Enum\riddleTypeEnum;
 use App\Repository\RiddleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -20,30 +21,39 @@ class Riddle
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 120)]
     private ?string $riddleTitle = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
     private ?string $riddleStatement = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     private ?string $riddleHint = null;
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
+    #[Assert\NotNull]
     private ?int $riddlePoints = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $riddleImage = null;
+    #[ORM\Column(type: Types::BLOB, nullable: true)]
+    private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
     private ?string $expectedAnswer = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     #[Assert\Range(min: 5, max: 500)]
     private ?int $toleranceRadiusMeters = null;
 
     #[ORM\Column]
     #[Assert\Positive]
+    #[Assert\NotBlank]
     private ?int $riddleEstimatedMinutes = null;
 
     /**
@@ -59,12 +69,13 @@ class Riddle
     private Collection $steps;
 
     #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
+    #[Assert\NotNull]
     private ?riddleTypeEnum $riddleType = null;
 
     #[ORM\ManyToOne(inversedBy: 'riddles')]
     private ?Location $location = null;
 
-    #[ORM\ManyToOne(inversedBy: 'ridlles')]
+    #[ORM\ManyToOne(inversedBy: 'riddles')]
     private ?Hunt $hunt = null;
 
     /**
@@ -133,12 +144,12 @@ class Riddle
         return $this;
     }
 
-    public function getRiddleImage(): ?string
+    public function getRiddleImage(): mixed
     {
         return $this->riddleImage;
     }
 
-    public function setRiddleImage(?string $riddleImage): static
+    public function setRiddleImage(mixed $riddleImage): static
     {
         $this->riddleImage = $riddleImage;
 
@@ -162,7 +173,7 @@ class Riddle
         return $this->toleranceRadiusMeters;
     }
 
-    public function setToleranceRadiusMeters(int $toleranceRadiusMeters): static
+    public function setToleranceRadiusMeters(?int $toleranceRadiusMeters): static
     {
         $this->toleranceRadiusMeters = $toleranceRadiusMeters;
 
@@ -241,9 +252,9 @@ class Riddle
         return $this;
     }
 
-    public function getRiddleType(): ?string
+    public function getRiddleType(): ?riddleTypeEnum
     {
-        return $this->riddleType->value;
+        return $this->riddleType;
     }
 
     public function setRiddleType(riddleTypeEnum $riddleType): static
