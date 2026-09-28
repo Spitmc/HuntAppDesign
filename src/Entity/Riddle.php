@@ -39,7 +39,7 @@ class Riddle
     #[ORM\Column(length: 255)]
     private ?string $expectedAnswer = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     #[Assert\Range(min: 5, max: 500)]
     private ?int $toleranceRadiusMeters = null;
 
