@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Enum\rolesEnum;
+use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -23,7 +24,8 @@ class AppFixtures extends Fixture
             'userEmail' => 'player@iut-reims.fr',
             'roles' => [rolesEnum::ROLE_PLAYER->value],
         ]);
-        UserFactory::createMany(20);
+        UserFactory::createMany(50);
+        TeamFactory::createMany(10);
 
         $manager->flush();
     }
