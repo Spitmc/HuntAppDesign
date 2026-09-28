@@ -7,6 +7,7 @@ use App\Enum\riddleTypeEnum;
 use App\Repository\RiddleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -32,8 +33,8 @@ class Riddle
     #[Assert\PositiveOrZero]
     private ?int $riddlePoints = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $riddleImage = null;
+    #[ORM\Column(type: Types::BLOB, nullable: true)]
+    private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
     private ?string $expectedAnswer = null;
@@ -133,12 +134,12 @@ class Riddle
         return $this;
     }
 
-    public function getRiddleImage(): ?string
+    public function getRiddleImage(): mixed
     {
         return $this->riddleImage;
     }
 
-    public function setRiddleImage(?string $riddleImage): static
+    public function setRiddleImage(mixed $riddleImage): static
     {
         $this->riddleImage = $riddleImage;
 
