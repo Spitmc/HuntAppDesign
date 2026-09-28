@@ -43,7 +43,6 @@ class RiddleFormType extends AbstractType
             ->add('riddleImage', FileType::class, [
                 'required' => false,
                 'mapped' => false,
-                'invalid_message' => 'This file is not a compatible file type.',
                 'attr' => ['accept' => 'image/jpeg,image/png,image/webp'],
                 'constraints' => [
                     new Image(
