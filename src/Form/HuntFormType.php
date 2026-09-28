@@ -65,7 +65,7 @@ class HuntFormType extends AbstractType
             ])
             ->add('location', EntityType::class, [
                 'class' => Location::class,
-                'choice_label' => 'name',
+                'choice_label' => 'locationLabel',
                 'required' => false,
             ])
         ;
