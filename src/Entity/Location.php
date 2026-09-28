@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: LocationRepository::class)]
 #[ApiResource]
@@ -19,15 +20,19 @@ class Location
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
+    #[Assert\NotNull]
     private ?string $locationLabel = null;
 
     #[ORM\Column]
-    private ?int $latitude = null;
+    #[Assert\NotNull]
+    private ?float $latitude = null;
 
     #[ORM\Column]
-    private ?int $longitude = null;
+    #[Assert\NotNull]
+    private ?float $longitude = null;
 
     #[ORM\Column(type: Types::BLOB)]
+    #[Assert\NotNull]
     private mixed $locationImage = null;
 
     /**
@@ -65,24 +70,24 @@ class Location
         return $this;
     }
 
-    public function getLatitude(): ?int
+    public function getLatitude(): ?float
     {
         return $this->latitude;
     }
 
-    public function setLatitude(int $latitude): static
+    public function setLatitude(float $latitude): static
     {
         $this->latitude = $latitude;
 
         return $this;
     }
 
-    public function getLongitude(): ?int
+    public function getLongitude(): ?float
     {
         return $this->longitude;
     }
 
-    public function setLongitude(int $longitude): static
+    public function setLongitude(float $longitude): static
     {
         $this->longitude = $longitude;
 
