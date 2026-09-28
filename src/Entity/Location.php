@@ -25,10 +25,12 @@ class Location
 
     #[ORM\Column]
     #[Assert\NotNull]
+    #[Assert\Range(min: -90, max: 90)]
     private ?float $latitude = null;
 
     #[ORM\Column]
     #[Assert\NotNull]
+    #[Assert\Range(min: -180, max: 180)]
     private ?float $longitude = null;
 
     #[ORM\Column(type: Types::BLOB)]
