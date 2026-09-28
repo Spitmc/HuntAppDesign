@@ -30,7 +30,10 @@
             <a href="{{ path('app_logout') }}" class="btn btn-outline-danger mt-3">Se déconnecter</a>
 
         {% else %}
-            <p>Veuillez vous <a href="{{ path('app_login') }}">connecter</a> pour accéder à votre espace.</p>
+            <p>
+                Veuillez vous <a href="{{ path('app_login') }}">connecter</a>
+                ou <a href="{{ path('app_register') }}">créer un compte</a> pour accéder au site.
+            </p>
         {% endif %}
     </div>
 {% endblock %}
