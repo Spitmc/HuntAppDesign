@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Chasse au Trésor{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <h1>Bienvenue sur Chasse au Trésor</h1>
+
+        {% if app.user %}
+            <p>Bonjour {{ app.user.userNickname }}, ravi de vous revoir !</p>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Espace Joueur</h5>
+                    <p class="card-text">Retrouvez votre progression et préparez-vous pour la prochaine énigme.</p>
+                    <a href="#" class="btn btn-secondary">Voir mon profil</a>
+                </div>
+            </div>
+
+            {% if is_granted('ROLE_DESIGNER') or is_granted('ROLE_ADMIN') %}
+                <div class="card border-primary mb-4">
+                    <div class="card-body text-primary">
+                        <h5 class="card-title">Espace Concepteur</h5>
+                        <p class="card-text">Accédez au tableau de bord pour créer, modifier ou publier vos chasses au trésor.</p>
+                        <a href="{{ path('admin') }}" class="btn btn-primary">Accéder au Back-Office</a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <a href="{{ path('app_logout') }}" class="btn btn-outline-danger mt-3">Se déconnecter</a>
+
+        {% else %}
+            <p>Veuillez vous <a href="{{ path('app_login') }}">connecter</a> pour accéder à votre espace.</p>
+        {% endif %}
+    </div>
+{% endblock %}
