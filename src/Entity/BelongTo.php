@@ -12,6 +12,7 @@ use App\Enum\teamRolesEnum;
 use App\Repository\BelongToRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BelongToRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_user_team', columns: ['user_relation_id', 'team_id'])]
@@ -36,6 +37,7 @@ class BelongTo
 
     #[ORM\Column(type: 'string', enumType: teamRolesEnum::class)]
     #[Groups(['belong_to:read', 'belong_to:write'])]
+    #[Assert\NotNull(message: 'Le rôle dans l\'équipe est obligatoire.')]
     private ?teamRolesEnum $teamRole = null;
 
     #[ORM\Column]
@@ -49,11 +51,13 @@ class BelongTo
     #[ORM\ManyToOne(inversedBy: 'belongTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['belong_to:read', 'belong_to:write'])]
+    #[Assert\NotNull(message: 'L\'utilisateur est obligatoire.')]
     private ?User $userRelation = null;
 
     #[ORM\ManyToOne(inversedBy: 'belongTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['belong_to:read', 'belong_to:write'])]
+    #[Assert\NotNull(message: 'L\'équipe est obligatoire.')]
     private ?Team $team = null;
 
     public function getId(): ?int
