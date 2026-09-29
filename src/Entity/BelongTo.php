@@ -39,7 +39,7 @@ class BelongTo
     private ?teamRolesEnum $teamRole = null;
 
     #[ORM\Column]
-    #[Groups(['belong_to:read', 'belong_to:write'])]
+    #[Groups(['belong_to:read'])]
     private ?\DateTimeImmutable $joinedAt = null;
 
     #[ORM\Column]
@@ -48,10 +48,12 @@ class BelongTo
 
     #[ORM\ManyToOne(inversedBy: 'belongTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Groups(['belong_to:read', 'belong_to:write'])]
     private ?User $userRelation = null;
 
     #[ORM\ManyToOne(inversedBy: 'belongTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Groups(['belong_to:read', 'belong_to:write'])]
     private ?Team $team = null;
 
     public function getId(): ?int
