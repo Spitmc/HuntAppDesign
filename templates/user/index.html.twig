@@ -4,6 +4,13 @@
 
 {% block body %}
     <div class="container mt-5">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
                 <div class="card shadow-sm border-primary">
@@ -31,11 +38,65 @@
                             <div class="col-sm-8">{{ app.user.registeredAt|date('d/m/Y') }}</div>
                         </div>
 
-                        <div class="mt-4 pt-2 text-center">
+                        <div class="mt-4 pt-3 border-top text-center d-flex flex-column flex-md-row justify-content-md-center gap-2">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                Modifier mes informations
+                            </button>
+                            <a href="#" class="btn btn-outline-danger">Changer de mot de passe</a>
                             <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">Retour à l'accueil</a>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="editProfileModalLabel">Modifier mes informations</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                {{ form_start(form) }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ form_label(form.userFirstName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userFirstName, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userFirstName) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.userLastName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userLastName, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userLastName) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.userNickname, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userNickname, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userNickname) }}
+                    </div>
+
+                    <hr class="my-4">
+                    <p class="small text-muted mb-2">Veuillez entrer votre mot de passe pour confirmer ces changements.</p>
+
+                    <div class="mb-3">
+                        {{ form_label(form.currentPassword, null, {label_attr: {class: 'd-block mb-1 text-danger'}}) }}
+                        {{ form_widget(form.currentPassword, {attr: {class: 'form-control border-danger'}}) }}
+                        <div class="text-danger small mt-1">
+                            {{ form_errors(form.currentPassword) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                </div>
+                {{ form_end(form) }}
+
             </div>
         </div>
     </div>
