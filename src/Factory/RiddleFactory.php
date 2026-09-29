@@ -26,10 +26,11 @@ final class RiddleFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'riddleTitle' => substr(self::faker()->sentence(4), 0, 120),
-            'riddleStatement' => substr(self::faker()->sentence(10), 0, 255),
-            'riddleHint' => self::faker()->boolean() ? substr(self::faker()->sentence(5), 0, 255) : null,
+            'riddleTitle' => self::faker()->text(120),
+            'riddleStatement' => self::faker()->text(255),
+            'riddleHint' => self::faker()->boolean() ? self::faker()->text(255) : null,
             'riddlePoints' => self::faker()->numberBetween(0, 100),
+            'riddleImage' => null,
             'expectedAnswer' => self::faker()->word(),
             'toleranceRadiusMeters' => self::faker()->numberBetween(5, 500),
             'riddleEstimatedMinutes' => self::faker()->numberBetween(1, 30),
