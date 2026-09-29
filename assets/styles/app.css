@@ -1,3 +1,101 @@
+/* ---------- Charte graphique ---------- */
+:root {
+    --chasse-teal: #2dc19f;
+    --chasse-beige: #f0d3b1;
+    --chasse-brown: #b28158;
+    --chasse-teal-dark: #1f8f76;
+
+    --font-title: 'Poppins', sans-serif;
+    --bs-body-font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+
+    /* Couleurs des boutons (par défaut : sur fond clair) */
+    --btn-main: var(--chasse-teal-dark);
+    --btn-on: var(--chasse-beige);
+}
+
 body {
-    background-color: skyblue;
+    background-color: var(--chasse-teal);
+}
+
+/* ---------- Navbar ---------- */
+.navbar.navbar-chasse {
+    background-color: var(--chasse-teal-dark);
+    color: var(--chasse-beige);
+    --bs-navbar-color: var(--chasse-beige);
+    --bs-navbar-brand-color: var(--chasse-beige);
+    --bs-navbar-toggler-border-color: rgb(240 211 177 / 0.5);
+
+    /* Sur la navbar, les boutons inversent leurs couleurs */
+    --btn-main: var(--chasse-beige);
+    --btn-on: var(--chasse-teal-dark);
+}
+
+.navbar-brand {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+}
+
+.navbar-chasse .dropdown-menu {
+    --bs-dropdown-bg: var(--chasse-beige);
+    --bs-dropdown-border-color: var(--chasse-beige);
+    --bs-dropdown-link-color: var(--chasse-teal-dark);
+    --bs-dropdown-link-hover-color: var(--chasse-beige);
+    --bs-dropdown-link-hover-bg: var(--chasse-teal-dark);
+    --bs-dropdown-link-active-color: var(--chasse-beige);
+    --bs-dropdown-link-active-bg: var(--chasse-teal-dark);
+    --bs-dropdown-divider-bg: var(--chasse-brown);
+}
+
+/* ---------- Boutons ---------- */
+.btn-chasse,
+.btn-chasse-outline {
+    --bs-btn-font-family: var(--font-title);
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: 0.6rem;
+
+    --bs-btn-color: var(--btn-on);
+    --bs-btn-bg: var(--btn-main);
+    --bs-btn-border-color: var(--btn-main);
+    --bs-btn-hover-color: var(--btn-on);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--btn-main) 85%, black);
+    --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+    --bs-btn-active-color: var(--btn-on);
+    --bs-btn-active-bg: color-mix(in srgb, var(--btn-main) 75%, black);
+    --bs-btn-active-border-color: var(--bs-btn-active-bg);
+}
+
+/* La variante contour ne change que ce qui diffère */
+.btn-chasse-outline {
+    --bs-btn-color: var(--btn-main);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: var(--btn-main);
+    --bs-btn-active-bg: var(--btn-main);
+}
+
+/* ---------- Page d'accueil ---------- */
+.hero-card {
+    width: 100%;
+    max-width: 800px;
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: var(--chasse-beige);
+    border-radius: 1.5rem;
+}
+
+.hero-title {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    line-height: 1.2;
+    color: var(--chasse-teal-dark);
+}
+
+.hero-title span {
+    color: var(--chasse-brown);
+}
+
+.hero-text {
+    color: #6b4a2f;
 }
