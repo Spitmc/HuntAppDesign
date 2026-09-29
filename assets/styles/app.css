@@ -14,5 +14,34 @@
 }
 
 body {
-    background-color: skyblue;
+    background-color: var(--chasse-teal);
+}
+
+/* ---------- Navbar ---------- */
+.navbar.navbar-chasse {
+    background-color: var(--chasse-teal-dark);
+    color: var(--chasse-beige);
+    --bs-navbar-color: var(--chasse-beige);
+    --bs-navbar-brand-color: var(--chasse-beige);
+    --bs-navbar-toggler-border-color: rgb(240 211 177 / 0.5);
+
+    /* Sur la navbar, les boutons inversent leurs couleurs */
+    --btn-main: var(--chasse-beige);
+    --btn-on: var(--chasse-teal-dark);
+}
+
+.navbar-brand {
+    font-family: var(--font-title);
+    font-weight: 500;
+}
+
+.navbar-chasse .dropdown-menu {
+    --bs-dropdown-bg: var(--chasse-beige);
+    --bs-dropdown-border-color: var(--chasse-beige);
+    --bs-dropdown-link-color: var(--chasse-teal-dark);
+    --bs-dropdown-link-hover-color: var(--chasse-beige);
+    --bs-dropdown-link-hover-bg: var(--chasse-teal-dark);
+    --bs-dropdown-link-active-color: var(--chasse-beige);
+    --bs-dropdown-link-active-bg: var(--chasse-teal-dark);
+    --bs-dropdown-divider-bg: var(--chasse-brown);
 }
