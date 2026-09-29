@@ -1,3 +1,18 @@
+/* ---------- Charte graphique ---------- */
+:root {
+    --chasse-teal: #2dc19f;
+    --chasse-beige: #f0d3b1;
+    --chasse-brown: #b28158;
+    --chasse-teal-dark: #1f8f76;
+
+    --font-title: 'Poppins', sans-serif;
+    --bs-body-font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+
+    /* Couleurs des boutons (par défaut : sur fond clair) */
+    --btn-main: var(--chasse-teal-dark);
+    --btn-on: var(--chasse-beige);
+}
+
 body {
     background-color: skyblue;
 }
