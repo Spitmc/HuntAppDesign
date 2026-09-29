@@ -14,6 +14,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
 #[ApiResource(
@@ -36,6 +37,13 @@ class Team
     private ?int $id = null;
 
     #[ORM\Column(length: 80)]
+    #[Groups(['team:read', 'team:write'])]
+    #[Assert\NotBlank(message: 'Le nom de l\'équipe est obligatoire.')]
+    #[Assert\Length(
+        min: 3,
+        max: 80,
+        minMessage: 'Le nom doit faire au moins 3 caractères.'
+    )]
     private ?string $teamName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
