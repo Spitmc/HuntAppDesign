@@ -25,7 +25,7 @@ final class LocationFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'locationLabel' => substr(self::faker()->streetName(), 0, 120),
+            'locationLabel' => self::faker()->streetName(),
             'latitude' => self::faker()->numberBetween(-9000000, 9000000),
             'longitude' => self::faker()->numberBetween(-18000000, 18000000),
             'locationImage' => self::faker()->text(50),
