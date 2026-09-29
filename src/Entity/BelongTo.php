@@ -3,27 +3,47 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Enum\teamRolesEnum;
 use App\Repository\BelongToRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: BelongToRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_user_team', columns: ['user_relation_id', 'team_id'])]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_USER')"),
+    ],
+    normalizationContext: ['groups' => ['belong_to:read']],
+    denormalizationContext: ['groups' => ['belong_to:write']]
+)]
 class BelongTo
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['belong_to:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: teamRolesEnum::class)]
+    #[Groups(['belong_to:read', 'belong_to:write'])]
     private ?teamRolesEnum $teamRole = null;
 
     #[ORM\Column]
+    #[Groups(['belong_to:read', 'belong_to:write'])]
     private ?\DateTimeImmutable $joinedAt = null;
 
     #[ORM\Column]
+    #[Groups(['belong_to:read', 'belong_to:write'])]
     private ?\DateTimeImmutable $lastReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'belongTos')]
