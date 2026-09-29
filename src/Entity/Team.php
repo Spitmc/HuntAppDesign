@@ -78,6 +78,7 @@ class Team
         $this->belongTos = new ArrayCollection();
         $this->messages = new ArrayCollection();
         $this->hunts = new ArrayCollection();
+        $this->teamCreatedAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
