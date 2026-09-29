@@ -13,6 +13,7 @@ use App\Repository\TeamRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
 #[ApiResource(
@@ -47,18 +48,21 @@ class Team
      * @var Collection<int, BelongTo>
      */
     #[ORM\OneToMany(targetEntity: BelongTo::class, mappedBy: 'team')]
+    #[Groups(['team:read'])]
     private Collection $belongTos;
 
     /**
      * @var Collection<int, Message>
      */
     #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'team')]
+    #[Groups(['team:read'])]
     private Collection $messages;
 
     /**
      * @var Collection<int, Hunt>
      */
     #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'team')]
+    #[Groups(['team:read'])]
     private Collection $hunts;
 
     public function __construct()
