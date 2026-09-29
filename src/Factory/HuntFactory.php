@@ -27,7 +27,7 @@ final class HuntFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'huntTitle' => substr(self::faker()->sentence(4), 0, 120),
+            'huntTitle' => self::faker()->sentence(4),
             'huntDescription' => self::faker()->text(255),
             'huntStatus' => self::faker()->randomElement(huntStatusEnum::cases()),
             'huntCreatedAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeThisYear()),
