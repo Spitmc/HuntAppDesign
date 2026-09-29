@@ -56,14 +56,14 @@ class Team
      * @var Collection<int, BelongTo>
      */
     #[ORM\OneToMany(targetEntity: BelongTo::class, mappedBy: 'team')]
-    #[Groups(['team:read'])]
+    #[Groups(['team:read', 'team:write'])]
     private Collection $belongTos;
 
     /**
      * @var Collection<int, Message>
      */
     #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'team')]
-    #[Groups(['team:read'])]
+    #[Groups(['team:read', 'team:write'])]
     private Collection $messages;
 
     /**
