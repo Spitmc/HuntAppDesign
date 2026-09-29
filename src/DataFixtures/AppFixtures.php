@@ -7,6 +7,7 @@ use App\Enum\teamRolesEnum;
 use App\Factory\BelongToFactory;
 use App\Factory\HuntFactory;
 use App\Factory\LocationFactory;
+use App\Factory\RiddleFactory;
 use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -43,7 +44,7 @@ class AppFixtures extends Fixture
         }
         LocationFactory::createMany(15);
         HuntFactory::createMany(30);
-
+        RiddleFactory::createMany(100);
         $manager->flush();
     }
 }
