@@ -45,3 +45,57 @@ body {
     --bs-dropdown-link-active-bg: var(--chasse-teal-dark);
     --bs-dropdown-divider-bg: var(--chasse-brown);
 }
+
+/* ---------- Boutons ---------- */
+.btn-chasse,
+.btn-chasse-outline {
+    --bs-btn-font-family: var(--font-title);
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: 0.6rem;
+
+    --bs-btn-color: var(--btn-on);
+    --bs-btn-bg: var(--btn-main);
+    --bs-btn-border-color: var(--btn-main);
+    --bs-btn-hover-color: var(--btn-on);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--btn-main) 85%, black);
+    --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+    --bs-btn-active-color: var(--btn-on);
+    --bs-btn-active-bg: color-mix(in srgb, var(--btn-main) 75%, black);
+    --bs-btn-active-border-color: var(--bs-btn-active-bg);
+}
+
+/* La variante contour ne change que ce qui diffère */
+.btn-chasse-outline {
+    --bs-btn-color: var(--btn-main);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: var(--btn-main);
+    --bs-btn-active-bg: var(--btn-main);
+}
+
+/* ---------- Page d'accueil ---------- */
+.hero-card {
+    width: 100%;
+    max-width: 800px;
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: var(--chasse-beige);
+    border-radius: 1.5rem;
+}
+
+.hero-title {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    line-height: 1.2;
+    color: var(--chasse-teal-dark);
+}
+
+.hero-title span {
+    color: var(--chasse-brown);
+}
+
+.hero-text {
+    color: #6b4a2f;
+}
