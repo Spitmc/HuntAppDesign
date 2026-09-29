@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - Chasse au Trésor{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h5 mb-0 py-1">Mon Profil</h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Pseudo</div>
+                            <div class="col-sm-8 fw-bold">{{ app.user.userNickname }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Nom complet</div>
+                            <div class="col-sm-8">{{ app.user.userFirstName }} {{ app.user.userLastName }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Adresse email</div>
+                            <div class="col-sm-8">{{ app.user.userEmail }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Membre depuis le</div>
+                            <div class="col-sm-8">{{ app.user.registeredAt|date('d/m/Y') }}</div>
+                        </div>
+
+                        <div class="mt-4 pt-2 text-center">
+                            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
