@@ -25,7 +25,7 @@ final class TeamFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'teamName' => substr(self::faker()->company(), 0, 80),
+            'teamName' => self::faker()->company(),
             'teamDescription' => self::faker()->text(255),
             'teamCreatedAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
         ];
