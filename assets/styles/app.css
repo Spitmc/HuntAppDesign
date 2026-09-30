@@ -99,3 +99,46 @@ body {
 .hero-text {
     color: #6b4a2f;
 }
+
+.card {
+    background-color: var(--chasse-teal-dark);
+    color: var(--chasse-beige);
+    border-radius: 3%;
+    border-color: var(--chasse-brown) !important;
+    --btn-main: var(--chasse-beige);
+    --btn-on: var(--chasse-teal-dark);
+}
+
+.form-control {
+    border-radius: 0.6rem;
+    border-color: var(--chasse-brown);
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+}
+
+.form-select {
+    border-radius: 0.6rem;
+    border-color: var(--chasse-brown);
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+}
+
+.form-control::file-selector-button {
+    background-color: var(--chasse-teal);
+    color: var(--chasse-beige);
+    border-color: var(--chasse-brown);
+    font-family: var(--font-title), serif;
+}
+
+.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+    background-color: color-mix(in srgb, var(--chasse-teal) 85%, black);
+}
+
+.card a {
+    color: var(--chasse-beige);
+    text-decoration-color: var(--chasse-brown);
+}
+
+.card a:hover {
+    color: var(--chasse-brown);
+}
