@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Création d'une énigme{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-body p-4">
+                        <h1 class="h3 mb-4 text-center">Créer une énigme</h1>
+
+                        {{ form_errors(riddleForm) }}
+
+                        {{ form_start(riddleForm) }}
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleTitle, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleTitle, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleStatement, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleStatement, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleHint, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleHint, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddlePoints, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddlePoints, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleImage, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleImage, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.expectedAnswer, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.expectedAnswer, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.toleranceRadiusMeters, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.toleranceRadiusMeters, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleEstimatedMinutes, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleEstimatedMinutes, {attr: {class: 'form-control'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.riddleType, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.riddleType, {attr: {class: 'form-select'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.location, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.location, {attr: {class: 'form-select'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(riddleForm.hunt, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(riddleForm.hunt, {attr: {class: 'form-select'}}) }}
+                        </div>
+
+                        <button type="submit" class="btn btn-sm btn-chasse-outline w-100">Créer</button>
+                        {{ form_end(riddleForm) }}
+
+                        <div class="mt-4 text-center">
+                            <p class="mb-0">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
