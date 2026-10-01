@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ChoiceRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ChoiceRepository::class)]
@@ -29,19 +30,24 @@ class Choice
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['choice:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['choice:read', 'choice:write'])]
     private ?string $choiceLabel = null;
 
     #[ORM\Column]
+    #[Groups(['choice:read', 'choice:write'])]
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
     #[Assert\GreaterThanOrEqual(1)]
+    #[Groups(['choice:read', 'choice:write'])]
     private ?int $choicePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'choices')]
+    #[Groups(['choice:read', 'choice:write'])]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int
