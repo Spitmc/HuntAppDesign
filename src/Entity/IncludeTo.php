@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\IncludeToRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IncludeToRepository::class)]
@@ -31,18 +32,22 @@ class IncludeTo
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['include_to:read'])]
     private ?int $id = null;
 
     #[ORM\Column]
     #[Assert\GreaterThanOrEqual(1)]
+    #[Groups(['include_to:read', 'include_to:write'])]
     private ?int $riddlePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Groups(['include_to:read', 'include_to:write'])]
     private ?Hunt $hunt = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['include_to:read', 'include_to:write'])]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int
