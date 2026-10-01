@@ -1,0 +1,52 @@
+<div class="card shadow-sm border-primary">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4 text-center">{{ submit_label }} une chasse</h1>
+
+        {{ form_errors(huntForm) }}
+
+        {{ form_start(huntForm) }}
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntTitle, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntTitle, {attr: {class: 'form-control' ~ (huntForm.huntTitle.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntTitle, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntDescription, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntDescription, {attr: {class: 'form-control' ~ (huntForm.huntDescription.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntDescription, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntEstimatedMinutes, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntEstimatedMinutes, {attr: {class: 'form-control' ~ (huntForm.huntEstimatedMinutes.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntEstimatedMinutes, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.difficultyLevel, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.difficultyLevel, {attr: {class: 'form-select' ~ (huntForm.difficultyLevel.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.difficultyLevel, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.coverImage, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.coverImage, {attr: {class: 'form-control' ~ (huntForm.coverImage.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.coverImage, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.location, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.location, {attr: {class: 'form-select' ~ (huntForm.location.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <button type="submit" class="btn btn-sm btn-chasse-outline w-100">{{ submit_label }}</button>
+        {{ form_end(huntForm) }}
+
+        <div class="mt-4 text-center">
+            <p class="mb-0">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+        </div>
+    </div>
+</div>
