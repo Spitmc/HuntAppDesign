@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Post;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\BeFriendRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: BeFriendRepository::class)]
 #[ApiResource(
@@ -30,23 +31,29 @@ class BeFriend
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['befriend:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: friendshipStatusEnum::class)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?friendshipStatusEnum $friendshipStatus = null;
 
     #[ORM\Column]
+    #[Groups(['befriend:read'])]
     private ?\DateTimeImmutable $requestedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?\DateTimeImmutable $respondedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'requested')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?User $requester = null;
 
     #[ORM\ManyToOne(inversedBy: 'addressed')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?User $addressee = null;
 
     public function getId(): ?int
