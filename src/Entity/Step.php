@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\StepRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StepRepository::class)]
@@ -29,23 +30,29 @@ class Step
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['step:read'])]
     private ?int $id = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['step:read', 'step:write'])]
     private ?\DateTimeImmutable $arrivedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['step:read', 'step:write'])]
     private ?\DateTimeImmutable $solvedAt = null;
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
+    #[Groups(['step:read', 'step:write'])]
     private ?int $attemptCount = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['step:read', 'step:write'])]
     private ?Run $run = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
+    #[Groups(['step:read', 'step:write'])]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int
