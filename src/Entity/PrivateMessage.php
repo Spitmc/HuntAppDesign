@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\PrivateMessageRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: PrivateMessageRepository::class)]
 #[ApiResource(
@@ -28,18 +29,23 @@ class PrivateMessage
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['private_message:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 2000)]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?string $privateMessageContent = null;
 
     #[ORM\Column]
+    #[Groups(['private_message:read'])]
     private ?\DateTimeImmutable $privateMessageSentAt = null;
 
     #[ORM\Column]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'privatesMessages')]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?User $sender = null;
 
     public function getId(): ?int
