@@ -29,4 +29,32 @@ final class RiddleController extends AbstractController
             'riddleForm' => $form,
         ]);
     }
+
+    #[Route('/riddle/update/{id}', name: 'app_riddle_update', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function update(Request $request, EntityManagerInterface $entityManager, Riddle $riddle): Response
+    {
+        $form = $this->createForm(RiddleFormType::class, $riddle);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_home'); // Temporary redirect to home page after successful update
+        }
+
+        return $this->render('riddle/update.html.twig', [
+            'riddleForm' => $form,
+            'riddle' => $riddle,
+        ]);
+    }
+
+    #[Route('/riddle/delete/{id}', name: 'app_riddle_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Request $request, EntityManagerInterface $entityManager, Riddle $riddle): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$riddle->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($riddle);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_home'); // Temporary redirect to home page after successful deletion
+    }
 }
