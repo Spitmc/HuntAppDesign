@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\MessageRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 #[ApiResource(
@@ -28,18 +29,23 @@ class Message
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['message:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 2000)]
+    #[Groups(['message:read', 'message:write'])]
     private ?string $messageContent = null;
 
     #[ORM\Column]
+    #[Groups(['message:read'])]
     private ?\DateTimeImmutable $sendAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
+    #[Groups(['message:read', 'message:write'])]
     private ?User $Sender = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
+    #[Groups(['message:read', 'message:write'])]
     private ?Team $team = null;
 
     public function getId(): ?int
