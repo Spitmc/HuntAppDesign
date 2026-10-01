@@ -28,7 +28,9 @@ class BelongToFixtures extends Fixture implements DependentFixtureInterface
         }
 
         foreach (UserFactory::all() as $user) {
-            BelongToFactory::createOne(['userRelation' => $user]);
+            if ($user->getId() !== $designer->getId()) {
+                BelongToFactory::createOne(['userRelation' => $user]);
+            }
         }
     }
 
