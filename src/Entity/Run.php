@@ -3,44 +3,68 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\RunRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RunRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['run:read']],
+    denormalizationContext: ['groups' => ['run:write']]
+)]
 class Run
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['run:read'])]
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Groups(['run:read'])]
     private ?\DateTimeImmutable $runStartedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['run:read', 'run:write'])]
     private ?\DateTimeImmutable $runEndedAt = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['run:read', 'run:write'])]
     private ?string $runStatus = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\PositiveOrZero]
+    #[Groups(['run:read', 'run:write'])]
     private ?int $finalScore = null;
 
     /**
      * @var Collection<int, Step>
      */
     #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'run', orphanRemoval: true)]
+    #[Groups(['run:read'])]
     private Collection $steps;
 
     #[ORM\ManyToOne(inversedBy: 'runs')]
+    #[Groups(['run:read', 'run:write'])]
     private ?User $player = null;
 
     #[ORM\ManyToOne(inversedBy: 'runs')]
+    #[Groups(['run:read', 'run:write'])]
     private ?Hunt $hunt = null;
 
     public function __construct()

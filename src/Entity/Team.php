@@ -3,13 +3,32 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use App\Repository\TeamRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Get(),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Put(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['team:read']],
+    denormalizationContext: ['groups' => ['team:write']]
+)]
 class Team
 {
     #[ORM\Id]
@@ -18,6 +37,13 @@ class Team
     private ?int $id = null;
 
     #[ORM\Column(length: 80)]
+    #[Groups(['team:read', 'team:write'])]
+    #[Assert\NotBlank(message: 'Le nom de l\'équipe est obligatoire.')]
+    #[Assert\Length(
+        min: 3,
+        max: 80,
+        minMessage: 'Le nom doit faire au moins 3 caractères.'
+    )]
     private ?string $teamName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -30,18 +56,21 @@ class Team
      * @var Collection<int, BelongTo>
      */
     #[ORM\OneToMany(targetEntity: BelongTo::class, mappedBy: 'team')]
+    #[Groups(['team:read', 'team:write'])]
     private Collection $belongTos;
 
     /**
      * @var Collection<int, Message>
      */
     #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'team')]
+    #[Groups(['team:read', 'team:write'])]
     private Collection $messages;
 
     /**
      * @var Collection<int, Hunt>
      */
     #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'team')]
+    #[Groups(['team:read'])]
     private Collection $hunts;
 
     public function __construct()
@@ -49,6 +78,7 @@ class Team
         $this->belongTos = new ArrayCollection();
         $this->messages = new ArrayCollection();
         $this->hunts = new ArrayCollection();
+        $this->teamCreatedAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int

@@ -3,30 +3,55 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\ChoiceRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ChoiceRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_ADMIN')"),
+        new Patch(security: "is_granted('ROLE_ADMIN')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['choice:read']],
+    denormalizationContext: ['groups' => ['choice:write']],
+)]
 class Choice
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['choice:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotBlank(message: 'Le libellé du choix est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $choiceLabel = null;
 
     #[ORM\Column]
+    #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotNull(message: 'Le statut du choix est obligatoire.')]
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
     #[Assert\GreaterThanOrEqual(1)]
+    #[Groups(['choice:read', 'choice:write'])]
     private ?int $choicePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'choices')]
+    #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotNull(message: 'L\'énigme associée est obligatoire.')]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int

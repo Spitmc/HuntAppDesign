@@ -2,6 +2,10 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use App\Enum\rolesEnum;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -10,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -17,11 +22,21 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_USER_EMAIL', fields: ['userEmail'])]
 #[UniqueEntity(fields: ['userEmail'], message: 'Cette adresse email est déjà utilisée.')]
 #[UniqueEntity(fields: ['userNickname'], message: 'Ce pseudonyme est déjà pris.')]
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Get(),
+        new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
+    ],
+    normalizationContext: ['groups' => ['user:read']],
+    denormalizationContext: ['groups' => ['user:write']],
+)]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
@@ -31,9 +46,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 180,
         maxMessage: 'The email address is too long.'
     )]
+    #[Groups(['user:read:self', 'user:write'])]
     private ?string $userEmail = null;
 
     #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
+    #[Groups(['user:read'])]
     private rolesEnum $roles = rolesEnum::ROLE_PLAYER;
     /**
      * @var string The hashed password
@@ -42,6 +59,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
         maxMessage: 'The last name is too long.'
@@ -50,6 +68,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $userLastName = null;
 
     #[ORM\Column(length: 80, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
         maxMessage: 'The first name is too long.'
@@ -58,6 +77,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $userFirstName = null;
 
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?\DateTimeImmutable $registeredAt = null;
 
     /**
@@ -67,6 +87,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $belongTos;
 
     #[ORM\Column(length: 180, unique: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $userNickname = null;
 
     /**

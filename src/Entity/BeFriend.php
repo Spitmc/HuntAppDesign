@@ -3,35 +3,57 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\BeFriendRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: BeFriendRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_USER')"),
+    ],
+    normalizationContext: ['groups' => ['befriend:read']],
+    denormalizationContext: ['groups' => ['befriend:write']]
+)]
 #[ORM\UniqueConstraint(name: 'unique_friend_request', columns: ['requester_id', 'addressee_id'])]
 class BeFriend
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['befriend:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: friendshipStatusEnum::class)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?friendshipStatusEnum $friendshipStatus = null;
 
     #[ORM\Column]
+    #[Groups(['befriend:read'])]
     private ?\DateTimeImmutable $requestedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?\DateTimeImmutable $respondedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'requested')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?User $requester = null;
 
     #[ORM\ManyToOne(inversedBy: 'addressed')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['befriend:read', 'befriend:write'])]
     private ?User $addressee = null;
 
     public function getId(): ?int

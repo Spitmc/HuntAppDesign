@@ -3,34 +3,56 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\StepRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StepRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['step:read']],
+    denormalizationContext: ['groups' => ['step:write']]
+)]
 class Step
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['step:read'])]
     private ?int $id = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['step:read', 'step:write'])]
     private ?\DateTimeImmutable $arrivedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['step:read', 'step:write'])]
     private ?\DateTimeImmutable $solvedAt = null;
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
+    #[Groups(['step:read', 'step:write'])]
     private ?int $attemptCount = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['step:read', 'step:write'])]
     private ?Run $run = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
+    #[Groups(['step:read', 'step:write'])]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int

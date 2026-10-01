@@ -3,28 +3,49 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\PrivateMessageRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: PrivateMessageRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_USER')"),
+    ],
+    normalizationContext: ['groups' => ['private_message:read']],
+    denormalizationContext: ['groups' => ['private_message:write']]
+)]
 class PrivateMessage
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['private_message:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 2000)]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?string $privateMessageContent = null;
 
     #[ORM\Column]
+    #[Groups(['private_message:read'])]
     private ?\DateTimeImmutable $privateMessageSentAt = null;
 
     #[ORM\Column]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'privatesMessages')]
+    #[Groups(['private_message:read', 'private_message:write'])]
     private ?User $sender = null;
 
     public function getId(): ?int

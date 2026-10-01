@@ -3,6 +3,12 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
@@ -10,43 +16,64 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: HuntRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Get(),
+        new Post(security: "is_granted('ROLE_USER')"),
+        new Put(security: "is_granted('ROLE_USER')"),
+        new Patch(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['hunt:read']],
+    denormalizationContext: ['groups' => ['hunt:write']]
+)]
 class Hunt
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['hunt:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
+    #[Groups(['hunt:read', 'hunt:write'])]
     #[Assert\NotBlank]
     #[Assert\Length(120)]
     private ?string $huntTitle = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['hunt:read', 'hunt:write'])]
     private ?string $huntDescription = null;
 
     #[ORM\Column(type: 'string', enumType: huntStatusEnum::class)]
+    #[Groups(['hunt:read', 'hunt:write'])]
     private ?huntStatusEnum $huntStatus = null;
 
     #[ORM\Column]
+    #[Groups(['hunt:read'])]
     private ?\DateTimeImmutable $huntCreatedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['hunt:read'])]
     private ?\DateTimeImmutable $huntPublishedAt = null;
 
     #[ORM\Column]
+    #[Groups(['hunt:read', 'hunt:write'])]
     #[Assert\Positive]
     #[Assert\NotBlank]
     private ?int $huntEstimatedMinutes = null;
 
     #[ORM\Column(type: 'string', enumType: difficultyEnum::class)]
+    #[Groups(['hunt:read', 'hunt:write'])]
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
+    #[Groups(['hunt:read', 'hunt:write'])]
     private mixed $coverImage = null;
 
     /**

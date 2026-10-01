@@ -3,57 +3,82 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Enum\riddleTypeEnum;
 use App\Repository\RiddleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RiddleRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_ADMIN')"),
+        new Patch(security: "is_granted('ROLE_ADMIN')"),
+        new Delete(security: "is_granted('ROLE_ADMIN')"),
+    ],
+    normalizationContext: ['groups' => ['riddle:read']],
+    denormalizationContext: ['groups' => ['riddle:write']]
+)]
 class Riddle
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['riddle:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 120)]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?string $riddleTitle = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['riddle:read', 'riddle:write'])]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     private ?string $riddleStatement = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?string $riddleHint = null;
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
     #[Assert\NotNull]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $riddlePoints = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
+    #[Groups(['riddle:write'])]
     private ?string $expectedAnswer = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\Range(min: 5, max: 500)]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $toleranceRadiusMeters = null;
 
     #[ORM\Column]
     #[Assert\Positive]
     #[Assert\NotBlank]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $riddleEstimatedMinutes = null;
 
     /**
@@ -70,18 +95,22 @@ class Riddle
 
     #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
     #[Assert\NotNull]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?riddleTypeEnum $riddleType = null;
 
     #[ORM\ManyToOne(inversedBy: 'riddles')]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?Location $location = null;
 
     #[ORM\ManyToOne(inversedBy: 'riddles')]
+    #[Groups(['riddle:read', 'riddle:write'])]
     private ?Hunt $hunt = null;
 
     /**
      * @var Collection<int, Choice>
      */
     #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle')]
+    #[Groups(['riddle:read'])]
     private Collection $choices;
 
     public function __construct()
