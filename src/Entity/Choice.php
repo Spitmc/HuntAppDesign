@@ -35,10 +35,13 @@ class Choice
 
     #[ORM\Column(length: 255)]
     #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotBlank(message: 'Le libellé du choix est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $choiceLabel = null;
 
     #[ORM\Column]
     #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotNull(message: 'Le statut du choix est obligatoire.')]
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
@@ -48,6 +51,7 @@ class Choice
 
     #[ORM\ManyToOne(inversedBy: 'choices')]
     #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotNull(message: 'L\'énigme associée est obligatoire.')]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int
