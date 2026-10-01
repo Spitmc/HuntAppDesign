@@ -5,7 +5,6 @@ namespace App\Form;
 use App\Entity\Hunt;
 use App\Entity\Location;
 use App\Enum\difficultyEnum;
-use App\Enum\huntStatusEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -30,16 +29,6 @@ class HuntFormType extends AbstractType
                 'label' => 'Hunt Description',
                 'required' => false,
                 'attr' => ['maxlength' => 255],
-            ])
-            ->add('huntStatus', ChoiceType::class, [
-                'label' => 'Hunt Status',
-                'choices' => huntStatusEnum::cases(),
-                'choice_label' => fn (huntStatusEnum $case) => $case->name,
-                'required' => true,
-            ])
-            ->add('huntPublishedAt', null, [
-                'widget' => 'single_text',
-                'required' => false,
             ])
             ->add('huntEstimatedMinutes', IntegerType::class, [
                 'label' => 'Hunt estimated minutes',
