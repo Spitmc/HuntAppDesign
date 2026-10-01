@@ -24,8 +24,7 @@ final class RiddleFactory extends PersistentObjectFactory
     }
 
     /**
-     * Generate a png image from string
-     * Retourne une ressource (flux) pour correspondre au type attendu en base de données.
+     * Generate a png image from string.
      *
      * @return resource
      */
