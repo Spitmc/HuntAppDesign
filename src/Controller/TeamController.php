@@ -18,4 +18,18 @@ final class TeamController extends AbstractController
             'teams' => $teams,
         ]);
     }
+
+    #[Route('/team/{id}', name: 'app_team_show', requirements: ['id' => '\d+'])]
+    public function show(TeamRepository $teamRepository, int $id): Response
+    {
+        $team = $teamRepository->find($id);
+
+        if (!$team) {
+            throw $this->createNotFoundException('Team not found');
+        }
+
+        return $this->render('team/show.html.twig', [
+            'team' => $team,
+        ]);
+    }
 }
