@@ -16,6 +16,15 @@ class HuntRepository extends ServiceEntityRepository
         parent::__construct($registry, Hunt::class);
     }
 
+    public function findByUserId(int $id): ?Hunt
+    {
+        return $this->createQueryBuilder('r')
+            ->andWhere('r.user = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     //    /**
     //     * @return Hunt[] Returns an array of Hunt objects
     //     */
