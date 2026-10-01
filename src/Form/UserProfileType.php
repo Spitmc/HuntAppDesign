@@ -28,9 +28,7 @@ class UserProfileType extends AbstractType
                 'label' => 'Mot de passe actuel',
                 'mapped' => false,
                 'constraints' => [
-                    new UserPassword([
-                        'message' => 'Mot de passe incorrect. Les modifications ont été annulées.',
-                    ]),
+                    new UserPassword(message: 'Mot de passe actuel incorrect.'),
                 ],
             ])
         ;
