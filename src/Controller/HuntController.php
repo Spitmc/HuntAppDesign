@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Hunt;
+use App\Entity\User;
+use App\Enum\huntStatusEnum;
+use App\Form\HuntFormType;
+use App\Repository\HuntRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+
+final class HuntController extends AbstractController
+{
+    #[Route('/hunt', name: 'app_hunt')]
+    public function index(HuntRepository $huntRepository, #[CurrentUser] ?User $user): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $hunts = $huntRepository->findByUser($user);
+        if (!$hunts) {
+            $this->addFlash('error', 'No hunts found for this user.');
+
+            return $this->redirectToRoute('app_hunt_create');
+        }
+
+        return $this->render('hunt/index.html.twig', [
+            'controller_name' => 'HuntController',
+            'hunts' => $hunts,
+        ]);
+    }
+
+    #[Route('/hunt/create', name: 'app_hunt_create', methods: ['GET', 'POST'])]
+    public function create(HuntRepository $huntRepository, EntityManagerInterface $entityManager, Request $request, #[CurrentUser] ?User $user): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $hunt = new Hunt();
+        $hunt->setHuntStatus(huntStatusEnum::HUNT_DRAFT);
+        $hunt->setHuntCreatedAt(new \DateTimeImmutable());
+        $hunt->setParticipant($user);
+        $form = $this->createForm(HuntFormType::class, $hunt);
+        $form->handleRequest($request);
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $uploadedFile = $form->get('coverImage')->getData();
+                if ($uploadedFile instanceof \Symfony\Component\HttpFoundation\File\UploadedFile && $uploadedFile->isValid()) {
+                    $hunt->setCoverImage(file_get_contents($uploadedFile->getPathname()));
+                }
+
+                $entityManager->persist($hunt);
+                $entityManager->flush();
+                if ($user->getRoles() !== ['ROLE_DESIGNER']) {
+                    $user->setRoles(['ROLE_DESIGNER']);
+                    $entityManager->flush();
+                }
+
+                return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful creation
+            }
+
+            $this->addFlash('error', 'Veuillez corriger les erreurs du formulaire avant de créer la chasse.');
+        }
+
+        return $this->render('hunt/create.html.twig', [
+            'huntForm' => $form,
+        ]);
+    }
+
+    #[Route('/hunt/{id}/edit', name: 'app_hunt_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Hunt $hunt, Request $request, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $form = $this->createForm(HuntFormType::class, $hunt);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $uploadedFile = $form->get('coverImage')->getData();
+            if ($uploadedFile instanceof \Symfony\Component\HttpFoundation\File\UploadedFile && $uploadedFile->isValid()) {
+                $hunt->setCoverImage(file_get_contents($uploadedFile->getPathname()));
+            }
+
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful update
+        }
+
+        return $this->render('hunt/edit.html.twig', [
+            'huntForm' => $form,
+            'hunt' => $hunt,
+        ]);
+    }
+
+    #[Route('/hunt/{id}/publish', name: 'app_hunt_publish', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function publish(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $hunt->setHuntStatus(huntStatusEnum::HUNT_PUBLISHED);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful publication
+    }
+
+    #[Route('/hunt/{id}/archived', name: 'app_hunt_archived', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function archived(HuntRepository $huntRepository, #[CurrentUser] ?User $user, Hunt $hunt): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $archivedHunts = $huntRepository->findByUser($user);
+
+        return $this->render('hunt/archived.html.twig', [
+            'archivedHunts' => $archivedHunts,
+        ]);
+    }
+
+    #[Route('/hunt/{id}/delete', name: 'app_hunt_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $entityManager->remove($hunt);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_hunt');
+    }
+}
