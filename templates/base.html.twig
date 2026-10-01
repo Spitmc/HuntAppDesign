@@ -56,7 +56,7 @@
             <div class="d-flex align-items-center gap-2">
                 {% if app.user %}
                     <a class="btn btn-sm btn-chasse-outline" href="{{ path('app_logout') }}">Déconnexion</a>
-                    <a class="btn btn-sm btn-chasse-outline" href="#">Profil</a>
+                    <a class="btn btn-sm btn-chasse-outline" href="{{ path('app_user_profile') }}">Profil</a>
                 {% else %}
                     <a class="btn btn-sm btn-chasse-outline" href="{{ path('app_register') }}">Inscription</a>
                     <span>ou</span>
