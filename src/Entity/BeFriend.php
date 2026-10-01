@@ -78,7 +78,7 @@ class BeFriend
         return $this->requestedAt;
     }
 
-    public function setRequestedAt(\DateTimeImmutable $requestedAt): static
+    public function setRequestedAt(?\DateTimeImmutable $requestedAt): static
     {
         $this->requestedAt = $requestedAt;
 
@@ -90,7 +90,7 @@ class BeFriend
         return $this->respondedAt;
     }
 
-    public function setRespondedAt(\DateTimeImmutable $respondedAt): static
+    public function setRespondedAt(?\DateTimeImmutable $respondedAt): static
     {
         $this->respondedAt = $respondedAt;
 

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Factory;
+
+use App\Entity\Run;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
+
+/**
+ * @extends PersistentObjectFactory<Run>
+ */
+final class RunFactory extends PersistentObjectFactory
+{
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    #[\Override]
+    public static function class(): string
+    {
+        return Run::class;
+    }
+
+    #[\Override]
+    protected function defaults(): array|callable
+    {
+        $startedAt = self::faker()->dateTimeThisYear();
+        $isFinished = self::faker()->boolean(70);
+
+        return [
+            'runStartedAt' => \DateTimeImmutable::createFromMutable($startedAt),
+            'runEndedAt' => $isFinished ? \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween($startedAt, 'now')) : null,
+            'runStatus' => $isFinished ? self::faker()->randomElement(['COMPLETED', 'ABANDONED']) : 'ONGOING',
+            'finalScore' => $isFinished ? self::faker()->numberBetween(0, 1000) : null,
+            'hunt' => HuntFactory::random(),
+            'player' => UserFactory::random(),
+        ];
+    }
+
+    #[\Override]
+    protected function initialize(): static
+    {
+        return $this;
+    }
+}
