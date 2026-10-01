@@ -13,6 +13,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: LocationRepository::class)]
@@ -32,35 +33,42 @@ class Location
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['location:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
     #[Assert\NotBlank]
+    #[Groups(['location:read', 'location:write'])]
     private ?string $locationLabel = null;
 
     #[ORM\Column]
     #[Assert\NotBlank]
     #[Assert\Range(min: -90, max: 90)]
+    #[Groups(['location:read', 'location:write'])]
     private ?float $latitude = null;
 
     #[ORM\Column]
     #[Assert\NotBlank]
     #[Assert\Range(min: -180, max: 180)]
+    #[Groups(['location:read', 'location:write'])]
     private ?float $longitude = null;
 
     #[ORM\Column(type: Types::BLOB)]
+    #[Groups(['location:read', 'location:write'])]
     private mixed $locationImage = null;
 
     /**
      * @var Collection<int, Hunt>
      */
     #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'location')]
+    #[Groups(['location:read'])]
     private Collection $hunts;
 
     /**
      * @var Collection<int, Riddle>
      */
     #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'location')]
+    #[Groups(['location:read'])]
     private Collection $riddles;
 
     public function __construct()
