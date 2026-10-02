@@ -1,0 +1,71 @@
+{# Champs d'UNE énigme. #}
+{{ form_errors(riddleForm) }}
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleTitle, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleTitle, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddleTitle, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleStatement, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleStatement, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddleStatement, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleHint, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleHint, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddleHint, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddlePoints, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddlePoints, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddlePoints, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleImage, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleImage, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddleImage, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.expectedAnswer, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.expectedAnswer, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.expectedAnswer, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.toleranceRadiusMeters, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.toleranceRadiusMeters, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.toleranceRadiusMeters, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleEstimatedMinutes, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleEstimatedMinutes, {attr: {class: 'form-control'}}) }}
+    {{ form_errors(riddleForm.riddleEstimatedMinutes, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.riddleType, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.riddleType, {attr: {class: 'form-select'}}) }}
+    {{ form_errors(riddleForm.riddleType, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(riddleForm.location, null, {label_attr: {class: 'd-block mb-1'}}) }}
+    {{ form_widget(riddleForm.location, {attr: {class: 'form-select'}}) }}
+    {{ form_errors(riddleForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
+</div>
+
+{# Le champ "hunt" n'existe que sur la page d'énigme seule (include_hunt = true). Dans la chasse, il est absent. #}
+{% if riddleForm.hunt is defined %}
+    <div class="mb-3">
+        {{ form_label(riddleForm.hunt, null, {label_attr: {class: 'd-block mb-1'}}) }}
+        {{ form_widget(riddleForm.hunt, {attr: {class: 'form-select'}}) }}
+        {{ form_errors(riddleForm.hunt, {attr: {class: 'invalid-feedback d-block'}}) }}
+    </div>
+{% endif %}
