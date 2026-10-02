@@ -8,6 +8,7 @@ use App\Enum\difficultyEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -56,6 +57,14 @@ class HuntFormType extends AbstractType
                 'class' => Location::class,
                 'choice_label' => 'locationLabel',
                 'required' => false,
+            ])
+            ->add('riddles', CollectionType::class, [
+                'entry_type' => RiddleFormType::class,
+                'entry_options' => ['include_hunt' => true],
+                'allow_add' => true,
+                'allow_delete' => true,
+                'by_reference' => false,
+                'prototype' => true,
             ])
         ;
     }
