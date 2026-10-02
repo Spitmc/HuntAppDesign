@@ -99,7 +99,7 @@ class Hunt
     /**
      * @var Collection<int, Riddle>
      */
-    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt')]
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt', cascade: ['persist'])]
     private Collection $riddles;
 
     public function __construct()
