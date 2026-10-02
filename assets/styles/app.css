@@ -67,10 +67,10 @@ body {
 /* La variante contour ne change que ce qui diffère */
 .btn-chasse-outline {
     --bs-btn-color: var(--btn-main);
-    --bs-btn-bg: transparent;
+    --bs-btn-bg: color-mix(in srgb, var(--btn-on) 75%, black);
     --bs-btn-border-color: var(--chasse-beige);
     --bs-btn-hover-color: var(--chasse-teal-dark);
-    --bs-btn-hover-bg: var(--chasse-beige);
+    --bs-btn-hover-bg:  color-mix(in srgb, var(--btn-on) 85%, black);
     --bs-btn-hover-border-color: var(--chasse-beige);
     --bs-btn-active-color: var(--chasse-teal-dark);
     --bs-btn-active-bg: var(--chasse-beige);
