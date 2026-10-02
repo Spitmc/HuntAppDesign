@@ -42,6 +42,12 @@
             {{ form_errors(huntForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
         </div>
 
+        {% for riddleForm in huntForm.riddles %}
+            {{ include('riddle/_form.html.twig', {riddleForm: riddleForm}) }}
+        {% endfor %}
+        {{ form_widget(huntForm.riddles.vars.prototype)|e('html_attr') }}
+        <a href="#" class="btn btn-sm btn-chasse-outline w-100" id="add-riddle">Add Riddle</a>
+
         <button type="submit" class="btn btn-sm btn-chasse-outline w-100">{{ submit_label }}</button>
         {{ form_end(huntForm) }}
 
