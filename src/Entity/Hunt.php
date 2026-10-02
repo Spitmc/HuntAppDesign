@@ -100,6 +100,7 @@ class Hunt
      * @var Collection<int, Riddle>
      */
     #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt', cascade: ['persist'])]
+    #[Assert\Valid]
     private Collection $riddles;
 
     public function __construct()
