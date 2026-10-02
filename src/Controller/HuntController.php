@@ -9,6 +9,8 @@ use App\Form\HuntFormType;
 use App\Repository\HuntRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -51,13 +53,13 @@ final class HuntController extends AbstractController
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
                 $uploadedFile = $form->get('coverImage')->getData();
-                if ($uploadedFile instanceof \Symfony\Component\HttpFoundation\File\UploadedFile && $uploadedFile->isValid()) {
+                if ($uploadedFile instanceof UploadedFile && $uploadedFile->isValid()) {
                     $hunt->setCoverImage(file_get_contents($uploadedFile->getPathname()));
                 }
-
+                $this->applyRiddleImages($form);
                 $entityManager->persist($hunt);
                 $entityManager->flush();
-                if ($user->getRoles() !== ['ROLE_DESIGNER']) {
+                if (($user->getRoles() !== ['ROLE_DESIGNER']) && ($user->getRoles() !== ['ROLE_ADMIN'])) {
                     $user->setRoles(['ROLE_DESIGNER']);
                     $entityManager->flush();
                 }
@@ -87,10 +89,10 @@ final class HuntController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $uploadedFile = $form->get('coverImage')->getData();
-            if ($uploadedFile instanceof \Symfony\Component\HttpFoundation\File\UploadedFile && $uploadedFile->isValid()) {
+            if ($uploadedFile instanceof UploadedFile && $uploadedFile->isValid()) {
                 $hunt->setCoverImage(file_get_contents($uploadedFile->getPathname()));
             }
-
+            $this->applyRiddleImages($form);
             $entityManager->flush();
 
             return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful update
@@ -149,5 +151,15 @@ final class HuntController extends AbstractController
         $entityManager->flush();
 
         return $this->redirectToRoute('app_hunt');
+    }
+
+    private function applyRiddleImages(FormInterface $form): void
+    {
+        foreach ($form->get('riddles') as $riddleForm) {
+            $file = $riddleForm->get('riddleImage')->getData();
+            if ($file instanceof UploadedFile && $file->isValid()) {
+                $riddleForm->getData()->setRiddleImage(file_get_contents($file->getPathname()));
+            }
+        }
     }
 }
