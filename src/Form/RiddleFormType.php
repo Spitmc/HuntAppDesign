@@ -20,6 +20,8 @@ class RiddleFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $this->configureOptions($resolver = new OptionsResolver());
+        $resolver->setDefaults(['include_hunt' => true]);
         $builder
             ->add('riddleTitle', TextType::class, [
                 'label' => 'Riddle Title',
