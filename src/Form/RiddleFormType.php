@@ -80,6 +80,7 @@ class RiddleFormType extends AbstractType
                 'class' => Hunt::class,
                 'choice_label' => 'huntTitle',
                 'required' => false,
+                'disabled' => $options['include_hunt'] ?? false,
             ])
         ;
     }
