@@ -20,8 +20,6 @@ class RiddleFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $this->configureOptions($resolver = new OptionsResolver());
-        $resolver->setDefaults(['include_hunt' => true]);
         $builder
             ->add('riddleTitle', TextType::class, [
                 'label' => 'Riddle Title',
@@ -78,19 +76,21 @@ class RiddleFormType extends AbstractType
                 'choice_label' => 'locationLabel',
                 'required' => false,
             ])
-            ->add('hunt', EntityType::class, [
+        ;
+        if ($options['include_hunt']) {
+            $builder->add('hunt', EntityType::class, [
                 'class' => Hunt::class,
                 'choice_label' => 'huntTitle',
                 'required' => false,
-                'disabled' => $options['include_hunt'] ?? false,
-            ])
-        ;
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Riddle::class,
+            'include_hunt' => true,
         ]);
     }
 }
