@@ -60,7 +60,7 @@ class HuntFormType extends AbstractType
             ])
             ->add('riddles', CollectionType::class, [
                 'entry_type' => RiddleFormType::class,
-                'entry_options' => ['include_hunt' => true],
+                'entry_options' => ['include_hunt' => false],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
