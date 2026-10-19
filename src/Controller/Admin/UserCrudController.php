@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Enum\rolesEnum;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -38,15 +39,14 @@ class UserCrudController extends BaseCrudController
                     'empty_data' => '',
                     'attr' => ['autocomplete' => 'new-password'],
                 ]),
-            ChoiceField::new('roles')
-                    ->setChoices([
-                        'Utilisateur' => 'ROLE_PLAYER',
-                        'Concepteur' => 'ROLE_DESIGNER',
-                        'Admin' => 'ROLE_ADMIN',
-                        'Suspendu' => 'ROLE_SUSPENDED',
-                    ])
-                    ->allowMultipleChoices()
-                    ->renderAsBadges(),
+            ChoiceField::new('role', 'Rôle')
+                ->setChoices([
+                    'Utilisateur' => rolesEnum::ROLE_PLAYER->value,
+                    'Concepteur' => rolesEnum::ROLE_DESIGNER->value,
+                    'Admin' => rolesEnum::ROLE_ADMIN->value,
+                    'Suspendu' => rolesEnum::ROLE_SUSPENDED->value,
+                ])
+                ->renderAsBadges(),
         ];
     }
 }

@@ -190,6 +190,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getRole(): string
+    {
+        return $this->roles->value;
+    }
+
+    public function setRole(string $role): static
+    {
+        $this->roles = rolesEnum::from($role);
+
+        return $this;
+    }
+
     /**
      * @see PasswordAuthenticatedUserInterface
      */
