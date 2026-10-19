@@ -50,6 +50,7 @@ class Choice
     private ?int $choicePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'choices')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['choice:read', 'choice:write'])]
     #[Assert\NotNull(message: 'L\'énigme associée est obligatoire.')]
     private ?Riddle $riddle = null;

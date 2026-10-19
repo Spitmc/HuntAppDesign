@@ -99,7 +99,7 @@ class Hunt
     /**
      * @var Collection<int, Riddle>
      */
-    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt', cascade: ['persist'])]
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt', cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[Assert\Valid]
     private Collection $riddles;
 
