@@ -120,19 +120,22 @@ final class HuntController extends AbstractController
         return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful publication
     }
 
-    #[Route('/hunt/{id}/archived', name: 'app_hunt_archived', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function archived(HuntRepository $huntRepository, #[CurrentUser] ?User $user, Hunt $hunt): Response
+    #[Route('/hunt/archived', name: 'app_hunt_archived', methods: ['GET', 'POST'])]
+    public function archived(HuntRepository $huntRepository, #[CurrentUser] ?User $user): Response
     {
         if (!$user) {
             return $this->redirectToRoute('app_login');
         }
-        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
-        if (!$permission) {
-            return $this->redirectToRoute('app_login');
+        $archivedHunts = $huntRepository->findByUserArchived($user);
+
+        if (!$archivedHunts) {
+            $this->addFlash('error', 'No hunts archived for this user.');
+
+            return $this->redirectToRoute('app_hunt');
         }
-        $archivedHunts = $huntRepository->findByUser($user);
 
         return $this->render('hunt/archived.html.twig', [
+            'controller_name' => 'HuntController',
             'archivedHunts' => $archivedHunts,
         ]);
     }
