@@ -29,6 +29,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 class Run
 {
+    public const string STATUS_ONGOING = 'ONGOING';
+    public const string STATUS_COMPLETED = 'COMPLETED';
+    public const string STATUS_ABANDONED = 'ABANDONED';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
