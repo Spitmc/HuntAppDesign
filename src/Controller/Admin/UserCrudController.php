@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Enum\rolesEnum;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
@@ -79,6 +80,15 @@ class UserCrudController extends BaseCrudController
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         return $this->addPasswordHashing(parent::createEditFormBuilder($entityDto, $formOptions, $context));
+    }
+
+    public function persistEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        if (null === $entityInstance->getRegisteredAt()) {
+            $entityInstance->setRegisteredAt(new \DateTimeImmutable());
+        }
+
+        parent::persistEntity($entityManager, $entityInstance);
     }
 
     private function addPasswordHashing(FormBuilderInterface $formBuilder): FormBuilderInterface
