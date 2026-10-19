@@ -8,10 +8,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * @extends BaseCrudController<User>
  */
+#[IsGranted('ROLE_ADMIN')]
 class UserCrudController extends BaseCrudController
 {
     public static function getEntityFqcn(): string
