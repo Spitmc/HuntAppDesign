@@ -23,6 +23,16 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(security: "is_granted('ROLE_USER')"),
         new Patch(security: "is_granted('ROLE_USER')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Patch(
+            uriTemplate: '/runs/{id}/finish',
+            controller: 'App\Controller\RunController::finish',
+            name: 'run_finish'
+        ),
+        new Patch(
+            uriTemplate: '/runs/{id}/abandon',
+            controller: 'App\Controller\RunController::abandon',
+            name: 'run_abandon'
+        ),
     ],
     normalizationContext: ['groups' => ['run:read']],
     denormalizationContext: ['groups' => ['run:write']]
