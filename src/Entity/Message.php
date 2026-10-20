@@ -42,7 +42,7 @@ class Message
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[Groups(['message:read', 'message:write'])]
-    private ?User $Sender = null;
+    private ?User $sender = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[Groups(['message:read', 'message:write'])]
@@ -79,12 +79,12 @@ class Message
 
     public function getSender(): ?User
     {
-        return $this->Sender;
+        return $this->sender;
     }
 
-    public function setSender(?User $Sender): static
+    public function setSender(?User $sender): static
     {
-        $this->Sender = $Sender;
+        $this->sender = $sender;
 
         return $this;
     }
