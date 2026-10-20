@@ -1,0 +1,17 @@
+test:
+  tags:
+    - php8.4
+    - composer
+  script:
+    - composer install --no-interaction --no-progress
+    - vendor/bin/codecept build
+    - composer test
+    - vendor/bin/codecept run --xml
+  artifacts:
+    when: on_failure
+    paths:
+      - tests/_output/
+    exclude:
+      - tests/_output/.gitignore
+    reports:
+      junit: tests/_output/report.xml
