@@ -1,5 +1,7 @@
 parameters:
     level: 6
+    excludePaths:
+        - tests/Support/_generated
     paths:
         - bin/
         - config/
