@@ -3,6 +3,8 @@
 {% block title %}Créer une chasse{% endblock %}
 
 {% block body %}
-    <h1>Créer une chasse</h1>
-    {{ include('hunt/_form.html.twig', {huntForm: huntForm, submit_label: 'Créer'}) }}
+    <div class="m-4">
+        <h1 class="hero-title-light mb-3">Chasse au <span>Trésor</span></h1>
+        {{ include('hunt/_form.html.twig', {huntForm: huntForm, submit_label: 'Créer'}) }}
+    </div>
 {% endblock %}

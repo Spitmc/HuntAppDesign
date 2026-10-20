@@ -97,7 +97,19 @@ body {
     color: var(--chasse-teal-dark);
 }
 
+.hero-title-light {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    line-height: 1.2;
+    color: var(--chasse-beige);
+}
+
 .hero-title span {
+    color: var(--chasse-brown);
+}
+
+.hero-title-light span {
     color: var(--chasse-brown);
 }
 
