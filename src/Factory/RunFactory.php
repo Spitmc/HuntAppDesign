@@ -30,7 +30,7 @@ final class RunFactory extends PersistentObjectFactory
         return [
             'runStartedAt' => \DateTimeImmutable::createFromMutable($startedAt),
             'runEndedAt' => $isFinished ? \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween($startedAt, 'now')) : null,
-            'runStatus' => $isFinished ? self::faker()->randomElement(['COMPLETED', 'ABANDONED']) : 'ONGOING',
+            'runStatus' => $isFinished ? self::faker()->randomElement([Run::STATUS_COMPLETED, Run::STATUS_ABANDONED]) : Run::STATUS_ONGOING,
             'finalScore' => $isFinished ? self::faker()->numberBetween(0, 1000) : null,
             'hunt' => HuntFactory::random(),
             'player' => UserFactory::random(),
