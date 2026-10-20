@@ -1,39 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil - Chasse au Trésor{% endblock %}
+{% block title %}Chasse au Trésor{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
-        <h1>Bienvenue sur Chasse au Trésor</h1>
+<div class="flex-grow-1 d-flex align-items-center justify-content-center p-3">
+    <div class="hero-card text-center p-4 p-md-5">
+        <h1 class="hero-title mb-3">Chasse au <span>Trésor</span></h1>
+        <p class="hero-text lead mb-5">Présentation du projet</p>
 
-        {% if app.user %}
-            <p>Bonjour {{ app.user.userNickname }}, ravi de vous revoir !</p>
-
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Espace Joueur</h5>
-                    <p class="card-text">Retrouvez votre progression et préparez-vous pour la prochaine énigme.</p>
-                    <a href="{{ path('app_user_profile') }}" class="btn btn-secondary">Voir mon profil</a>
-                </div>
-            </div>
-
-            {% if is_granted('ROLE_DESIGNER') or is_granted('ROLE_ADMIN') %}
-                <div class="card border-primary mb-4">
-                    <div class="card-body text-primary">
-                        <h5 class="card-title">Espace Concepteur</h5>
-                        <p class="card-text">Accédez au tableau de bord pour créer, modifier ou publier vos chasses au trésor.</p>
-                        <a href="{{ path('admin') }}" class="btn btn-primary">Accéder au Back-Office</a>
-                    </div>
-                </div>
-            {% endif %}
-
-            <a href="{{ path('app_logout') }}" class="btn btn-outline-danger mt-3">Se déconnecter</a>
-
-        {% else %}
-            <p>
-                Veuillez vous <a href="{{ path('app_login') }}">connecter</a>
-                ou <a href="{{ path('app_register') }}">créer un compte</a> pour accéder au site.
-            </p>
-        {% endif %}
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ path('app_hunt_create') }}" class="btn btn-chasse btn-lg px-4">Créer une chasse</a>
+            <a href="{{ path('app_hunt') }}" class="btn btn-chasse-outline btn-lg px-4">Voir ses chasses</a>
+            <a href="#" class="btn btn-chasse btn-lg px-4">Accéder au jeu</a>
+        </div>
     </div>
+</div>
 {% endblock %}

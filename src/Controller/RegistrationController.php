@@ -21,22 +21,22 @@ class RegistrationController extends AbstractController
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                /** @var string $plainPassword */
+                $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+                $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+                $user->setRegisteredAt(new \DateTimeImmutable());
+                $user->setRoles(['ROLE_PLAYER']);
 
-            $user->setRegisteredAt(new \DateTimeImmutable());
-            $user->setRoles(['ROLE_PLAYER']);
+                $entityManager->persist($user);
+                $entityManager->flush();
 
-            $entityManager->persist($user);
-            $entityManager->flush();
+                return $security->login($user, 'form_login', 'main');
+            }
 
-            // do anything else you need here, like send an email
-
-            return $security->login($user, 'form_login', 'main');
+            $this->addFlash('error', 'Veuillez corriger les erreurs du formulaire avant de créer votre compte.');
         }
 
         return $this->render('registration/register.html.twig', [

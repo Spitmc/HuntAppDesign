@@ -43,7 +43,6 @@ class Hunt
     #[ORM\Column(length: 120)]
     #[Groups(['hunt:read', 'hunt:write'])]
     #[Assert\NotBlank]
-    #[Assert\Length(120)]
     private ?string $huntTitle = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -100,7 +99,8 @@ class Hunt
     /**
      * @var Collection<int, Riddle>
      */
-    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt')]
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'hunt', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[Assert\Valid]
     private Collection $riddles;
 
     public function __construct()
@@ -215,6 +215,30 @@ class Hunt
         return $this;
     }
 
+    public function getCoverImageDataUri(): ?string
+    {
+        if (null === $this->coverImage || '' === $this->coverImage) {
+            return null;
+        }
+
+        $binary = $this->coverImage;
+        if (is_resource($binary)) {
+            if (0 !== ftell($binary)) {
+                rewind($binary);
+            }
+            $binary = stream_get_contents($binary);
+        }
+
+        if (false === $binary || '' === $binary) {
+            return null;
+        }
+
+        $imageInfo = @getimagesizefromstring((string) $binary);
+        $mimeType = $imageInfo['mime'] ?? 'image/jpeg';
+
+        return 'data:'.$mimeType.';base64,'.base64_encode((string) $binary);
+    }
+
     /**
      * @return Collection<int, IncludeTo>
      */
@@ -319,22 +343,22 @@ class Hunt
         return $this->riddles;
     }
 
-    public function addRidlle(Riddle $ridlle): static
+    public function addRiddle(Riddle $riddle): static
     {
-        if (!$this->riddles->contains($ridlle)) {
-            $this->riddles->add($ridlle);
-            $ridlle->setHunt($this);
+        if (!$this->riddles->contains($riddle)) {
+            $this->riddles->add($riddle);
+            $riddle->setHunt($this);
         }
 
         return $this;
     }
 
-    public function removeRidlle(Riddle $ridlle): static
+    public function removeRiddle(Riddle $riddle): static
     {
-        if ($this->riddles->removeElement($ridlle)) {
+        if ($this->riddles->removeElement($riddle)) {
             // set the owning side to null (unless already changed)
-            if ($ridlle->getHunt() === $this) {
-                $ridlle->setHunt(null);
+            if ($riddle->getHunt() === $this) {
+                $riddle->setHunt(null);
             }
         }
 

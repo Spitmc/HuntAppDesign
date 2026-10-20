@@ -76,18 +76,21 @@ class RiddleFormType extends AbstractType
                 'choice_label' => 'locationLabel',
                 'required' => false,
             ])
-            ->add('hunt', EntityType::class, [
+        ;
+        if ($options['include_hunt']) {
+            $builder->add('hunt', EntityType::class, [
                 'class' => Hunt::class,
                 'choice_label' => 'huntTitle',
                 'required' => false,
-            ])
-        ;
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Riddle::class,
+            'include_hunt' => true,
         ]);
     }
 }

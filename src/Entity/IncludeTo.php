@@ -46,7 +46,7 @@ class IncludeTo
     private ?Hunt $hunt = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['include_to:read', 'include_to:write'])]
     private ?Riddle $riddle = null;
 

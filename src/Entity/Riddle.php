@@ -84,13 +84,13 @@ class Riddle
     /**
      * @var Collection<int, IncludeTo>
      */
-    #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'riddle')]
+    #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'riddle', cascade: ['remove'])]
     private Collection $includeTos;
 
     /**
      * @var Collection<int, Step>
      */
-    #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'riddle')]
+    #[ORM\OneToMany(targetEntity: Step::class, mappedBy: 'riddle', cascade: ['remove'])]
     private Collection $steps;
 
     #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
@@ -103,13 +103,14 @@ class Riddle
     private ?Location $location = null;
 
     #[ORM\ManyToOne(inversedBy: 'riddles')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?Hunt $hunt = null;
 
     /**
      * @var Collection<int, Choice>
      */
-    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle')]
+    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle', cascade: ['remove'])]
     #[Groups(['riddle:read'])]
     private Collection $choices;
 

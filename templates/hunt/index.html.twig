@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des chasses{% endblock %}
+
+{% block body %}
+    <div class="container py-4 py-md-5">
+        <h1 class="page-title mb-4">Liste des <span>chasses</span></h1>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+            {% for hunt in hunts %}
+                <div class="col">
+                    <div class="card hunt-card h-100 border-2 overflow-hidden">
+                        {% if hunt.coverImageDataUri %}
+                            <img src="{{ hunt.coverImageDataUri }}" class="card-img-top" alt="{{ hunt.huntTitle }}">
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h2 class="card-title h5">{{ hunt.huntTitle }}</h2>
+                            <hr class="hunt-divider">
+                            <p class="card-text flex-grow-1">{{ hunt.huntDescription }}</p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <a href="{{ path('app_hunt_edit', {id: hunt.id}) }}"
+                                   class="btn btn-chasse btn-sm px-3">Modifier</a>
+
+                                <form method="post"
+                                      action="{{ path('app_hunt_publish', {id: hunt.id}) }}"
+                                      onsubmit="return confirm('Publier cette chasse ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt-' ~ hunt.id) }}">
+                                    <button type="submit" class="btn btn-chasse-outline btn-sm" aria-label="Publier la chasse">
+                                        <img src="{{ asset('images/publish-icon.svg') }}" alt="Publier" width="16" height="16" aria-hidden="true">
+                                    </button>
+                                </form>
+                                <form method="post"
+                                      action="{{ path('app_hunt_archived', {id: hunt.id}) }}"
+                                      onsubmit="return confirm('Archiver cette chasse ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt-' ~ hunt.id) }}">
+                                    <button type="submit" class="btn btn-chasse-outline btn-sm" aria-label="Archiver la chasse">
+                                        <img src="{{ asset('images/archive-icon.svg') }}" alt="Archiver" width="16" height="16" aria-hidden="true">
+                                    </button>
+                                </form>
+                                <form method="post"
+                                      action="{{ path('app_hunt_delete', {id: hunt.id}) }}"
+                                      onsubmit="return confirm('Supprimer cette chasse ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete-hunt-' ~ hunt.id) }}">
+                                    <button type="submit" class="btn btn-chasse-outline btn-sm" aria-label="Supprimer la chasse">
+                                        <img src="{{ asset('images/delete-icon.svg') }}" alt="Supprimer" width="16" height="16" aria-hidden="true">
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <div class="col">
+                <a href="{{ path('app_hunt_create') }}" class="hunt-add h-100" aria-label="Créer une chasse">
+                    <span class="hunt-add-icon" aria-hidden="true">+</span>
+                    <span class="hunt-add-label">Créer une chasse</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
