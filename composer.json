@@ -102,11 +102,17 @@
         "test:twigcs": "vendor/bin/twig-cs-fixer lint templates",
         "fix:twigcs": "vendor/bin/twig-cs-fixer lint --fix templates",
         "test:yaml": "php bin/console lint:yaml config",
+        "test:codeception": [
+            "vendor/bin/codecept clean",
+            "vendor/bin/codecept build",
+            "vendor/bin/codecept run --xml"
+        ],
         "test": [
             "@test:phpcs",
             "@test:phpstan",
             "@test:twigcs",
-            "@test:yaml"
+            "@test:yaml",
+            "@test:codeception"
         ],
         "fix": [
             "@fix:phpcs",
@@ -139,6 +145,7 @@
         "test:twigcs": "Test Twig code with Twig CS Fixer",
         "test:phpstan": "Test PHP code with PHPStan",
         "test:yaml": "Test YAML code from config/ with linter",
+        "test:codeception": "Clean Codeception output and generated code, then run Codeception tests",
         "test": "Run all tests",
         "fix": "Fix all",
         "db": "Clear cache, drop database, create database, run migrations and load fixtures"

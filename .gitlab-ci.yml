@@ -6,7 +6,6 @@ test:
     - composer install --no-interaction --no-progress
     - vendor/bin/codecept build
     - composer test
-    - vendor/bin/codecept run --xml
   artifacts:
     when: on_failure
     paths:
