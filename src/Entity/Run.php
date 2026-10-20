@@ -81,6 +81,13 @@ class Run
     #[Groups(['run:read', 'run:write'])]
     private ?Hunt $hunt = null;
 
+    /**
+     * Clan of the player when the run was played, kept even if the player leaves the clan.
+     */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Clan $clan = null;
+
     public function __construct()
     {
         $this->steps = new ArrayCollection();
@@ -160,7 +167,6 @@ class Run
     public function removeStep(Step $step): static
     {
         if ($this->steps->removeElement($step)) {
-            // set the owning side to null (unless already changed)
             if ($step->getRun() === $this) {
                 $step->setRun(null);
             }
@@ -189,6 +195,18 @@ class Run
     public function setHunt(?Hunt $hunt): static
     {
         $this->hunt = $hunt;
+
+        return $this;
+    }
+
+    public function getClan(): ?Clan
+    {
+        return $this->clan;
+    }
+
+    public function setClan(?Clan $clan): static
+    {
+        $this->clan = $clan;
 
         return $this;
     }
