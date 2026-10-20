@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Enum\clanJoinModeEnum;
 use App\Repository\ClanRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -42,8 +44,15 @@ class Clan
     #[Assert\Length(max: 20)]
     private ?string $clanInviteCode = null;
 
+    /**
+     * @var Collection<int, JoinClan>
+     */
+    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true)]
+    private Collection $joinClans;
+
     public function __construct()
     {
+        $this->joinClans = new ArrayCollection();
         $this->clanCreatedAt = new \DateTimeImmutable();
     }
 
@@ -108,6 +117,35 @@ class Clan
     public function setClanInviteCode(?string $clanInviteCode): static
     {
         $this->clanInviteCode = $clanInviteCode;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, JoinClan>
+     */
+    public function getJoinClans(): Collection
+    {
+        return $this->joinClans;
+    }
+
+    public function addJoinClan(JoinClan $joinClan): static
+    {
+        if (!$this->joinClans->contains($joinClan)) {
+            $this->joinClans->add($joinClan);
+            $joinClan->setClan($this);
+        }
+
+        return $this;
+    }
+
+    public function removeJoinClan(JoinClan $joinClan): static
+    {
+        if ($this->joinClans->removeElement($joinClan)) {
+            if ($joinClan->getClan() === $this) {
+                $joinClan->setClan(null);
+            }
+        }
 
         return $this;
     }
