@@ -42,11 +42,11 @@
             {{ form_errors(huntForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
         </div>
         <h2 class="h5 mt-4">Énigmes</h2>
-        <div data-controller="riddle-collection" {# riddle-controller permet de brancher le contrôleur Stimulus #}
-            {# data-riddle-collection-prototypeèvalue est le modèle d'énigme vide, contenu dans un attribut #}
+        <div data-controller="riddle-collection" {# riddle-controller allows you to connect the Stimulus (JS) controller #}
+            {# data-riddle-collection-prototype-value is the empty riddle template, contained within an attribute #}
              data-riddle-collection-prototype-value="{{ include('hunt/_riddle_entry.html.twig', {riddleForm: huntForm.riddles.vars.prototype}, with_context: false)|e('html_attr') }}">
 
-            {# C'est ici que le JS insèrera les nouveau blocs #}
+            {# This is where the JS will insert the new blocks #}
             <div data-riddle-collection-target="list">
                 {% for riddleForm in huntForm.riddles %}
                     {{ include('hunt/_riddle_entry.html.twig', {riddleForm: riddleForm}, with_context: false) }}
@@ -56,7 +56,7 @@
             <button type="button" class="btn btn-sm btn-chasse-outline w-100 mb-3"
                     data-action="riddle-collection#add">Ajouter une énigme</button>
         </div>
-        {# Les énigmes ont été rendues #}
+        {# The Riddles have been turned in #}
         {% do huntForm.riddles.setRendered %}
 
         <button type="submit" class="btn btn-sm btn-chasse-outline w-100">{{ submit_label }}</button>

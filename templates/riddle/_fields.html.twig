@@ -1,4 +1,4 @@
-{# Champs d'UNE énigme. #}
+{# Fields for a single riddle. #}
 {{ form_errors(riddleForm) }}
 
 <div class="mb-3">
@@ -61,7 +61,7 @@
     {{ form_errors(riddleForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
 </div>
 
-{# Le champ "hunt" n'existe que sur la page d'énigme seule (include_hunt = true). Dans la chasse, il est absent. #}
+{# The "hunt" field exists only on the standalone riddle page (include_hunt = true). In the hunt, it is absent. #}
 {% if riddleForm.hunt is defined %}
     <div class="mb-3">
         {{ form_label(riddleForm.hunt, null, {label_attr: {class: 'd-block mb-1'}}) }}
