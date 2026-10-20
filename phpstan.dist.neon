@@ -8,9 +8,6 @@ parameters:
         - tests/
     ignoreErrors:
         -
-            identifier: function.alreadyNarrowedType
-            path: tests/bootstrap.php
-        -
             identifier: method.unused
             path: src/Kernel.php
 
