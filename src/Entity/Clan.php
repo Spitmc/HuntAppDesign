@@ -2,6 +2,10 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
@@ -9,9 +13,17 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ClanRepository::class)]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+    ],
+    normalizationContext: ['groups' => ['clan:read']]
+)]
 #[UniqueEntity(fields: ['clanName'], message: 'Ce nom de clan est déjà pris.')]
 #[UniqueEntity(fields: ['clanInviteCode'], message: 'Ce code d\'invitation est déjà utilisé.')]
 class Clan
@@ -19,9 +31,11 @@ class Clan
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['clan:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 80, unique: true)]
+    #[Groups(['clan:read'])]
     #[Assert\NotBlank(message: 'Le nom du clan est obligatoire.')]
     #[Assert\Length(
         min: 3,
@@ -31,24 +45,29 @@ class Clan
     private ?string $clanName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['clan:read'])]
     #[Assert\Length(max: 255)]
     private ?string $clanDescription = null;
 
     #[ORM\Column]
+    #[Groups(['clan:read'])]
     private ?\DateTimeImmutable $clanCreatedAt = null;
 
     #[ORM\Column(type: 'string', enumType: clanJoinModeEnum::class)]
+    #[Groups(['clan:read'])]
     #[Assert\NotNull(message: 'Le mode d\'entrée du clan est obligatoire.')]
     private ?clanJoinModeEnum $clanJoinMode = null;
 
     #[ORM\Column(length: 20, unique: true, nullable: true)]
+    #[Groups(['clan:read'])]
+    #[ApiProperty(security: 'object.hasMember(user)')]
     #[Assert\Length(max: 20)]
     private ?string $clanInviteCode = null;
 
     /**
      * @var Collection<int, JoinClan>
      */
-    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true, fetch: 'EXTRA_LAZY')]
     private Collection $joinClans;
 
     public function __construct()
@@ -149,6 +168,12 @@ class Clan
         }
 
         return $this;
+    }
+
+    #[Groups(['clan:read'])]
+    public function getMemberCount(): int
+    {
+        return $this->joinClans->count();
     }
 
     public function hasMember(?User $user): bool
