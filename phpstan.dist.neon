@@ -1,5 +1,7 @@
 parameters:
     level: 6
+    excludePaths:
+        - tests/Support/_generated
     paths:
         - bin/
         - config/
@@ -7,9 +9,6 @@ parameters:
         - src/
         - tests/
     ignoreErrors:
-        -
-            identifier: function.alreadyNarrowedType
-            path: tests/bootstrap.php
         -
             identifier: method.unused
             path: src/Kernel.php

@@ -1,4 +1,4 @@
-/* ---------- Charte graphique ---------- */
+/* ---------- Brand Guidelines ---------- */
 :root {
     --chasse-teal: #2dc19f;
     --chasse-beige: #f0d3b1;
@@ -8,7 +8,7 @@
     --font-title: 'Poppins', sans-serif;
     --bs-body-font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
 
-    /* Couleurs des boutons (par défaut : sur fond clair) */
+    /* Button colors (default: on a light background) */
     --btn-main: var(--chasse-teal-dark);
     --btn-on: var(--chasse-beige);
 }
@@ -25,7 +25,7 @@ body {
     --bs-navbar-brand-color: var(--chasse-beige);
     --bs-navbar-toggler-border-color: rgb(240 211 177 / 0.5);
 
-    /* Sur la navbar, les boutons inversent leurs couleurs */
+    /* On the navbar, buttons invert their colors */
     --btn-main: var(--chasse-beige);
     --btn-on: var(--chasse-teal-dark);
 }
@@ -46,7 +46,7 @@ body {
     --bs-dropdown-divider-bg: var(--chasse-brown);
 }
 
-/* ---------- Boutons ---------- */
+/* ---------- Buttons ---------- */
 .btn-chasse,
 .btn-chasse-outline {
     --bs-btn-font-family: var(--font-title);
@@ -64,15 +64,20 @@ body {
     --bs-btn-active-border-color: var(--bs-btn-active-bg);
 }
 
-/* La variante contour ne change que ce qui diffère */
+/* The outline variant only changes what differs */
 .btn-chasse-outline {
     --bs-btn-color: var(--btn-main);
-    --bs-btn-bg: transparent;
-    --bs-btn-hover-bg: var(--btn-main);
-    --bs-btn-active-bg: var(--btn-main);
+    --bs-btn-bg: color-mix(in srgb, var(--btn-on) 75%, black);
+    --bs-btn-border-color: var(--chasse-beige);
+    --bs-btn-hover-color: var(--chasse-teal-dark);
+    --bs-btn-hover-bg:  color-mix(in srgb, var(--btn-on) 85%, black);
+    --bs-btn-hover-border-color: var(--chasse-beige);
+    --bs-btn-active-color: var(--chasse-teal-dark);
+    --bs-btn-active-bg: var(--chasse-beige);
+    --bs-btn-active-border-color: var(--chasse-beige);
 }
 
-/* ---------- Page d'accueil ---------- */
+/* ---------- Home Page ---------- */
 .hero-card {
     width: 100%;
     max-width: 800px;
@@ -99,7 +104,7 @@ body {
 .hero-text {
     color: #6b4a2f;
 }
-
+/* ---------- Cards and Forms ---------- */
 .card {
     background-color: var(--chasse-teal-dark);
     color: var(--chasse-beige);
@@ -135,10 +140,75 @@ body {
 }
 
 .card a {
-    color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
     text-decoration-color: var(--chasse-brown);
 }
 
 .card a:hover {
     color: var(--chasse-brown);
+}
+
+/* ---------- Hunt List ---------- */
+
+.page-title {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--chasse-beige);
+}
+
+.page-title span {
+    color: var(--chasse-brown);
+}
+
+.hunt-card .card-img-top {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    object-position: center;
+    background-color: rgba(240, 211, 177, 0.08);
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--chasse-brown);
+}
+
+.hunt-card .card-title {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+}
+
+.hunt-divider {
+    border-color: var(--chasse-brown);
+    opacity: 1;
+    margin: 0.5rem 0 1rem;
+}
+
+.hunt-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 12rem;
+    border: 2px dashed var(--chasse-beige);
+    border-radius: 3%;
+    color: var(--chasse-beige);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.hunt-add:hover,
+.hunt-add:focus-visible {
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+}
+
+.hunt-add-icon {
+    font-family: var(--font-title), serif;
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.hunt-add-label {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
 }

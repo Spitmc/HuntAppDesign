@@ -52,6 +52,7 @@ class Step
     private ?Run $run = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     #[Groups(['step:read', 'step:write'])]
     private ?Riddle $riddle = null;
 

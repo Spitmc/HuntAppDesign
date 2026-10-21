@@ -11,8 +11,13 @@ use ApiPlatform\Metadata\Post;
 use App\Repository\MessageRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
+#[Assert\Expression(
+    '(this.getTeam() === null) !== (this.getClan() === null)',
+    message: 'Un message doit être posté soit dans une équipe, soit dans un clan.'
+)]
 #[ApiResource(
     operations: [
         new GetCollection(security: "is_granted('ROLE_USER')"),
@@ -42,11 +47,15 @@ class Message
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[Groups(['message:read', 'message:write'])]
-    private ?User $Sender = null;
+    private ?User $sender = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]
     #[Groups(['message:read', 'message:write'])]
     private ?Team $team = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?Clan $clan = null;
 
     public function getId(): ?int
     {
@@ -79,12 +88,12 @@ class Message
 
     public function getSender(): ?User
     {
-        return $this->Sender;
+        return $this->sender;
     }
 
-    public function setSender(?User $Sender): static
+    public function setSender(?User $sender): static
     {
-        $this->Sender = $Sender;
+        $this->sender = $sender;
 
         return $this;
     }
@@ -97,6 +106,18 @@ class Message
     public function setTeam(?Team $team): static
     {
         $this->team = $team;
+
+        return $this;
+    }
+
+    public function getClan(): ?Clan
+    {
+        return $this->clan;
+    }
+
+    public function setClan(?Clan $clan): static
+    {
+        $this->clan = $clan;
 
         return $this;
     }

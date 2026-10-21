@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -20,16 +21,27 @@ class RegistrationFormType extends AbstractType
         $builder
             ->add('userFirstName', TextType::class, [
                 'label' => 'Prénom',
+                'required' => true,
+                'attr' => ['placeholder' => 'Votre prénom'],
             ])
             ->add('userLastName', TextType::class, [
                 'label' => 'Nom',
+                'required' => true,
+                'attr' => ['placeholder' => 'Votre nom'],
             ])
-            ->add('userEmail')
+            ->add('userEmail', EmailType::class, [
+                'label' => 'Email',
+                'required' => true,
+                'attr' => ['placeholder' => 'exemple@email.com'],
+            ])
             ->add('userNickname', TextType::class, [
                 'label' => 'Pseudo',
+                'required' => true,
+                'attr' => ['placeholder' => 'Votre pseudo'],
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
+                'required' => true,
                 'constraints' => [
                     new IsTrue(
                         message: 'Vous devez accepter nos conditions.',
@@ -37,10 +49,9 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
-                // instead of being set onto the object directly,
-                // this is read and encoded in the controller
                 'mapped' => false,
-                'attr' => ['autocomplete' => 'new-password'],
+                'required' => true,
+                'attr' => ['autocomplete' => 'new-password', 'placeholder' => 'Minimum 6 caractères'],
                 'constraints' => [
                     new NotBlank(
                         message: 'Veuillez entrer un mot de passe',
@@ -48,7 +59,6 @@ class RegistrationFormType extends AbstractType
                     new Length(
                         min: 6,
                         max: 4096,
-                        // max length allowed by Symfony for security reasons
                         minMessage: 'Votre mot de passe doit faire au moins {{ limit }} caractères',
                     ),
                 ],

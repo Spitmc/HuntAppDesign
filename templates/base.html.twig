@@ -35,8 +35,9 @@
                         Création
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#">Liste des chasses</a></li>
-                        <li><a class="dropdown-item" href="#">Créer une chasse</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_hunt') }}">Liste des chasses</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_hunt_create') }}">Créer une chasse</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_hunt_archived') }}">Listes des chasses archivées</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ path('app_riddle_create') }}">Créer une énigme</a></li>
                     </ul>
@@ -68,6 +69,16 @@
 </nav>
 
 <main class="flex-grow-1 d-flex flex-column">
+    <div class="container mt-3">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : (label == 'success' ? 'success' : 'info') }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
     {% block body %}{% endblock %}
 </main>
 

@@ -171,7 +171,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         $roles = [$this->roles->value];
-        // Garantit qu'un utilisateur a au moins ROLE_USER si nécessaire
+        // Ensures a user always has at least ROLE_USER when needed
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
@@ -186,6 +186,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // Conversion de la string en instance de l'Enum Roles
             $this->roles = rolesEnum::from($roles[0]);
         }
+
+        return $this;
+    }
+
+    public function getRole(): string
+    {
+        return $this->roles->value;
+    }
+
+    public function setRole(string $role): static
+    {
+        $this->roles = rolesEnum::from($role);
 
         return $this;
     }

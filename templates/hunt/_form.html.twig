@@ -1,0 +1,69 @@
+<div class="card shadow-sm border-primary">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4 text-center">{{ submit_label }} une chasse</h1>
+
+        {{ form_errors(huntForm) }}
+
+        {{ form_start(huntForm) }}
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntTitle, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntTitle, {attr: {class: 'form-control' ~ (huntForm.huntTitle.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntTitle, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntDescription, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntDescription, {attr: {class: 'form-control' ~ (huntForm.huntDescription.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntDescription, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.huntEstimatedMinutes, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.huntEstimatedMinutes, {attr: {class: 'form-control' ~ (huntForm.huntEstimatedMinutes.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.huntEstimatedMinutes, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.difficultyLevel, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.difficultyLevel, {attr: {class: 'form-select' ~ (huntForm.difficultyLevel.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.difficultyLevel, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.coverImage, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.coverImage, {attr: {class: 'form-control' ~ (huntForm.coverImage.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.coverImage, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+
+        <div class="mb-3">
+            {{ form_label(huntForm.location, null, {label_attr: {class: 'd-block mb-1'}}) }}
+            {{ form_widget(huntForm.location, {attr: {class: 'form-select' ~ (huntForm.location.vars.errors|length ? ' is-invalid' : '')}}) }}
+            {{ form_errors(huntForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
+        </div>
+        <h2 class="h5 mt-4">Énigmes</h2>
+        <div data-controller="riddle-collection" {# riddle-controller allows you to connect the Stimulus (JS) controller #}
+            {# data-riddle-collection-prototype-value is the empty riddle template, contained within an attribute #}
+             data-riddle-collection-prototype-value="{{ include('hunt/_riddle_entry.html.twig', {riddleForm: huntForm.riddles.vars.prototype}, with_context: false)|e('html_attr') }}">
+
+            {# This is where the JS will insert the new blocks #}
+            <div data-riddle-collection-target="list">
+                {% for riddleForm in huntForm.riddles %}
+                    {{ include('hunt/_riddle_entry.html.twig', {riddleForm: riddleForm}, with_context: false) }}
+                {% endfor %}
+            </div>
+
+            <button type="button" class="btn btn-sm btn-chasse-outline w-100 mb-3"
+                    data-action="riddle-collection#add">Ajouter une énigme</button>
+        </div>
+        {# The Riddles have been turned in #}
+        {% do huntForm.riddles.setRendered %}
+
+        <button type="submit" class="btn btn-sm btn-chasse-outline w-100">{{ submit_label }}</button>
+        {{ form_end(huntForm) }}
+
+        <div class="mt-4 text-center">
+            <p class="mb-0">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+        </div>
+    </div>
+</div>

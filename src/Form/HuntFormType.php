@@ -5,10 +5,10 @@ namespace App\Form;
 use App\Entity\Hunt;
 use App\Entity\Location;
 use App\Enum\difficultyEnum;
-use App\Enum\huntStatusEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -30,16 +30,6 @@ class HuntFormType extends AbstractType
                 'label' => 'Hunt Description',
                 'required' => false,
                 'attr' => ['maxlength' => 255],
-            ])
-            ->add('huntStatus', ChoiceType::class, [
-                'label' => 'Hunt Status',
-                'choices' => huntStatusEnum::cases(),
-                'choice_label' => fn (huntStatusEnum $case) => $case->name,
-                'required' => true,
-            ])
-            ->add('huntPublishedAt', null, [
-                'widget' => 'single_text',
-                'required' => false,
             ])
             ->add('huntEstimatedMinutes', IntegerType::class, [
                 'label' => 'Hunt estimated minutes',
@@ -67,6 +57,14 @@ class HuntFormType extends AbstractType
                 'class' => Location::class,
                 'choice_label' => 'locationLabel',
                 'required' => false,
+            ])
+            ->add('riddles', CollectionType::class, [
+                'entry_type' => RiddleFormType::class,
+                'entry_options' => ['include_hunt' => false],
+                'allow_add' => true,
+                'allow_delete' => true,
+                'by_reference' => false,
+                'prototype' => true,
             ])
         ;
     }

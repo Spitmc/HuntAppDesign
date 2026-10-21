@@ -23,12 +23,26 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(security: "is_granted('ROLE_USER')"),
         new Patch(security: "is_granted('ROLE_USER')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Patch(
+            uriTemplate: '/runs/{id}/finish',
+            controller: 'App\Controller\RunController::finish',
+            name: 'run_finish'
+        ),
+        new Patch(
+            uriTemplate: '/runs/{id}/abandon',
+            controller: 'App\Controller\RunController::abandon',
+            name: 'run_abandon'
+        ),
     ],
     normalizationContext: ['groups' => ['run:read']],
     denormalizationContext: ['groups' => ['run:write']]
 )]
 class Run
 {
+    public const string STATUS_ONGOING = 'ONGOING';
+    public const string STATUS_COMPLETED = 'COMPLETED';
+    public const string STATUS_ABANDONED = 'ABANDONED';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -66,6 +80,13 @@ class Run
     #[ORM\ManyToOne(inversedBy: 'runs')]
     #[Groups(['run:read', 'run:write'])]
     private ?Hunt $hunt = null;
+
+    /**
+     * Clan of the player when the run was played, kept even if the player leaves the clan.
+     */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Clan $clan = null;
 
     public function __construct()
     {
@@ -146,7 +167,6 @@ class Run
     public function removeStep(Step $step): static
     {
         if ($this->steps->removeElement($step)) {
-            // set the owning side to null (unless already changed)
             if ($step->getRun() === $this) {
                 $step->setRun(null);
             }
@@ -175,6 +195,18 @@ class Run
     public function setHunt(?Hunt $hunt): static
     {
         $this->hunt = $hunt;
+
+        return $this;
+    }
+
+    public function getClan(): ?Clan
+    {
+        return $this->clan;
+    }
+
+    public function setClan(?Clan $clan): static
+    {
+        $this->clan = $clan;
 
         return $this;
     }
