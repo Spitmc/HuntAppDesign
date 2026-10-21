@@ -21,6 +21,16 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(security: "is_granted('ROLE_USER')"),
         new Patch(security: "is_granted('ROLE_USER')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Patch(
+            uriTemplate: '/steps/{id}/arrive',
+            controller: 'App\Controller\StepController::arrive',
+            name: 'step_arrive'
+        ),
+        new Patch(
+            uriTemplate: '/steps/{id}/solve',
+            controller: 'App\Controller\StepController::solve',
+            name: 'step_solve'
+        ),
     ],
     normalizationContext: ['groups' => ['step:read']],
     denormalizationContext: ['groups' => ['step:write']]
