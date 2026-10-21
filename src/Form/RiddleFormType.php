@@ -74,6 +74,14 @@ class RiddleFormType extends AbstractType
             ->add('location', EntityType::class, [
                 'class' => Location::class,
                 'choice_label' => 'locationLabel',
+                'choice_attr' => fn (Location $location) => [
+                    'data-lat' => $location->getLatitude(),
+                    'data-lng' => $location->getLongitude(),
+                ],
+                'required' => false,
+            ])
+            ->add('choices', TextType::class, [
+                'label' => 'Choices (comma-separated)',
                 'required' => false,
             ])
         ;
