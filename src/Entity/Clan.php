@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\clanJoinModeEnum;
+use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -148,5 +149,30 @@ class Clan
         }
 
         return $this;
+    }
+
+    public function hasMember(?User $user): bool
+    {
+        return null !== $this->findJoinClan($user);
+    }
+
+    public function isChief(?User $user): bool
+    {
+        return clanRoleEnum::CLAN_CHIEF === $this->findJoinClan($user)?->getClanRole();
+    }
+
+    private function findJoinClan(?User $user): ?JoinClan
+    {
+        if (null === $user) {
+            return null;
+        }
+
+        foreach ($this->joinClans as $joinClan) {
+            if ($joinClan->getUserRelation()?->getId() === $user->getId()) {
+                return $joinClan;
+            }
+        }
+
+        return null;
     }
 }
