@@ -1,69 +1,102 @@
-<div class="card shadow-sm border-primary">
-    <div class="card-body p-4">
-        <h1 class="h3 mb-4 text-center">{{ submit_label }} une chasse</h1>
+{# Hunt form: hunt card, riddle cards, "add a riddle" modal, actions. #}
+{% import 'hunt/ui.html.twig' as ui %}
 
-        {{ form_errors(huntForm) }}
+{# Cover image already saved (edit page only) #}
+{% set cover = (hunt is defined and hunt) ? hunt.coverImageDataUri : null %}
 
-        {{ form_start(huntForm) }}
+{% set riddle_types = [
+    {key: 'text', title: 'Texte', description: 'Réponse écrite par le joueur'},
+    {key: 'qcm', title: 'QCM', description: 'Plusieurs réponses, une seule bonne'},
+    {key: 'gps', title: 'GPS', description: 'Lieu à rejoindre sur la carte'},
+    {key: 'qr', title: 'QR Code', description: 'QR Code à scanner sur place'},
+] %}
 
-        <div class="mb-3">
-            {{ form_label(huntForm.huntTitle, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.huntTitle, {attr: {class: 'form-control' ~ (huntForm.huntTitle.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.huntTitle, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
+{{ form_start(huntForm) }}
+    {{ form_errors(huntForm) }}
 
-        <div class="mb-3">
-            {{ form_label(huntForm.huntDescription, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.huntDescription, {attr: {class: 'form-control' ~ (huntForm.huntDescription.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.huntDescription, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
-
-        <div class="mb-3">
-            {{ form_label(huntForm.huntEstimatedMinutes, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.huntEstimatedMinutes, {attr: {class: 'form-control' ~ (huntForm.huntEstimatedMinutes.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.huntEstimatedMinutes, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
-
-        <div class="mb-3">
-            {{ form_label(huntForm.difficultyLevel, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.difficultyLevel, {attr: {class: 'form-select' ~ (huntForm.difficultyLevel.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.difficultyLevel, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
-
-        <div class="mb-3">
-            {{ form_label(huntForm.coverImage, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.coverImage, {attr: {class: 'form-control' ~ (huntForm.coverImage.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.coverImage, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
-
-        <div class="mb-3">
-            {{ form_label(huntForm.location, null, {label_attr: {class: 'd-block mb-1'}}) }}
-            {{ form_widget(huntForm.location, {attr: {class: 'form-select' ~ (huntForm.location.vars.errors|length ? ' is-invalid' : '')}}) }}
-            {{ form_errors(huntForm.location, {attr: {class: 'invalid-feedback d-block'}}) }}
-        </div>
-        <h2 class="h5 mt-4">Énigmes</h2>
-        <div data-controller="riddle-collection" {# riddle-controller allows you to connect the Stimulus (JS) controller #}
-            {# data-riddle-collection-prototype-value is the empty riddle template, contained within an attribute #}
-             data-riddle-collection-prototype-value="{{ include('hunt/_riddle_entry.html.twig', {riddleForm: huntForm.riddles.vars.prototype}, with_context: false)|e('html_attr') }}">
-
-            {# This is where the JS will insert the new blocks #}
-            <div data-riddle-collection-target="list">
-                {% for riddleForm in huntForm.riddles %}
-                    {{ include('hunt/_riddle_entry.html.twig', {riddleForm: riddleForm}, with_context: false) }}
-                {% endfor %}
+    {# Hunt informations #}
+    <div class="card card-form mb-5">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-8">
+                    {{ ui.row(huntForm.huntTitle, 'Titre de la chasse', {placeholder: 'Titre de la chasse'}) }}
+                    {{ ui.row(huntForm.huntDescription, 'Description', {placeholder: 'Décrivez votre chasse en quelques lignes'}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ ui.dropzone(huntForm.coverImage, 'Image de couverture', false, cover) }}
+                </div>
             </div>
-
-            <button type="button" class="btn btn-sm btn-chasse-outline w-100 mb-3"
-                    data-action="riddle-collection#add">Ajouter une énigme</button>
-        </div>
-        {# The Riddles have been turned in #}
-        {% do huntForm.riddles.setRendered %}
-
-        <button type="submit" class="btn btn-sm btn-chasse-outline w-100">{{ submit_label }}</button>
-        {{ form_end(huntForm) }}
-
-        <div class="mt-4 text-center">
-            <p class="mb-0">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    {{ ui.row(huntForm.huntEstimatedMinutes, 'Durée estimée (min)', {min: 1}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ ui.row(huntForm.difficultyLevel, 'Difficulté', {}, 'form-select') }}
+                </div>
+                <div class="col-md-4">
+                    {{ ui.row(huntForm.location, 'Lieu', {}, 'form-select') }}
+                </div>
+            </div>
         </div>
     </div>
-</div>
+
+    {# Riddles #}
+    <div data-controller="riddle-collection"
+         data-riddle-collection-prototype-value="{{ include('hunt/_riddle_entry.html.twig', {riddleForm: huntForm.riddles.vars.prototype}, with_context: false)|e('html_attr') }}">
+
+        <div class="d-flex align-items-baseline justify-content-between mb-3">
+            <h2 class="page-title page-title-sm mb-0">Énigmes</h2>
+            <span class="text-nowrap" data-riddle-collection-target="count"></span>
+        </div>
+
+        {# This is where the JS inserts the new cards #}
+        <div data-riddle-collection-target="list">
+            {% for riddleForm in huntForm.riddles %}
+                {{ include('hunt/_riddle_entry.html.twig', {riddleForm: riddleForm}, with_context: false) }}
+            {% endfor %}
+        </div>
+
+        <button type="button" class="hunt-add hunt-add-wide w-100 mb-5" data-bs-toggle="modal" data-bs-target="#riddle-type-modal">
+            <span class="hunt-add-icon" aria-hidden="true">+</span>
+            <span class="hunt-add-label">Ajouter une énigme</span>
+        </button>
+
+        {# Modal: pick the type of the new riddle. Plain buttons (no name): nothing here is submitted. #}
+        <div class="modal fade modal-chasse" id="riddle-type-modal" tabindex="-1" aria-labelledby="riddle-type-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content p-2">
+                    <div class="modal-header border-0 pb-0">
+                        <h2 class="modal-title" id="riddle-type-title">Ajouter une <span>énigme</span></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="modal-subtitle">Créer une nouvelle énigme</p>
+                        <div class="d-grid gap-2 mb-4">
+                            {% for type in riddle_types %}
+                                <button type="button" class="type-option{{ loop.first ? ' active' : '' }}"
+                                        aria-pressed="{{ loop.first ? 'true' : 'false' }}"
+                                        data-type="{{ type.key }}"
+                                        data-riddle-collection-target="typeOption"
+                                        data-action="riddle-collection#selectType">
+                                    {{ ui.icon(type.key, 22) }}
+                                    <span>
+                                        <strong>{{ type.title }}</strong>
+                                        <small>{{ type.description }}</small>
+                                    </span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn btn-chasse" data-action="riddle-collection#add" data-bs-dismiss="modal">Créer l'énigme</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {# The riddles have been rendered by hand #}
+    {% do huntForm.riddles.setRendered %}
+
+    <div class="d-flex justify-content-end gap-2 mb-5">
+        <a class="btn btn-chasse-outline on-dark" href="{{ path('app_hunt') }}">Annuler</a>
+        <button type="submit" class="btn btn-chasse">{{ submit_label|default('Enregistrer la chasse') }}</button>
+    </div>
+{{ form_end(huntForm) }}

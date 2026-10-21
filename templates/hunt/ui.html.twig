@@ -1,0 +1,40 @@
+{# Small helpers shared by the hunt and riddle forms. #}
+
+{# A label + widget + errors block. `attr` is merged into the widget attributes. #}
+{% macro row(field, label, attr = {}, input_class = 'form-control') %}
+    <div class="mb-3">
+        {{ form_label(field, label, {label_attr: {class: 'field-label'}}) }}
+        {{ form_widget(field, {attr: attr|merge({class: input_class ~ (field.vars.errors|length ? ' is-invalid' : '')})}) }}
+        {{ form_errors(field, {attr: {class: 'invalid-feedback d-block'}}) }}
+    </div>
+{% endmacro %}
+
+{# A dashed upload zone for an image field, with a live preview. `existing` is an optional data URI. #}
+{% macro dropzone(field, label, small = false, existing = null) %}
+    <div class="mb-3">
+        {{ form_label(field, label, {label_attr: {class: 'field-label'}}) }}
+        <label for="{{ field.vars.id }}" class="hunt-add dropzone{{ small ? ' dropzone-sm' : '' }}{{ existing ? ' has-image' : '' }}" data-controller="image-preview">
+            <span class="hunt-add-icon" aria-hidden="true">+</span>
+            <img class="dropzone-preview" alt=""{% if existing %} src="{{ existing }}"{% else %} hidden{% endif %} data-image-preview-target="preview">
+            {{ form_widget(field, {attr: {class: 'd-none', 'data-image-preview-target': 'input', 'data-action': 'change->image-preview#show'}}) }}
+        </label>
+        {{ form_errors(field, {attr: {class: 'invalid-feedback d-block'}}) }}
+    </div>
+{% endmacro %}
+
+{# Line icons (currentColor), sized in px. #}
+{% macro icon(name, size = 20) %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        {% if name == 'text' %}
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+        {% elseif name == 'qcm' %}
+            <path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18h4M10 6h11M10 12h11M10 18h11"/>
+        {% elseif name == 'gps' %}
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>
+        {% elseif name == 'qr' %}
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>
+        {% elseif name == 'trash' %}
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>
+        {% endif %}
+    </svg>
+{% endmacro %}
