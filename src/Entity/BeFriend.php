@@ -21,6 +21,16 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Post(security: "is_granted('ROLE_USER')"),
         new Patch(security: "is_granted('ROLE_USER')"),
         new Delete(security: "is_granted('ROLE_USER')"),
+        new Patch(
+            uriTemplate: '/befriends/{id}/accept',
+            controller: 'App\Controller\BeFriendController::accept',
+            name: 'befriend_accept'
+        ),
+        new Patch(
+            uriTemplate: '/befriends/{id}/decline',
+            controller: 'App\Controller\BeFriendController::decline',
+            name: 'befriend_decline'
+        ),
     ],
     normalizationContext: ['groups' => ['befriend:read']],
     denormalizationContext: ['groups' => ['befriend:write']]
