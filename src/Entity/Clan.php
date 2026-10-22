@@ -13,6 +13,7 @@ use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
 use App\State\ClanJoinProcessor;
+use App\State\ClanLeaveProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -34,6 +35,16 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['clan:join']],
             processor: ClanJoinProcessor::class,
             name: 'clan_join'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/leave',
+            status: 204,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            output: false,
+            read: true,
+            processor: ClanLeaveProcessor::class,
+            name: 'clan_leave'
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
