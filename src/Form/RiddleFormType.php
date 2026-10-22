@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Entity\Choice;
 use App\Entity\Hunt;
 use App\Entity\Location;
 use App\Entity\Riddle;
@@ -9,6 +10,7 @@ use App\Enum\riddleTypeEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -55,7 +57,8 @@ class RiddleFormType extends AbstractType
             ->add('expectedAnswer', TextType::class, [
                 'label' => 'Expected Answer',
                 'attr' => ['maxlength' => 255],
-                'required' => true,
+                'required' => false,
+                'empty_data' => '',
             ])
             ->add('toleranceRadiusMeters', IntegerType::class, [
                 'label' => 'Tolerance Radius (meters)',
@@ -80,9 +83,16 @@ class RiddleFormType extends AbstractType
                 ],
                 'required' => false,
             ])
-            ->add('choices', TextType::class, [
-                'label' => 'Choices (comma-separated)',
+            ->add('choices', CollectionType::class, [
+                'entry_type' => ChoiceFormType::class,
+                'allow_add' => true,
+                'allow_delete' => true,
+                'delete_empty' => static fn (?Choice $choice): bool => null === $choice || '' === trim((string) $choice->getChoiceLabel()),
+                'by_reference' => false,
+                'prototype' => true,
+                'prototype_name' => '__choice__',
                 'required' => false,
+                'label' => false,
             ])
         ;
         if ($options['include_hunt']) {
