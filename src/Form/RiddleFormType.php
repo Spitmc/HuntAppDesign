@@ -12,6 +12,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -95,10 +96,16 @@ class RiddleFormType extends AbstractType
                 'label' => false,
             ])
         ;
+
         if ($options['include_hunt']) {
             $builder->add('hunt', EntityType::class, [
                 'class' => Hunt::class,
                 'choice_label' => 'huntTitle',
+                'required' => false,
+            ]);
+        } else {
+            $builder->add('riddlePosition', HiddenType::class, [
+                'mapped' => false,
                 'required' => false,
             ]);
         }
