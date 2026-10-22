@@ -341,7 +341,15 @@ class Hunt
      */
     public function getRiddles(): Collection
     {
-        return $this->riddles;
+        $positions = [];
+        foreach ($this->includeTos as $includeTo) {
+            $positions[$includeTo->getRiddle()?->getId()] = $includeTo->getRiddlePosition();
+        }
+
+        $riddles = $this->riddles->toArray();
+        usort($riddles, fn (Riddle $a, Riddle $b) => ($positions[$a->getId()] ?? PHP_INT_MAX) <=> ($positions[$b->getId()] ?? PHP_INT_MAX));
+
+        return new ArrayCollection($riddles);
     }
 
     public function addRiddle(Riddle $riddle): static
