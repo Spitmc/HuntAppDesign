@@ -198,6 +198,25 @@ class Clan
         return $this;
     }
 
+    /**
+     * Gives an invite code to clans joined by invitation, and removes it from open clans.
+     */
+    public function syncInviteCode(): void
+    {
+        if (clanJoinModeEnum::CLAN_INVITE !== $this->clanJoinMode) {
+            $this->clanInviteCode = null;
+
+            return;
+        }
+
+        $this->clanInviteCode ??= self::generateInviteCode();
+    }
+
+    public static function generateInviteCode(): string
+    {
+        return strtoupper(bin2hex(random_bytes(4)));
+    }
+
     #[Groups(['clan:read'])]
     public function getMemberCount(): int
     {

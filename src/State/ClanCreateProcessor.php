@@ -9,7 +9,6 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Clan;
 use App\Entity\JoinClan;
 use App\Entity\User;
-use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\JoinClanRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,11 +41,7 @@ final readonly class ClanCreateProcessor implements ProcessorInterface
             throw new UnprocessableEntityHttpException('Vous faites déjà partie d\'un clan.');
         }
 
-        $data->setClanInviteCode(
-            clanJoinModeEnum::CLAN_INVITE === $data->getClanJoinMode()
-                ? strtoupper(bin2hex(random_bytes(4)))
-                : null
-        );
+        $data->syncInviteCode();
 
         $chief = (new JoinClan())
             ->setUserRelation($user)
