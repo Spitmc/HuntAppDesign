@@ -8,7 +8,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class StepController extends AbstractController
+final class StepController extends AbstractController
 {
     public function arrive(Step $data): Step
     {
