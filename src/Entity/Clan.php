@@ -2,25 +2,68 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use App\Dto\ClanJoinInput;
 use App\Enum\clanJoinModeEnum;
+use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
+use App\State\ClanCreateProcessor;
+use App\State\ClanJoinProcessor;
+use App\State\ClanLeaveProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ClanRepository::class)]
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
+        new Post(
+            uriTemplate: '/clans/{id}/join',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ClanJoinInput::class,
+            denormalizationContext: ['groups' => ['clan:join']],
+            processor: ClanJoinProcessor::class,
+            name: 'clan_join'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/leave',
+            status: 204,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            output: false,
+            read: true,
+            processor: ClanLeaveProcessor::class,
+            name: 'clan_leave'
+        ),
+    ],
+    normalizationContext: ['groups' => ['clan:read']],
+    denormalizationContext: ['groups' => ['clan:write']]
+)]
 #[UniqueEntity(fields: ['clanName'], message: 'Ce nom de clan est déjà pris.')]
 #[UniqueEntity(fields: ['clanInviteCode'], message: 'Ce code d\'invitation est déjà utilisé.')]
 class Clan
 {
+    public const int MAX_MEMBERS = 50;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['clan:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 80, unique: true)]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\NotBlank(message: 'Le nom du clan est obligatoire.')]
     #[Assert\Length(
         min: 3,
@@ -30,24 +73,29 @@ class Clan
     private ?string $clanName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\Length(max: 255)]
     private ?string $clanDescription = null;
 
     #[ORM\Column]
+    #[Groups(['clan:read'])]
     private ?\DateTimeImmutable $clanCreatedAt = null;
 
     #[ORM\Column(type: 'string', enumType: clanJoinModeEnum::class)]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\NotNull(message: 'Le mode d\'entrée du clan est obligatoire.')]
     private ?clanJoinModeEnum $clanJoinMode = null;
 
     #[ORM\Column(length: 20, unique: true, nullable: true)]
+    #[Groups(['clan:read'])]
+    #[ApiProperty(security: 'object.hasMember(user)')]
     #[Assert\Length(max: 20)]
     private ?string $clanInviteCode = null;
 
     /**
      * @var Collection<int, JoinClan>
      */
-    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true, fetch: 'EXTRA_LAZY')]
     private Collection $joinClans;
 
     public function __construct()
@@ -148,5 +196,36 @@ class Clan
         }
 
         return $this;
+    }
+
+    #[Groups(['clan:read'])]
+    public function getMemberCount(): int
+    {
+        return $this->joinClans->count();
+    }
+
+    public function hasMember(?User $user): bool
+    {
+        return null !== $this->findJoinClan($user);
+    }
+
+    public function isChief(?User $user): bool
+    {
+        return clanRoleEnum::CLAN_CHIEF === $this->findJoinClan($user)?->getClanRole();
+    }
+
+    private function findJoinClan(?User $user): ?JoinClan
+    {
+        if (null === $user) {
+            return null;
+        }
+
+        foreach ($this->joinClans as $joinClan) {
+            if ($joinClan->getUserRelation()?->getId() === $user->getId()) {
+                return $joinClan;
+            }
+        }
+
+        return null;
     }
 }
