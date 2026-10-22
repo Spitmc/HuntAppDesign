@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class RunController extends AbstractController
+final class RunController extends AbstractController
 {
     public function finish(Run $data, ScoreCalculator $scoreCalculator): Run
     {

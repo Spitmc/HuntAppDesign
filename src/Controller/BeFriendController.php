@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[AsController]
-class BeFriendController extends AbstractController
+final class BeFriendController extends AbstractController
 {
     public function accept(BeFriend $data): BeFriend
     {
