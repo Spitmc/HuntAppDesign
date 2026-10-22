@@ -21,4 +21,15 @@ class BeFriendController extends AbstractController
 
         return $data;
     }
+
+    public function decline(BeFriend $data): BeFriend
+    {
+        if (null !== $data->getRespondedAt()) {
+            throw new BadRequestHttpException('Cette demande d\'ami a déjà été traitée.');
+        }
+        $data->setFriendshipStatus(friendshipStatusEnum::REFUSED);
+        $data->setRespondedAt(new \DateTimeImmutable());
+
+        return $data;
+    }
 }
