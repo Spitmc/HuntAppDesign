@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Hunt;
+use App\Entity\IncludeTo;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
 use App\Form\HuntFormType;
@@ -62,6 +63,7 @@ final class HuntController extends AbstractController
                 if (($user->getRoles() !== ['ROLE_DESIGNER']) && ($user->getRoles() !== ['ROLE_ADMIN'])) {
                     $user->setRoles(['ROLE_DESIGNER']);
                     $entityManager->flush();
+                    $this->saveRiddleOrder($hunt, $form, $entityManager);
                 }
 
                 return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful creation
@@ -94,6 +96,7 @@ final class HuntController extends AbstractController
             }
             $this->applyRiddleImages($form);
             $entityManager->flush();
+            $this->saveRiddleOrder($hunt, $form, $entityManager);
 
             return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful update
         }
@@ -164,5 +167,25 @@ final class HuntController extends AbstractController
                 $riddleForm->getData()->setRiddleImage(file_get_contents($file->getPathname()));
             }
         }
+    }
+
+    private function saveRiddleOrder(Hunt $hunt, FormInterface $form, EntityManagerInterface $entityManager): void
+    {
+        $ordered = [];
+        foreach ($form->get('riddles') as $riddleForm) {
+            $ordered[] = [(int) $riddleForm->get('riddlePosition')->getData(), $riddleForm->getData()];
+        }
+        usort($ordered, fn (array $a, array $b) => $a[0] <=> $b[0]);
+
+        // (hunt, position) is unique: delete the old rows first, then create the new ones
+        foreach ($hunt->getIncludeTos() as $includeTo) {
+            $entityManager->remove($includeTo);
+        }
+        $entityManager->flush();
+
+        foreach ($ordered as $index => [, $riddle]) {
+            $entityManager->persist((new IncludeTo())->setHunt($hunt)->setRiddle($riddle)->setRiddlePosition($index + 1));
+        }
+        $entityManager->flush();
     }
 }
