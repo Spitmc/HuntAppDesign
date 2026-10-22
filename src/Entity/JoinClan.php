@@ -2,13 +2,32 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
 use App\Enum\clanRoleEnum;
 use App\Repository\JoinClanRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: JoinClanRepository::class)]
+#[ApiResource(
+    uriTemplate: '/clans/{clanId}/members',
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            order: ['clanJoinedAt' => 'ASC'],
+            paginationEnabled: false,
+            name: 'clan_members'
+        ),
+    ],
+    uriVariables: [
+        'clanId' => new Link(toProperty: 'clan', fromClass: Clan::class),
+    ],
+    normalizationContext: ['groups' => ['clan_member:read']]
+)]
 #[ORM\UniqueConstraint(name: 'unique_clan_user', columns: ['user_relation_id'])]
 #[UniqueEntity(fields: ['userRelation'], message: 'Ce joueur fait déjà partie d\'un clan.')]
 class JoinClan
@@ -19,10 +38,12 @@ class JoinClan
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: clanRoleEnum::class)]
+    #[Groups(['clan_member:read'])]
     #[Assert\NotNull(message: 'Le rôle dans le clan est obligatoire.')]
     private ?clanRoleEnum $clanRole = null;
 
     #[ORM\Column]
+    #[Groups(['clan_member:read'])]
     private ?\DateTimeImmutable $clanJoinedAt = null;
 
     #[ORM\Column(nullable: true)]
@@ -46,6 +67,18 @@ class JoinClan
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    #[Groups(['clan_member:read'])]
+    public function getUserId(): ?int
+    {
+        return $this->userRelation?->getId();
+    }
+
+    #[Groups(['clan_member:read'])]
+    public function getUserNickname(): ?string
+    {
+        return $this->userRelation?->getUserNickname();
     }
 
     public function getClanRole(): ?clanRoleEnum
