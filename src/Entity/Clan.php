@@ -16,6 +16,7 @@ use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
 use App\State\ClanJoinProcessor;
+use App\State\ClanKickProcessor;
 use App\State\ClanLeaveProcessor;
 use App\State\ClanTransferProcessor;
 use App\State\ClanUpdateProcessor;
@@ -61,6 +62,16 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['clan:member']],
             processor: ClanTransferProcessor::class,
             name: 'clan_transfer'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/kick',
+            status: 204,
+            security: "is_granted('ROLE_USER')",
+            input: ClanMemberInput::class,
+            output: false,
+            denormalizationContext: ['groups' => ['clan:member']],
+            processor: ClanKickProcessor::class,
+            name: 'clan_kick'
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
