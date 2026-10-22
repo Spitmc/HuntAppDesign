@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Run;
+use App\Entity\User;
+use App\Repository\RunRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+
+#[Route('/api/me')]
+class MeController extends AbstractController
+{
+    #[Route('', name: 'api_me', methods: ['GET'])]
+    public function me(#[CurrentUser] User $user): JsonResponse
+    {
+        return $this->json([
+            'id' => $user->getId(),
+            'email' => $user->getUserEmail(),
+            'nickname' => $user->getUserNickname(),
+            'firstName' => $user->getUserFirstName(),
+            'lastName' => $user->getUserLastName(),
+            'role' => $user->getRole(),
+        ]);
+    }
+
+    #[Route('/runs', name: 'api_me_runs', methods: ['GET'])]
+    public function runs(#[CurrentUser] User $user, RunRepository $runRepository): JsonResponse
+    {
+        $runs = $runRepository->findBy(
+            ['player' => $user, 'runStatus' => Run::STATUS_COMPLETED],
+            ['runEndedAt' => 'DESC'],
+        );
+
+        $data = [];
+        foreach ($runs as $run) {
+            $hunt = $run->getHunt();
+            if (null === $hunt) {
+                continue;
+            }
+
+            $data[] = [
+                'id' => $run->getId(),
+                'startedAt' => $run->getRunStartedAt()?->format(\DATE_ATOM),
+                'endedAt' => $run->getRunEndedAt()?->format(\DATE_ATOM),
+                'finalScore' => $run->getFinalScore(),
+                'hunt' => [
+                    'id' => $hunt->getId(),
+                    'title' => $hunt->getHuntTitle(),
+                    'difficulty' => $hunt->getDifficultyLevel()?->value,
+                    'riddleCount' => $hunt->getRiddles()->count(),
+                ],
+            ];
+        }
+
+        return $this->json($data);
+    }
+}

@@ -72,7 +72,7 @@ class Hunt
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
-    #[Groups(['hunt:read', 'hunt:write'])]
+    #[Groups(['hunt:write'])]
     private mixed $coverImage = null;
 
     /**
@@ -215,6 +215,7 @@ class Hunt
         return $this;
     }
 
+    #[Groups(['hunt:read'])]
     public function getCoverImageDataUri(): ?string
     {
         if (null === $this->coverImage || '' === $this->coverImage) {
