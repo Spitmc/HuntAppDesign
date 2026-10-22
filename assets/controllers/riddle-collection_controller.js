@@ -45,12 +45,36 @@ export default class extends Controller {
         this.renumber();
     }
 
+    moveUp(event) {
+        const entry = event.currentTarget.closest('[data-riddle-entry]');
+        const previous = entry.previousElementSibling;
+        if (previous) {
+            previous.before(entry);
+            this.renumber();
+        }
+    }
+
+    moveDown(event) {
+        const entry = event.currentTarget.closest('[data-riddle-entry]');
+        const next = entry.nextElementSibling;
+        if (next) {
+            next.after(entry);
+            this.renumber();
+        }
+    }
+
     renumber() {
         const entries = this.listTarget.querySelectorAll('[data-riddle-entry]');
         entries.forEach((entry, position) => {
             entry.querySelectorAll('[data-riddle-number]').forEach((number) => {
                 number.textContent = position + 1;
             });
+
+            // The order sent to the server: the position follows the order of the cards on screen
+            const input = entry.querySelector('input[data-riddle-position]');
+            if (input) {
+                input.value = position + 1;
+            }
         });
 
         if (this.hasCountTarget) {

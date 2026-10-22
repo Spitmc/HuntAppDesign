@@ -67,6 +67,7 @@ export default class extends Controller {
 
         if (this.initialTypeValue) {
             this.selectType(this.initialTypeValue);
+            this.initialTypeValue = '';
         }
 
         this.sync();
@@ -87,6 +88,9 @@ export default class extends Controller {
 
     relabelTypeOptions() {
         for (const option of this.typeTarget.options) {
+            if (option.dataset.type) {
+                continue;
+            }
             const type = this.typeOf(option.textContent);
             option.dataset.type = type;
             option.textContent = TYPE_LABELS[type];
