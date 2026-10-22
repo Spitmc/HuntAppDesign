@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
@@ -30,6 +31,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
         new Patch(security: "is_granted('ROLE_USER') and object.isChief(user)", processor: ClanUpdateProcessor::class),
+        new Delete(security: "is_granted('ROLE_USER') and object.isChief(user)"),
         new Post(
             uriTemplate: '/clans/{id}/join',
             status: 200,
