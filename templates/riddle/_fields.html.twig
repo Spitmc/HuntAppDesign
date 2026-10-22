@@ -18,6 +18,9 @@
      data-riddle-entry-create-location-url-value="{{ path('app_location_create') }}"
      data-riddle-entry-create-location-token-value="{{ csrf_token('create_location') }}"
      data-action="location:created@document->riddle-entry#locationCreated">
+    {% if riddleForm.riddlePosition is defined %}
+        {{ form_widget(riddleForm.riddlePosition, {type: 'hidden', attr: {'data-riddle-position': ''}}) }}
+    {% endif %}
     {{ form_errors(riddleForm) }}
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">

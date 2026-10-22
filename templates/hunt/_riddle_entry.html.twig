@@ -5,6 +5,10 @@
 {% set heading %}Énigme <span data-riddle-number>1</span>{% endset %}
 
 {% set actions %}
+    <div class="d-flex gap-2 mb-2">
+        <button type="button" class="btn btn-sm btn-chasse-outline flex-fill" aria-label="Monter l'énigme" data-action="riddle-collection#moveUp">↑ Monter</button>
+        <button type="button" class="btn btn-sm btn-chasse-outline flex-fill" aria-label="Descendre l'énigme" data-action="riddle-collection#moveDown">↓ Descendre</button>
+    </div>
     <button type="button" class="btn btn-sm btn-chasse-outline w-100 d-inline-flex align-items-center justify-content-center gap-2"
             data-action="riddle-collection#remove">
         {{ ui.icon('trash', 16) }} Supprimer
