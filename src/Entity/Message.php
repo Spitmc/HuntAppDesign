@@ -9,7 +9,9 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\ClanMessageInput;
 use App\Repository\MessageRepository;
+use App\State\ClanMessageProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -32,11 +34,20 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 #[ApiResource(
     uriTemplate: '/clans/{clanId}/messages',
+    shortName: 'ClanMessage',
     operations: [
         new GetCollection(
             security: "is_granted('ROLE_USER')",
             order: ['sendAt' => 'DESC'],
             name: 'clan_messages'
+        ),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            input: ClanMessageInput::class,
+            read: false,
+            denormalizationContext: ['groups' => ['clan_message:write']],
+            processor: ClanMessageProcessor::class,
+            name: 'clan_message_post'
         ),
     ],
     uriVariables: [
