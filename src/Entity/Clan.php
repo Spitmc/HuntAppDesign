@@ -7,10 +7,12 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use App\Dto\ClanJoinInput;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
+use App\State\ClanJoinProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -24,6 +26,15 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Get(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
+        new Post(
+            uriTemplate: '/clans/{id}/join',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ClanJoinInput::class,
+            denormalizationContext: ['groups' => ['clan:join']],
+            processor: ClanJoinProcessor::class,
+            name: 'clan_join'
+        ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
     denormalizationContext: ['groups' => ['clan:write']]
@@ -32,6 +43,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['clanInviteCode'], message: 'Ce code d\'invitation est déjà utilisé.')]
 class Clan
 {
+    public const int MAX_MEMBERS = 50;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
