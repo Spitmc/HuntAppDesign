@@ -15,6 +15,7 @@ use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
+use App\State\ClanInviteCodeProcessor;
 use App\State\ClanJoinProcessor;
 use App\State\ClanKickProcessor;
 use App\State\ClanLeaveProcessor;
@@ -72,6 +73,15 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['clan:member']],
             processor: ClanKickProcessor::class,
             name: 'clan_kick'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/invite_code',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            read: true,
+            processor: ClanInviteCodeProcessor::class,
+            name: 'clan_invite_code'
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
