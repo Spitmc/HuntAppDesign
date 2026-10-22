@@ -10,12 +10,14 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Dto\ClanJoinInput;
+use App\Dto\ClanMemberInput;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
 use App\State\ClanJoinProcessor;
 use App\State\ClanLeaveProcessor;
+use App\State\ClanTransferProcessor;
 use App\State\ClanUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -50,6 +52,15 @@ use Symfony\Component\Validator\Constraints as Assert;
             read: true,
             processor: ClanLeaveProcessor::class,
             name: 'clan_leave'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/transfer',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ClanMemberInput::class,
+            denormalizationContext: ['groups' => ['clan:member']],
+            processor: ClanTransferProcessor::class,
+            name: 'clan_transfer'
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
