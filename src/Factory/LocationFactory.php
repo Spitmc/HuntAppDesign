@@ -26,8 +26,8 @@ final class LocationFactory extends PersistentObjectFactory
     {
         return [
             'locationLabel' => self::faker()->streetName(),
-            'latitude' => self::faker()->numberBetween(-9000000, 9000000),
-            'longitude' => self::faker()->numberBetween(-18000000, 18000000),
+            'latitude' => self::faker()->numberBetween(-90.00, 90.00),
+            'longitude' => self::faker()->numberBetween(-180.00, 180.00),
             'locationImage' => self::faker()->text(50),
         ];
     }
