@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Dto\ClanJoinInput;
 use App\Enum\clanJoinModeEnum;
@@ -14,6 +15,7 @@ use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
 use App\State\ClanJoinProcessor;
 use App\State\ClanLeaveProcessor;
+use App\State\ClanUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,6 +29,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Get(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
+        new Patch(security: "is_granted('ROLE_USER') and object.isChief(user)", processor: ClanUpdateProcessor::class),
         new Post(
             uriTemplate: '/clans/{id}/join',
             status: 200,
