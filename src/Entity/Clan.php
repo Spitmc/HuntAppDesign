@@ -6,9 +6,11 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
+use App\State\ClanCreateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -21,8 +23,10 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Get(security: "is_granted('ROLE_USER')"),
+        new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
     ],
-    normalizationContext: ['groups' => ['clan:read']]
+    normalizationContext: ['groups' => ['clan:read']],
+    denormalizationContext: ['groups' => ['clan:write']]
 )]
 #[UniqueEntity(fields: ['clanName'], message: 'Ce nom de clan est déjà pris.')]
 #[UniqueEntity(fields: ['clanInviteCode'], message: 'Ce code d\'invitation est déjà utilisé.')]
@@ -35,7 +39,7 @@ class Clan
     private ?int $id = null;
 
     #[ORM\Column(length: 80, unique: true)]
-    #[Groups(['clan:read'])]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\NotBlank(message: 'Le nom du clan est obligatoire.')]
     #[Assert\Length(
         min: 3,
@@ -45,7 +49,7 @@ class Clan
     private ?string $clanName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Groups(['clan:read'])]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\Length(max: 255)]
     private ?string $clanDescription = null;
 
@@ -54,7 +58,7 @@ class Clan
     private ?\DateTimeImmutable $clanCreatedAt = null;
 
     #[ORM\Column(type: 'string', enumType: clanJoinModeEnum::class)]
-    #[Groups(['clan:read'])]
+    #[Groups(['clan:read', 'clan:write'])]
     #[Assert\NotNull(message: 'Le mode d\'entrée du clan est obligatoire.')]
     private ?clanJoinModeEnum $clanJoinMode = null;
 
