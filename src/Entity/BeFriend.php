@@ -26,6 +26,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
             controller: 'App\Controller\BeFriendController::accept',
             name: 'befriend_accept'
         ),
+        new Patch(
+            uriTemplate: '/befriends/{id}/decline',
+            controller: 'App\Controller\BeFriendController::decline',
+            name: 'befriend_decline'
+        ),
     ],
     normalizationContext: ['groups' => ['befriend:read']],
     denormalizationContext: ['groups' => ['befriend:write']]
