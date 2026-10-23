@@ -213,6 +213,10 @@ class Riddle
             $context->buildViolation('Choisissez un lieu pour une énigme GPS.')
                 ->atPath('location')->addViolation();
         }
+        if (riddleTypeEnum::RIDDLE_TYPE_GPS === $this->riddleType && null === $this->toleranceRadiusMeters) {
+            $context->buildViolation('Veuillez saisir la marge de tolérance en mètre')
+                ->atPath('toleranceRadiusMeters')->addViolation();
+        }
         if (riddleTypeEnum::RIDDLE_TYPE_MCQ === $this->riddleType) {
             if ($this->choices->count() < 2) {
                 $context->buildViolation('Un QCM doit avoir au moins deux réponses.')
