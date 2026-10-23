@@ -4,16 +4,23 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Dto\ClanJoinInput;
+use App\Dto\ClanMemberInput;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
 use App\State\ClanCreateProcessor;
+use App\State\ClanInviteCodeProcessor;
 use App\State\ClanJoinProcessor;
+use App\State\ClanKickProcessor;
 use App\State\ClanLeaveProcessor;
+use App\State\ClanTransferProcessor;
+use App\State\ClanUpdateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,6 +34,8 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Get(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
+        new Patch(security: "is_granted('ROLE_USER') and object.isChief(user)", processor: ClanUpdateProcessor::class),
+        new Delete(security: "is_granted('ROLE_USER') and object.isChief(user)"),
         new Post(
             uriTemplate: '/clans/{id}/join',
             status: 200,
@@ -45,6 +54,34 @@ use Symfony\Component\Validator\Constraints as Assert;
             read: true,
             processor: ClanLeaveProcessor::class,
             name: 'clan_leave'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/transfer',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ClanMemberInput::class,
+            denormalizationContext: ['groups' => ['clan:member']],
+            processor: ClanTransferProcessor::class,
+            name: 'clan_transfer'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/kick',
+            status: 204,
+            security: "is_granted('ROLE_USER')",
+            input: ClanMemberInput::class,
+            output: false,
+            denormalizationContext: ['groups' => ['clan:member']],
+            processor: ClanKickProcessor::class,
+            name: 'clan_kick'
+        ),
+        new Post(
+            uriTemplate: '/clans/{id}/invite_code',
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            read: true,
+            processor: ClanInviteCodeProcessor::class,
+            name: 'clan_invite_code'
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
@@ -196,6 +233,25 @@ class Clan
         }
 
         return $this;
+    }
+
+    /**
+     * Gives an invite code to clans joined by invitation, and removes it from open clans.
+     */
+    public function syncInviteCode(): void
+    {
+        if (clanJoinModeEnum::CLAN_INVITE !== $this->clanJoinMode) {
+            $this->clanInviteCode = null;
+
+            return;
+        }
+
+        $this->clanInviteCode ??= self::generateInviteCode();
+    }
+
+    public static function generateInviteCode(): string
+    {
+        return strtoupper(bin2hex(random_bytes(4)));
     }
 
     #[Groups(['clan:read'])]
