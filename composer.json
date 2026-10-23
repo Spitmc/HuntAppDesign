@@ -132,7 +132,8 @@
         "importmap:install": "symfony-cmd"
         },
         "post-install-cmd": [
-            "@auto-scripts"
+            "@auto-scripts",
+            "php vendor/bin/codecept build"
         ],
         "post-update-cmd": [
             "@auto-scripts"
