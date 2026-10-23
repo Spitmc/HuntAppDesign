@@ -83,6 +83,11 @@ final class HuntController extends AbstractController
         if (!$user) {
             return $this->redirectToRoute('app_login');
         }
+        if (huntStatusEnum::HUNT_DRAFT !== $hunt->getHuntStatus()) {
+            $this->addFlash('error', 'Cette chasse est publiée, elle ne peut plus être modifiée.');
+
+            return $this->redirectToRoute('app_hunt');
+        }
         $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
         if (!$permission) {
             return $this->redirectToRoute('app_login');
@@ -116,6 +121,11 @@ final class HuntController extends AbstractController
         $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
         if (!$permission) {
             return $this->redirectToRoute('app_login');
+        }
+        if (huntStatusEnum::HUNT_PUBLISHED === $hunt->getHuntStatus()) {
+            $this->addFlash('info', 'Cette chasse est déjà publiée.');
+
+            return $this->redirectToRoute('app_hunt');
         }
         $hunt->setHuntStatus(huntStatusEnum::HUNT_PUBLISHED);
         $entityManager->flush();
