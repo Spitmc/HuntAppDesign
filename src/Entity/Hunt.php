@@ -148,7 +148,9 @@ class Hunt
     {
         $this->huntStatus = $huntStatus;
 
-        if (huntStatusEnum::HUNT_PUBLISHED === $huntStatus && null === $this->huntPublishedAt) {
+        if (huntStatusEnum::HUNT_DRAFT === $huntStatus) {
+            $this->huntPublishedAt = null;
+        } elseif (huntStatusEnum::HUNT_PUBLISHED === $huntStatus && null === $this->huntPublishedAt) {
             $this->huntPublishedAt = new \DateTimeImmutable();
         }
 

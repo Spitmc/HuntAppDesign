@@ -1,9 +1,5 @@
 {# Fields for a single riddle, laid out as in the mockup:
-   header (heading + type) / three columns (text | depends on the type | image and points).
-
-   Parameters: riddleForm, heading (string or markup), actions (optional markup shown under the right column).
-
-   The "riddle-entry" Stimulus controller shows the panels matching the selected type
+   The "riddle-entry" controller shows the panels matching the selected type
    (data-riddle-types="text qcm qr gps") and disables the fields of the hidden ones.
    Optional fields (choices, hunt) are only rendered when the form defines them. #}
 {% import 'hunt/ui.html.twig' as ui %}
