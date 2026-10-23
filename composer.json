@@ -105,7 +105,8 @@
         "test:yaml": "php bin/console lint:yaml config",
         "test:codeception": [
             "vendor/bin/codecept clean",
-            "vendor/bin/codecept build",
+            "bin/console --env=test doctrine:database:drop --force",
+            "bin/console --env=test doctrine:schema:create",
             "vendor/bin/codecept run --xml"
         ],
         "test": [
