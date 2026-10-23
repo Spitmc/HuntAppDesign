@@ -213,6 +213,18 @@ class Riddle
             $context->buildViolation('Choisissez un lieu pour une énigme GPS.')
                 ->atPath('location')->addViolation();
         }
+        if (riddleTypeEnum::RIDDLE_TYPE_MCQ === $this->riddleType) {
+            if ($this->choices->count() < 2) {
+                $context->buildViolation('Un QCM doit avoir au moins deux réponses.')
+                    ->atPath('choices')->addViolation();
+            }
+
+            $correct = $this->choices->filter(static fn (Choice $choice): bool => true === $choice->isCorrect())->count();
+            if (1 !== $correct) {
+                $context->buildViolation('Cochez exactement une bonne réponse.')
+                    ->atPath('choices')->addViolation();
+            }
+        }
     }
 
     public function getToleranceRadiusMeters(): ?int
