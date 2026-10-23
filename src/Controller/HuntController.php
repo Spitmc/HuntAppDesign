@@ -133,7 +133,40 @@ final class HuntController extends AbstractController
         return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful publication
     }
 
-    #[Route('/hunt/archived', name: 'app_hunt_archived', methods: ['GET', 'POST'])]
+    #[Route('/hunt/{id}/unpublish', name: 'app_hunt_unpublish', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function unpublish(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $hunt->setHuntStatus(huntStatusEnum::HUNT_DRAFT);
+        $entityManager->flush();
+        $this->addFlash('success', 'La chasse a été dépubliée et peut être modifiée.');
+
+        return $this->redirectToRoute('app_hunt');
+    }
+
+    #[Route('/hunt/{id}/archive', name: 'app_hunt_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function archive(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    {
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+        $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
+        if (!$permission) {
+            return $this->redirectToRoute('app_login');
+        }
+        $hunt->setHuntStatus(huntStatusEnum::HUNT_ARCHIVED);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_hunt');
+    }
+
+    #[Route('/hunt/archived', name: 'app_hunt_archived', methods: ['GET'])]
     public function archived(HuntRepository $huntRepository, #[CurrentUser] ?User $user): Response
     {
         if (!$user) {
@@ -188,13 +221,16 @@ final class HuntController extends AbstractController
         usort($ordered, fn (array $a, array $b) => $a[0] <=> $b[0]);
 
         // (hunt, position) is unique: delete the old rows first, then create the new ones
-        foreach ($hunt->getIncludeTos() as $includeTo) {
+        foreach ($hunt->getIncludeTos()->toArray() as $includeTo) {
+            $hunt->removeIncludeTo($includeTo);
             $entityManager->remove($includeTo);
         }
         $entityManager->flush();
 
         foreach ($ordered as $index => [, $riddle]) {
-            $entityManager->persist((new IncludeTo())->setHunt($hunt)->setRiddle($riddle)->setRiddlePosition($index + 1));
+            $includeTo = new IncludeTo()->setRiddle($riddle)->setRiddlePosition($index + 1);
+            $hunt->addIncludeTo($includeTo);      // renseigne aussi la chasse côté IncludeTo
+            $entityManager->persist($includeTo);
         }
         $entityManager->flush();
     }
