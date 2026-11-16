@@ -9,8 +9,8 @@ use App\Entity\Riddle;
 use App\Enum\riddleTypeEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -69,9 +69,9 @@ class RiddleFormType extends AbstractType
                 'label' => 'Riddle Estimated Minutes',
                 'required' => true,
             ])
-            ->add('riddleType', ChoiceType::class, [
+            ->add('riddleType', EnumType::class, [
                 'label' => 'Riddle Type',
-                'choices' => riddleTypeEnum::cases(),
+                'class' => riddleTypeEnum::class,
                 'choice_label' => fn (riddleTypeEnum $case) => $case->name,
                 'required' => true,
             ])

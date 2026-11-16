@@ -7,8 +7,8 @@ use App\Entity\Location;
 use App\Enum\difficultyEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -35,9 +35,9 @@ class HuntFormType extends AbstractType
                 'label' => 'Hunt estimated minutes',
                 'required' => true,
             ])
-            ->add('difficultyLevel', ChoiceType::class, [
+            ->add('difficultyLevel', EnumType::class, [
                 'label' => 'Difficulty level',
-                'choices' => difficultyEnum::cases(),
+                'class' => difficultyEnum::class,
                 'choice_label' => fn (difficultyEnum $case) => $case->name,
                 'required' => true,
             ])

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Application;
 
+use App\Entity\Hunt;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
 use App\Enum\rolesEnum;
@@ -58,7 +59,7 @@ final class HuntRiddlesCest
             '_password' => 'password',
             '_csrf_token' => $I->grabValueFrom('input[name="_csrf_token"]'),
         ]);
-        $I->seeInCurrentUrl('/');
+        $I->dontSeeInCurrentUrl('/login');
     }
 
     /**
@@ -66,6 +67,9 @@ final class HuntRiddlesCest
      */
     public function _before(ApplicationTester $I): void
     {
+        // The Cest instance is shared between tests, but the database is rolled back after each one:
+        // drop the cached designer so it is re-created in the current test's transaction.
+        $this->designer = null;
         $this->loginDesigner($I);
     }
 
@@ -99,12 +103,12 @@ final class HuntRiddlesCest
         $I->fillField('hunt_form[huntTitle]', 'Chasse de test');
         $I->fillField('hunt_form[huntDescription]', 'Description de test');
         $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
+        $I->selectOption('hunt_form[difficultyLevel]', 'DIFFICULTY_EASY');
         $I->submitForm('form', [
             'hunt_form[huntTitle]' => 'Chasse de test',
             'hunt_form[huntDescription]' => 'Description de test',
             'hunt_form[huntEstimatedMinutes]' => '60',
-            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[difficultyLevel]' => 'DIFFICULTY_EASY',
         ]);
 
         $I->seeCurrentUrlMatches('#/hunt$#');
@@ -119,11 +123,11 @@ final class HuntRiddlesCest
         $I->amOnPage('/hunt/create');
         $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme texte');
         $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
+        $I->selectOption('hunt_form[difficultyLevel]', 'DIFFICULTY_EASY');
         $I->submitForm('form', [
             'hunt_form[huntTitle]' => 'Chasse avec énigme texte',
             'hunt_form[huntEstimatedMinutes]' => '60',
-            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[difficultyLevel]' => 'DIFFICULTY_EASY',
             'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_TEXT',
             'hunt_form[riddles][0][riddleTitle]' => 'Énigme texte',
             'hunt_form[riddles][0][riddleStatement]' => 'Quel est le bon mot ?',
@@ -144,11 +148,11 @@ final class HuntRiddlesCest
         $I->amOnPage('/hunt/create');
         $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme QCM');
         $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
+        $I->selectOption('hunt_form[difficultyLevel]', 'DIFFICULTY_EASY');
         $I->submitForm('form', [
             'hunt_form[huntTitle]' => 'Chasse avec énigme QCM',
             'hunt_form[huntEstimatedMinutes]' => '60',
-            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[difficultyLevel]' => 'DIFFICULTY_EASY',
             'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_MCQ',
             'hunt_form[riddles][0][riddleTitle]' => 'Énigme QCM',
             'hunt_form[riddles][0][riddleStatement]' => 'Quelle couleur ?',
@@ -157,9 +161,7 @@ final class HuntRiddlesCest
             'hunt_form[riddles][0][choices][0][choiceLabel]' => 'Rouge',
             'hunt_form[riddles][0][choices][0][isCorrect]' => '1',
             'hunt_form[riddles][0][choices][1][choiceLabel]' => 'Bleu',
-            'hunt_form[riddles][0][choices][1][isCorrect]' => '0',
             'hunt_form[riddles][0][choices][2][choiceLabel]' => 'Vert',
-            'hunt_form[riddles][0][choices][2][isCorrect]' => '0',
         ]);
 
         $I->seeCurrentUrlMatches('#/hunt$#');
@@ -176,11 +178,11 @@ final class HuntRiddlesCest
         $I->amOnPage('/hunt/create');
         $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme GPS');
         $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
+        $I->selectOption('hunt_form[difficultyLevel]', 'DIFFICULTY_EASY');
         $I->submitForm('form', [
             'hunt_form[huntTitle]' => 'Chasse avec énigme GPS',
             'hunt_form[huntEstimatedMinutes]' => '60',
-            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[difficultyLevel]' => 'DIFFICULTY_EASY',
             'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_GPS',
             'hunt_form[riddles][0][riddleTitle]' => 'Énigme GPS',
             'hunt_form[riddles][0][riddleStatement]' => 'Où est le point de départ ?',
@@ -277,8 +279,8 @@ final class HuntRiddlesCest
         ]);
 
         $I->amOnPage('/hunt');
-        $I->click('form[action="/hunt/'.$hunt->getId().'/delete"] button[aria-label="Supprimer la chasse"]');
-        $I->seeCurrentUrlMatches('#/hunt$#');
-        $I->dontSee('Chasse à supprimer');
+        $huntId = $hunt->getId();
+        $I->click('form[action="/hunt/'.$huntId.'/delete"] button[aria-label="Supprimer la chasse"]');
+        $I->dontSeeInRepository(Hunt::class, ['id' => $huntId]);
     }
 }
