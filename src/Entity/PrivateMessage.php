@@ -15,11 +15,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: PrivateMessageRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
-        new Post(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER')"),
-        new Delete(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_USER') and (object.getSender() == user or object.getReceiver() == user)"),
+        new Post(securityPostDenormalize: "is_granted('ROLE_USER') and object.getSender() == user"),
+        new Patch(denormalizationContext: ['groups' => ['private_message:mark_read']], security: "is_granted('ROLE_USER') and object.getReceiver() == user"),
+        new Delete(security: "is_granted('ROLE_USER') and object.getSender() == user"),
     ],
     normalizationContext: ['groups' => ['private_message:read']],
     denormalizationContext: ['groups' => ['private_message:write']]
@@ -40,13 +40,23 @@ class PrivateMessage
     #[Groups(['private_message:read'])]
     private ?\DateTimeImmutable $privateMessageSentAt = null;
 
-    #[ORM\Column]
-    #[Groups(['private_message:read', 'private_message:write'])]
+    #[ORM\Column(nullable: true)]
+    #[Groups(['private_message:read', 'private_message:mark_read'])]
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'privatesMessages')]
     #[Groups(['private_message:read', 'private_message:write'])]
     private ?User $sender = null;
+
+    #[ORM\ManyToOne(inversedBy: 'receivedPrivateMessages')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['private_message:read', 'private_message:write'])]
+    private ?User $receiver = null;
+
+    public function __construct()
+    {
+        $this->privateMessageSentAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {
@@ -82,7 +92,7 @@ class PrivateMessage
         return $this->privateMessageReadAt;
     }
 
-    public function setPrivateMessageReadAt(\DateTimeImmutable $privateMessageReadAt): static
+    public function setPrivateMessageReadAt(?\DateTimeImmutable $privateMessageReadAt): static
     {
         $this->privateMessageReadAt = $privateMessageReadAt;
 
@@ -97,6 +107,18 @@ class PrivateMessage
     public function setSender(?User $sender): static
     {
         $this->sender = $sender;
+
+        return $this;
+    }
+
+    public function getReceiver(): ?User
+    {
+        return $this->receiver;
+    }
+
+    public function setReceiver(?User $receiver): static
+    {
+        $this->receiver = $receiver;
 
         return $this;
     }

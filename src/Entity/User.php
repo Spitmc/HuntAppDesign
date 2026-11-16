@@ -126,6 +126,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: PrivateMessage::class, mappedBy: 'sender')]
     private Collection $privatesMessages;
 
+    /**
+     * @var Collection<int, PrivateMessage>
+     */
+    #[ORM\OneToMany(targetEntity: PrivateMessage::class, mappedBy: 'receiver')]
+    private Collection $receivedPrivateMessages;
+
     public function __construct()
     {
         $this->belongTos = new ArrayCollection();
@@ -136,6 +142,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->runs = new ArrayCollection();
         $this->privatesMessages = new ArrayCollection();
         $this->registeredAt = new \DateTimeImmutable();
+        $this->receivedPrivateMessages = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -480,6 +487,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($privatesMessage->getSender() === $this) {
                 $privatesMessage->setSender(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PrivateMessage>
+     */
+    public function getReceivedPrivateMessages(): Collection
+    {
+        return $this->receivedPrivateMessages;
+    }
+
+    public function addReceivedPrivateMessage(PrivateMessage $receivedPrivateMessage): static
+    {
+        if (!$this->receivedPrivateMessages->contains($receivedPrivateMessage)) {
+            $this->receivedPrivateMessages->add($receivedPrivateMessage);
+            $receivedPrivateMessage->setReceiver($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReceivedPrivateMessage(PrivateMessage $receivedPrivateMessage): static
+    {
+        if ($this->receivedPrivateMessages->removeElement($receivedPrivateMessage)) {
+            // set the owning side to null (unless already changed)
+            if ($receivedPrivateMessage->getReceiver() === $this) {
+                $receivedPrivateMessage->setReceiver(null);
             }
         }
 
