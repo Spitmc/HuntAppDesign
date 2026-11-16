@@ -40,7 +40,7 @@ class PrivateMessage
     #[Groups(['private_message:read'])]
     private ?\DateTimeImmutable $privateMessageSentAt = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     #[Groups(['private_message:read', 'private_message:write'])]
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
@@ -87,7 +87,7 @@ class PrivateMessage
         return $this->privateMessageReadAt;
     }
 
-    public function setPrivateMessageReadAt(\DateTimeImmutable $privateMessageReadAt): static
+    public function setPrivateMessageReadAt(?\DateTimeImmutable $privateMessageReadAt): static
     {
         $this->privateMessageReadAt = $privateMessageReadAt;
 
