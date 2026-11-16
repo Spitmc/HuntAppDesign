@@ -15,11 +15,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: PrivateMessageRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
-        new Post(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER')"),
-        new Delete(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_USER') and (object.getSender() == user or object.getReceiver() == user)"),
+        new Post(securityPostDenormalize: "is_granted('ROLE_USER') and object.getSender() == user"),
+        new Patch(denormalizationContext: ['groups' => ['private_message:mark_read']], security: "is_granted('ROLE_USER') and object.getReceiver() == user"),
+        new Delete(security: "is_granted('ROLE_USER') and object.getSender() == user"),
     ],
     normalizationContext: ['groups' => ['private_message:read']],
     denormalizationContext: ['groups' => ['private_message:write']]
@@ -41,7 +41,7 @@ class PrivateMessage
     private ?\DateTimeImmutable $privateMessageSentAt = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Groups(['private_message:read', 'private_message:mark_read'])]
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'privatesMessages')]
@@ -52,6 +52,11 @@ class PrivateMessage
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['private_message:read', 'private_message:write'])]
     private ?User $receiver = null;
+
+    public function __construct()
+    {
+        $this->privateMessageSentAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {

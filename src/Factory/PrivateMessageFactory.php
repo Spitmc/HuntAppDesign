@@ -31,6 +31,7 @@ final class PrivateMessageFactory extends PersistentObjectFactory
             'privateMessageSentAt' => \DateTimeImmutable::createFromMutable($sentAt),
             'privateMessageReadAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween($sentAt, 'now')),
             'sender' => UserFactory::random(),
+            'receiver' => UserFactory::random(),
         ];
     }
 
