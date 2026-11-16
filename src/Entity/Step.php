@@ -7,8 +7,8 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
-use ApiPlatform\Metadata\Post;
 use App\Repository\StepRepository;
+use App\State\StepArriveProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -16,14 +16,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: StepRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
-        new Post(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_ADMIN') or object.getRun().isPlayedBy(user)"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
         new Patch(
             uriTemplate: '/steps/{id}/arrive',
-            controller: 'App\Controller\StepController::arrive',
+            security: 'object.getRun().isPlayedBy(user)',
+            input: false,
+            processor: StepArriveProcessor::class,
             name: 'step_arrive'
         ),
         new Patch(
@@ -32,8 +32,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'step_solve'
         ),
     ],
-    normalizationContext: ['groups' => ['step:read']],
-    denormalizationContext: ['groups' => ['step:write']]
+    normalizationContext: ['groups' => ['step:read']]
 )]
 class Step
 {
@@ -44,26 +43,26 @@ class Step
     private ?int $id = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['step:read', 'step:write'])]
+    #[Groups(['step:read'])]
     private ?\DateTimeImmutable $arrivedAt = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['step:read', 'step:write'])]
+    #[Groups(['step:read'])]
     private ?\DateTimeImmutable $solvedAt = null;
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
-    #[Groups(['step:read', 'step:write'])]
+    #[Groups(['step:read'])]
     private ?int $attemptCount = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['step:read', 'step:write'])]
+    #[Groups(['step:read'])]
     private ?Run $run = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
-    #[Groups(['step:read', 'step:write'])]
+    #[Groups(['step:read'])]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int

@@ -10,16 +10,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 #[AsController]
 final class StepController extends AbstractController
 {
-    public function arrive(Step $data): Step
-    {
-        if (null !== $data->getArrivedAt()) {
-            throw new BadRequestHttpException('Vous avez déjà validé votre arrivée sur cette étape.');
-        }
-        $data->setArrivedAt(new \DateTimeImmutable());
-
-        return $data;
-    }
-
     public function solve(Step $data): Step
     {
         if (null === $data->getArrivedAt()) {
