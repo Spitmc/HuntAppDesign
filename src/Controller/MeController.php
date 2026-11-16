@@ -4,12 +4,12 @@ namespace App\Controller;
 
 use App\Entity\Run;
 use App\Entity\User;
+use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
-use App\Repository\JoinClanRepository;
 
 #[Route('/api/me')]
 class MeController extends AbstractController
