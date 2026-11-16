@@ -17,7 +17,6 @@ final class AnswerChecker
     {
         return match ($riddle->getRiddleType()) {
             riddleTypeEnum::RIDDLE_TYPE_TEXT => $this->normalize($answer) === $this->normalize((string) $riddle->getExpectedAnswer()),
-            riddleTypeEnum::RIDDLE_TYPE_QR => trim($answer) === trim((string) $riddle->getExpectedAnswer()),
             riddleTypeEnum::RIDDLE_TYPE_MCQ => $this->isCorrectChoice($riddle, $answer),
             riddleTypeEnum::RIDDLE_TYPE_GPS => $this->isCloseEnough($riddle, $answer),
             null => false,
