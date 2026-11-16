@@ -6,8 +6,10 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Enum\rolesEnum;
 use App\Repository\UserRepository;
+use App\State\UserRegisterProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,6 +29,11 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(),
         new Get(),
         new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
+        new Post(
+            uriTemplate: '/register',
+            security: "is_granted('PUBLIC_ACCESS')",
+            processor: UserRegisterProcessor::class
+        ),
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
@@ -56,6 +63,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
+    #[Groups(['user:write'])]
+    #[Assert\NotBlank(message: 'You must provide a password.')]
+    #[Assert\Length(
+        min: 6,
+        minMessage: 'Your password must be at least {{ limit }} characters long.'
+    )]
     private ?string $password = null;
 
     #[ORM\Column(length: 80, nullable: true)]
