@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Application;
 
 use App\Entity\Hunt;
+use App\Entity\IncludeTo;
+use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
 use App\Enum\rolesEnum;
 use App\Factory\HuntFactory;
 use App\Factory\LocationFactory;
+use App\Factory\RunFactory;
 use App\Factory\TeamFactory;
 use App\Tests\Support\ApplicationTester;
 use Doctrine\Persistence\ManagerRegistry;
@@ -138,6 +141,10 @@ final class HuntRiddlesCest
 
         $I->seeCurrentUrlMatches('#/hunt$#');
         $I->see('Chasse avec énigme texte');
+
+        // The riddle order must be saved, otherwise no run can start on this hunt.
+        $hunt = $I->grabEntityFromRepository(Hunt::class, ['huntTitle' => 'Chasse avec énigme texte']);
+        $I->seeInRepository(IncludeTo::class, ['hunt' => $hunt, 'riddlePosition' => 1]);
     }
 
     /**
@@ -282,5 +289,143 @@ final class HuntRiddlesCest
         $huntId = $hunt->getId();
         $I->click('form[action="/hunt/'.$huntId.'/delete"] button[aria-label="Supprimer la chasse"]');
         $I->dontSeeInRepository(Hunt::class, ['id' => $huntId]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    private function createPublishedHuntWithRun(ApplicationTester $I, string $runStatus): Hunt
+    {
+        $hunt = HuntFactory::createOne([
+            'participant' => $this->getDesigner($I),
+            'team' => TeamFactory::createOne(),
+            'location' => LocationFactory::createOne(),
+            'huntStatus' => huntStatusEnum::HUNT_PUBLISHED,
+            'huntTitle' => 'Chasse en cours de jeu',
+        ]);
+        RunFactory::createOne([
+            'hunt' => $hunt,
+            'player' => $this->getDesigner($I),
+            'runStatus' => $runStatus,
+            'runEndedAt' => Run::STATUS_ONGOING === $runStatus ? null : new \DateTimeImmutable(),
+            'finalScore' => null,
+        ]);
+
+        return $hunt;
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testHuntWithOngoingRunCannotBeUnpublished(ApplicationTester $I): void
+    {
+        $hunt = $this->createPublishedHuntWithRun($I, Run::STATUS_ONGOING);
+
+        $I->amOnPage('/hunt');
+        $I->click('button[aria-label="Dépublier la chasse"]');
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être dépubliée.');
+        $I->seeInRepository(Hunt::class, ['id' => $hunt->getId(), 'huntStatus' => huntStatusEnum::HUNT_PUBLISHED]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testHuntWithOnlyFinishedRunsCanBeUnpublished(ApplicationTester $I): void
+    {
+        $hunt = $this->createPublishedHuntWithRun($I, Run::STATUS_COMPLETED);
+
+        $I->amOnPage('/hunt');
+        $I->click('button[aria-label="Dépublier la chasse"]');
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('La chasse a été dépubliée et peut être modifiée.');
+        $I->seeInRepository(Hunt::class, ['id' => $hunt->getId(), 'huntStatus' => huntStatusEnum::HUNT_DRAFT]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testHuntWithOngoingRunCannotBeArchived(ApplicationTester $I): void
+    {
+        $hunt = $this->createPublishedHuntWithRun($I, Run::STATUS_ONGOING);
+
+        $I->amOnPage('/hunt');
+        $I->click('button[aria-label="Archiver la chasse"]');
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être archivée.');
+        $I->seeInRepository(Hunt::class, ['id' => $hunt->getId(), 'huntStatus' => huntStatusEnum::HUNT_PUBLISHED]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testHuntWithOngoingRunCannotBeDeleted(ApplicationTester $I): void
+    {
+        $hunt = $this->createPublishedHuntWithRun($I, Run::STATUS_ONGOING);
+        $huntId = $hunt->getId();
+
+        $I->amOnPage('/hunt');
+        $I->click('form[action="/hunt/'.$huntId.'/delete"] button[aria-label="Supprimer la chasse"]');
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être supprimée.');
+        $I->seeInRepository(Hunt::class, ['id' => $huntId]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    private function createHuntAs(ApplicationTester $I, rolesEnum $role, string $email): User
+    {
+        $entityManager = $I->grabService(ManagerRegistry::class)->getManager();
+        $user = new User();
+        $user->setUserEmail($email);
+        $user->setUserNickname(strstr($email, '@', true));
+        $user->setRoles([$role->value]);
+        $user->setPassword($I->grabService(UserPasswordHasherInterface::class)->hashPassword($user, 'password'));
+        $entityManager->persist($user);
+        $entityManager->flush();
+
+        // Replace the designer session opened in _before()
+        $I->amOnPage('/logout');
+        $I->amOnPage('/login');
+        $I->submitForm('form', [
+            '_username' => $email,
+            '_password' => 'password',
+            '_csrf_token' => $I->grabValueFrom('input[name="_csrf_token"]'),
+        ]);
+        $I->dontSeeInCurrentUrl('/login');
+
+        $I->amOnPage('/hunt/create');
+        $I->submitForm('form', [
+            'hunt_form[huntTitle]' => 'Chasse de '.$role->value,
+            'hunt_form[huntEstimatedMinutes]' => '60',
+            'hunt_form[difficultyLevel]' => 'DIFFICULTY_EASY',
+        ]);
+        $I->seeInRepository(Hunt::class, ['huntTitle' => 'Chasse de '.$role->value, 'participant' => $user]);
+
+        return $user;
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testPlayerBecomesDesignerWhenCreatingHunt(ApplicationTester $I): void
+    {
+        $this->createHuntAs($I, rolesEnum::ROLE_PLAYER, 'player@example.com');
+
+        // Still logged in after the role change
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('Chasse de ROLE_PLAYER');
+        $I->seeInRepository(User::class, ['userEmail' => 'player@example.com', 'roles' => rolesEnum::ROLE_DESIGNER]);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testAdminKeepsAdminRoleWhenCreatingHunt(ApplicationTester $I): void
+    {
+        $this->createHuntAs($I, rolesEnum::ROLE_ADMIN, 'admin@example.com');
+
+        $I->seeInRepository(User::class, ['userEmail' => 'admin@example.com', 'roles' => rolesEnum::ROLE_ADMIN]);
     }
 }

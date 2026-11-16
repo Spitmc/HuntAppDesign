@@ -4,12 +4,16 @@ namespace App\Controller;
 
 use App\Entity\Hunt;
 use App\Entity\IncludeTo;
+use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
+use App\Enum\rolesEnum;
 use App\Form\HuntFormType;
 use App\Repository\HuntRepository;
+use App\Repository\RunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,7 +43,7 @@ final class HuntController extends AbstractController
     }
 
     #[Route('/hunt/create', name: 'app_hunt_create', methods: ['GET', 'POST'])]
-    public function create(HuntRepository $huntRepository, EntityManagerInterface $entityManager, Request $request, #[CurrentUser] ?User $user): Response
+    public function create(HuntRepository $huntRepository, EntityManagerInterface $entityManager, Request $request, Security $security, #[CurrentUser] ?User $user): Response
     {
         if (!$user) {
             return $this->redirectToRoute('app_login');
@@ -60,10 +64,13 @@ final class HuntController extends AbstractController
                 $this->applyRiddleImages($form);
                 $entityManager->persist($hunt);
                 $entityManager->flush();
-                if (($user->getRoles() !== ['ROLE_DESIGNER']) && ($user->getRoles() !== ['ROLE_ADMIN'])) {
-                    $user->setRoles(['ROLE_DESIGNER']);
+                $this->saveRiddleOrder($hunt, $form, $entityManager);
+                // A player who creates a hunt becomes a designer; other roles (admin, suspended...) are kept.
+                if (\in_array(rolesEnum::ROLE_PLAYER->value, $user->getRoles(), true)) {
+                    $user->setRoles([rolesEnum::ROLE_DESIGNER->value]);
                     $entityManager->flush();
-                    $this->saveRiddleOrder($hunt, $form, $entityManager);
+                    // Symfony logs out a user whose roles changed: open a new session with the new role.
+                    $security->login($user, 'form_login', 'main');
                 }
 
                 return $this->redirectToRoute('app_hunt'); // Redirect to the hunt index page after successful creation
@@ -134,7 +141,7 @@ final class HuntController extends AbstractController
     }
 
     #[Route('/hunt/{id}/unpublish', name: 'app_hunt_unpublish', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function unpublish(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    public function unpublish(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository, RunRepository $runRepository): Response
     {
         if (!$user) {
             return $this->redirectToRoute('app_login');
@@ -142,6 +149,11 @@ final class HuntController extends AbstractController
         $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
         if (!$permission) {
             return $this->redirectToRoute('app_login');
+        }
+        if ($this->hasOngoingRuns($hunt, $runRepository)) {
+            $this->addFlash('error', 'Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être dépubliée.');
+
+            return $this->redirectToRoute('app_hunt');
         }
         $hunt->setHuntStatus(huntStatusEnum::HUNT_DRAFT);
         $entityManager->flush();
@@ -151,7 +163,7 @@ final class HuntController extends AbstractController
     }
 
     #[Route('/hunt/{id}/archive', name: 'app_hunt_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function archive(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    public function archive(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository, RunRepository $runRepository): Response
     {
         if (!$user) {
             return $this->redirectToRoute('app_login');
@@ -159,6 +171,11 @@ final class HuntController extends AbstractController
         $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
         if (!$permission) {
             return $this->redirectToRoute('app_login');
+        }
+        if ($this->hasOngoingRuns($hunt, $runRepository)) {
+            $this->addFlash('error', 'Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être archivée.');
+
+            return $this->redirectToRoute('app_hunt');
         }
         $hunt->setHuntStatus(huntStatusEnum::HUNT_ARCHIVED);
         $entityManager->flush();
@@ -187,7 +204,7 @@ final class HuntController extends AbstractController
     }
 
     #[Route('/hunt/{id}/delete', name: 'app_hunt_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository): Response
+    public function delete(Hunt $hunt, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user, HuntRepository $huntRepository, RunRepository $runRepository): Response
     {
         if (!$user) {
             return $this->redirectToRoute('app_login');
@@ -195,6 +212,11 @@ final class HuntController extends AbstractController
         $permission = $huntRepository->findByUserAndId($user, $hunt->getId());
         if (!$permission) {
             return $this->redirectToRoute('app_login');
+        }
+        if ($this->hasOngoingRuns($hunt, $runRepository)) {
+            $this->addFlash('error', 'Des joueurs ont une partie en cours sur cette chasse, elle ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('app_hunt');
         }
         $entityManager->remove($hunt);
         $entityManager->flush();
@@ -233,5 +255,10 @@ final class HuntController extends AbstractController
             $entityManager->persist($includeTo);
         }
         $entityManager->flush();
+    }
+
+    private function hasOngoingRuns(Hunt $hunt, RunRepository $runRepository): bool
+    {
+        return $runRepository->count(['hunt' => $hunt, 'runStatus' => Run::STATUS_ONGOING]) > 0;
     }
 }
