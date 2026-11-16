@@ -54,11 +54,6 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: StepArriveProcessor::class,
             name: 'step_arrive'
         ),
-        new Patch(
-            uriTemplate: '/steps/{id}/solve',
-            controller: 'App\Controller\StepController::solve',
-            name: 'step_solve'
-        ),
     ],
     normalizationContext: ['groups' => ['step:read']]
 )]
