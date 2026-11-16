@@ -67,6 +67,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\NotBlank(message: 'You must provide a password.')]
     #[Assert\Length(
         min: 6,
+        max: 4096,
         minMessage: 'Your password must be at least {{ limit }} characters long.'
     )]
     private ?string $password = null;
@@ -101,6 +102,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:write'])]
+    #[Assert\NotBlank(message: 'You must provide a nickname.')]
+    #[Assert\Length(
+        max: 180,
+        maxMessage: 'The nickname is too long.'
+    )]
     private ?string $userNickname = null;
 
     /**
