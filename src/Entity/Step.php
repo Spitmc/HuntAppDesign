@@ -6,8 +6,11 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
+use App\Dto\CurrentStepOutput;
 use App\Repository\StepRepository;
+use App\State\CurrentStepProvider;
 use App\State\StepArriveProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -19,6 +22,16 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
         new Get(security: "is_granted('ROLE_ADMIN') or object.getRun().isPlayedBy(user)"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Get(
+            uriTemplate: '/runs/{runId}/current_step',
+            uriVariables: [
+                'runId' => new Link(fromClass: Run::class, toProperty: 'run', security: 'run.isPlayedBy(user)'),
+            ],
+            normalizationContext: ['groups' => []],
+            output: CurrentStepOutput::class,
+            provider: CurrentStepProvider::class,
+            name: 'step_current'
+        ),
         new Patch(
             uriTemplate: '/steps/{id}/arrive',
             security: 'object.getRun().isPlayedBy(user)',
