@@ -8,7 +8,6 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Hunt;
 use App\Entity\Run;
-use App\Entity\Step;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
@@ -67,14 +66,8 @@ final readonly class RunStartProcessor implements ProcessorInterface
             ->setRunStatus(Run::STATUS_ONGOING)
             ->setRunStartedAt(new \DateTimeImmutable());
 
-        $step = (new Step())
-            ->setRiddle($riddle)
-            ->setAttemptCount(0)
-            ->setArrivedAt(null === $riddle->getLocation() ? new \DateTimeImmutable() : null);
-        $run->addStep($step);
-
         $this->entityManager->persist($run);
-        $this->entityManager->persist($step);
+        $this->entityManager->persist($run->startStep($riddle));
         $this->entityManager->flush();
 
         return $run;

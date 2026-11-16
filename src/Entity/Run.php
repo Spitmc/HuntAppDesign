@@ -222,6 +222,17 @@ class Run
         return $this;
     }
 
+    public function startStep(Riddle $riddle): Step
+    {
+        $step = (new Step())
+            ->setRiddle($riddle)
+            ->setAttemptCount(0)
+            ->setArrivedAt(null === $riddle->getLocation() ? new \DateTimeImmutable() : null);
+        $this->addStep($step);
+
+        return $step;
+    }
+
     public function isPlayedBy(?User $user): bool
     {
         return null !== $user && $this->player?->getId() === $user->getId();
