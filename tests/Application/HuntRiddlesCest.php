@@ -6,11 +6,13 @@ namespace App\Tests\Application;
 
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
+use App\Enum\rolesEnum;
 use App\Factory\HuntFactory;
 use App\Factory\LocationFactory;
 use App\Factory\TeamFactory;
-use App\Factory\UserFactory;
 use App\Tests\Support\ApplicationTester;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class HuntRiddlesCest
 {
@@ -19,18 +21,24 @@ final class HuntRiddlesCest
     /**
      * @throws \Throwable
      */
-    private function getDesigner(): User
+    private function getDesigner(ApplicationTester $I): User
     {
         if (null !== $this->designer) {
             return $this->designer;
         }
 
-        $designer = UserFactory::new()->create([
-            'userEmail' => 'designer@example.com',
-            'userNickname' => 'designer_test',
-            'roles' => ['ROLE_DESIGNER'],
-            'password' => 'password',
-        ]);
+        $entityManager = $I->grabService(ManagerRegistry::class)->getManager();
+        $designer = $entityManager->getRepository(User::class)->findOneBy(['userEmail' => 'designer@example.com']);
+
+        if (null === $designer) {
+            $designer = new User();
+            $designer->setUserEmail('designer@example.com');
+            $designer->setUserNickname('designer_test');
+            $designer->setRoles([rolesEnum::ROLE_DESIGNER->value]);
+            $designer->setPassword($I->grabService(UserPasswordHasherInterface::class)->hashPassword($designer, 'password'));
+            $entityManager->persist($designer);
+            $entityManager->flush();
+        }
 
         $this->designer = $designer;
 
@@ -42,7 +50,7 @@ final class HuntRiddlesCest
      */
     private function loginDesigner(ApplicationTester $I): void
     {
-        $this->getDesigner();
+        $this->getDesigner($I);
 
         $I->amOnPage('/login');
         $I->submitForm('form', [
@@ -69,7 +77,7 @@ final class HuntRiddlesCest
         $team = TeamFactory::createOne();
         $location = LocationFactory::createOne();
         HuntFactory::createOne([
-            'participant' => $this->getDesigner(),
+            'participant' => $this->getDesigner($I),
             'team' => $team,
             'location' => $location,
             'huntStatus' => huntStatusEnum::HUNT_DRAFT,
@@ -88,15 +96,15 @@ final class HuntRiddlesCest
     public function testDesignerCanCreateDraftHunt(ApplicationTester $I): void
     {
         $I->amOnPage('/hunt/create');
-        $I->fillField('hunt[huntTitle]', 'Chasse de test');
-        $I->fillField('hunt[huntDescription]', 'Description de test');
-        $I->fillField('hunt[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt[difficultyLevel]', 'EASY');
+        $I->fillField('hunt_form[huntTitle]', 'Chasse de test');
+        $I->fillField('hunt_form[huntDescription]', 'Description de test');
+        $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
+        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
         $I->submitForm('form', [
-            'hunt[huntTitle]' => 'Chasse de test',
-            'hunt[huntDescription]' => 'Description de test',
-            'hunt[huntEstimatedMinutes]' => '60',
-            'hunt[difficultyLevel]' => 'EASY',
+            'hunt_form[huntTitle]' => 'Chasse de test',
+            'hunt_form[huntDescription]' => 'Description de test',
+            'hunt_form[huntEstimatedMinutes]' => '60',
+            'hunt_form[difficultyLevel]' => 'EASY',
         ]);
 
         $I->seeCurrentUrlMatches('#/hunt$#');
@@ -109,63 +117,81 @@ final class HuntRiddlesCest
     public function testDesignerCanAddTextRiddleToHunt(ApplicationTester $I): void
     {
         $I->amOnPage('/hunt/create');
-        $I->fillField('hunt[huntTitle]', 'Chasse avec énigme');
-        $I->fillField('hunt[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt[difficultyLevel]', 'EASY');
+        $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme texte');
+        $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
+        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
         $I->submitForm('form', [
-            'hunt[huntTitle]' => 'Chasse avec énigme',
-            'hunt[huntEstimatedMinutes]' => '60',
-            'hunt[difficultyLevel]' => 'EASY',
-            'hunt[riddles][0][riddleType]' => 'text',
-            'hunt[riddles][0][riddleTitle]' => 'Énigme texte',
-            'hunt[riddles][0][riddleStatement]' => 'Quel est le bon mot ?',
-            'hunt[riddles][0][expectedAnswer]' => 'secret',
-            'hunt[riddles][0][riddlePoints]' => '10',
-            'hunt[riddles][0][riddleEstimatedMinutes]' => '5',
+            'hunt_form[huntTitle]' => 'Chasse avec énigme texte',
+            'hunt_form[huntEstimatedMinutes]' => '60',
+            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_TEXT',
+            'hunt_form[riddles][0][riddleTitle]' => 'Énigme texte',
+            'hunt_form[riddles][0][riddleStatement]' => 'Quel est le bon mot ?',
+            'hunt_form[riddles][0][expectedAnswer]' => 'secret',
+            'hunt_form[riddles][0][riddlePoints]' => '10',
+            'hunt_form[riddles][0][riddleEstimatedMinutes]' => '5',
         ]);
 
         $I->seeCurrentUrlMatches('#/hunt$#');
-        $I->see('Chasse avec énigme');
+        $I->see('Chasse avec énigme texte');
     }
 
     /**
      * @throws \Throwable
      */
-    public function testDesignerCanSubmitMultipleRiddleTypes(ApplicationTester $I): void
+    public function testDesignerCanAddQcmRiddleToHunt(ApplicationTester $I): void
     {
         $I->amOnPage('/hunt/create');
-        $I->fillField('hunt[huntTitle]', 'Chasse multi-énigmes');
-        $I->fillField('hunt[huntDescription]', 'Test de création de plusieurs énigmes');
-        $I->fillField('hunt[huntEstimatedMinutes]', '60');
-        $I->selectOption('hunt[difficultyLevel]', 'EASY');
+        $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme QCM');
+        $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
+        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
         $I->submitForm('form', [
-            'hunt[huntTitle]' => 'Chasse multi-énigmes',
-            'hunt[huntDescription]' => 'Test de création de plusieurs énigmes',
-            'hunt[huntEstimatedMinutes]' => '60',
-            'hunt[difficultyLevel]' => 'EASY',
-            'hunt[riddles][0][riddleType]' => 'text',
-            'hunt[riddles][0][riddleTitle]' => 'Énigme texte',
-            'hunt[riddles][0][riddleStatement]' => 'Quel est le mot secret ?',
-            'hunt[riddles][0][expectedAnswer]' => 'secret',
-            'hunt[riddles][0][riddlePoints]' => '10',
-            'hunt[riddles][0][riddleEstimatedMinutes]' => '5',
-            'hunt[riddles][1][riddleType]' => 'qcm',
-            'hunt[riddles][1][riddleTitle]' => 'Énigme QCM',
-            'hunt[riddles][1][riddleStatement]' => 'Quelle couleur ?',
-            'hunt[riddles][1][riddlePoints]' => '15',
-            'hunt[riddles][1][riddleEstimatedMinutes]' => '7',
-            'hunt[riddles][1][choices][0][choiceLabel]' => 'Rouge',
-            'hunt[riddles][1][choices][1][choiceLabel]' => 'Bleu',
-            'hunt[riddles][1][choices][2][choiceLabel]' => 'Vert',
-            'hunt[riddles][2][riddleType]' => 'gps',
-            'hunt[riddles][2][riddleTitle]' => 'Énigme GPS',
-            'hunt[riddles][2][riddleStatement]' => 'Où est le point de départ ?',
-            'hunt[riddles][2][riddlePoints]' => '20',
-            'hunt[riddles][2][riddleEstimatedMinutes]' => '10',
+            'hunt_form[huntTitle]' => 'Chasse avec énigme QCM',
+            'hunt_form[huntEstimatedMinutes]' => '60',
+            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_MCQ',
+            'hunt_form[riddles][0][riddleTitle]' => 'Énigme QCM',
+            'hunt_form[riddles][0][riddleStatement]' => 'Quelle couleur ?',
+            'hunt_form[riddles][0][riddlePoints]' => '15',
+            'hunt_form[riddles][0][riddleEstimatedMinutes]' => '7',
+            'hunt_form[riddles][0][choices][0][choiceLabel]' => 'Rouge',
+            'hunt_form[riddles][0][choices][0][isCorrect]' => '1',
+            'hunt_form[riddles][0][choices][1][choiceLabel]' => 'Bleu',
+            'hunt_form[riddles][0][choices][1][isCorrect]' => '0',
+            'hunt_form[riddles][0][choices][2][choiceLabel]' => 'Vert',
+            'hunt_form[riddles][0][choices][2][isCorrect]' => '0',
         ]);
 
         $I->seeCurrentUrlMatches('#/hunt$#');
-        $I->see('Chasse multi-énigmes');
+        $I->see('Chasse avec énigme QCM');
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testDesignerCanAddGpsRiddleToHunt(ApplicationTester $I): void
+    {
+        $location = LocationFactory::createOne();
+
+        $I->amOnPage('/hunt/create');
+        $I->fillField('hunt_form[huntTitle]', 'Chasse avec énigme GPS');
+        $I->fillField('hunt_form[huntEstimatedMinutes]', '60');
+        $I->selectOption('hunt_form[difficultyLevel]', 'EASY');
+        $I->submitForm('form', [
+            'hunt_form[huntTitle]' => 'Chasse avec énigme GPS',
+            'hunt_form[huntEstimatedMinutes]' => '60',
+            'hunt_form[difficultyLevel]' => 'EASY',
+            'hunt_form[riddles][0][riddleType]' => 'RIDDLE_TYPE_GPS',
+            'hunt_form[riddles][0][riddleTitle]' => 'Énigme GPS',
+            'hunt_form[riddles][0][riddleStatement]' => 'Où est le point de départ ?',
+            'hunt_form[riddles][0][location]' => (string) $location->getId(),
+            'hunt_form[riddles][0][toleranceRadiusMeters]' => '20',
+            'hunt_form[riddles][0][riddlePoints]' => '20',
+            'hunt_form[riddles][0][riddleEstimatedMinutes]' => '10',
+        ]);
+
+        $I->seeCurrentUrlMatches('#/hunt$#');
+        $I->see('Chasse avec énigme GPS');
     }
 
     /**
@@ -176,7 +202,7 @@ final class HuntRiddlesCest
         $team = TeamFactory::createOne();
         $location = LocationFactory::createOne();
         $hunt = HuntFactory::createOne([
-            'participant' => $this->getDesigner(),
+            'participant' => $this->getDesigner($I),
             'team' => $team,
             'location' => $location,
             'huntStatus' => huntStatusEnum::HUNT_DRAFT,
@@ -184,7 +210,7 @@ final class HuntRiddlesCest
         ]);
 
         $I->amOnPage('/hunt/'.$hunt->getId().'/edit');
-        $I->fillField('hunt[huntTitle]', 'Titre modifié');
+        $I->fillField('hunt_form[huntTitle]', 'Titre modifié');
         $I->click('Enregistrer la chasse');
         $I->seeCurrentUrlMatches('#/hunt$#');
         $I->see('Titre modifié');
@@ -198,7 +224,7 @@ final class HuntRiddlesCest
         $team = TeamFactory::createOne();
         $location = LocationFactory::createOne();
         $hunt = HuntFactory::createOne([
-            'participant' => $this->getDesigner(),
+            'participant' => $this->getDesigner($I),
             'team' => $team,
             'location' => $location,
             'huntStatus' => huntStatusEnum::HUNT_DRAFT,
@@ -224,7 +250,7 @@ final class HuntRiddlesCest
         $team = TeamFactory::createOne();
         $location = LocationFactory::createOne();
         $hunt = HuntFactory::createOne([
-            'participant' => $this->getDesigner(),
+            'participant' => $this->getDesigner($I),
             'team' => $team,
             'location' => $location,
             'huntStatus' => huntStatusEnum::HUNT_PUBLISHED,
@@ -243,7 +269,7 @@ final class HuntRiddlesCest
         $team = TeamFactory::createOne();
         $location = LocationFactory::createOne();
         $hunt = HuntFactory::createOne([
-            'participant' => $this->getDesigner(),
+            'participant' => $this->getDesigner($I),
             'team' => $team,
             'location' => $location,
             'huntStatus' => huntStatusEnum::HUNT_DRAFT,
