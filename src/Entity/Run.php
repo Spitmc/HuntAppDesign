@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use App\Repository\RunRepository;
+use App\State\RunAbandonProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,7 +28,9 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Patch(
             uriTemplate: '/runs/{id}/abandon',
-            controller: 'App\Controller\RunController::abandon',
+            security: 'object.isPlayedBy(user)',
+            input: false,
+            processor: RunAbandonProcessor::class,
             name: 'run_abandon'
         ),
     ],

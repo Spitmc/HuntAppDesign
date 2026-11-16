@@ -28,16 +28,4 @@ final class RunController extends AbstractController
 
         return $data;
     }
-
-    public function abandon(Run $data): Run
-    {
-        if (Run::STATUS_ONGOING !== $data->getRunStatus()) {
-            throw new BadRequestHttpException('Cette partie n\'est pas en cours d\'exécution.');
-        }
-        $data->setRunStatus(Run::STATUS_ABANDONED);
-        $data->setRunEndedAt(new \DateTimeImmutable());
-        $data->setFinalScore(0); // Score nul en cas d'abandon pour l'instant
-
-        return $data;
-    }
 }
