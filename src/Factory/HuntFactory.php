@@ -5,7 +5,9 @@ namespace App\Factory;
 use App\Entity\Hunt;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
+use App\Enum\rolesEnum;
 use Jdenticon\Identicon;
+use Zenstruck\Foundry\LazyValue;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -52,9 +54,20 @@ final class HuntFactory extends PersistentObjectFactory
             'huntEstimatedMinutes' => self::faker()->numberBetween(30, 180),
             'coverImage' => self::createImage($huntName),
             'difficultyLevel' => self::faker()->randomElement(difficultyEnum::cases()),
-            'team' => TeamFactory::random(),
-            'participant' => UserFactory::random(),
-            'location' => LocationFactory::random(),
+            'team' => LazyValue::new(static fn (): object => TeamFactory::count() > 0 ? TeamFactory::random() : TeamFactory::createOne()),
+            'participant' => LazyValue::new(static function () {
+                if (UserFactory::count() > 0) {
+                    return UserFactory::random();
+                }
+
+                return UserFactory::createOne([
+                    'userEmail' => self::faker()->unique()->safeEmail(),
+                    'userNickname' => self::faker()->userName(),
+                    'roles' => [rolesEnum::ROLE_DESIGNER->value],
+                    'password' => 'password',
+                ]);
+            }),
+            'location' => LazyValue::new(static fn (): object => LocationFactory::count() > 0 ? LocationFactory::random() : LocationFactory::createOne()),
         ];
     }
 

@@ -111,7 +111,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Hunt>
      */
-    #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'participant')]
+    #[ORM\OneToMany(targetEntity: Hunt::class, mappedBy: 'participant', cascade: ['persist'])]
     private Collection $hunts;
 
     /**

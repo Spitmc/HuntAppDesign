@@ -4,22 +4,20 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 // The UI types, matched against the case names of riddleTypeEnum
-// (RIDDLE_TYPE_TEXT, RIDDLE_TYPE_MCQ, RIDDLE_TYPE_QR, RIDDLE_TYPE_GPS).
+// (RIDDLE_TYPE_TEXT, RIDDLE_TYPE_MCQ, RIDDLE_TYPE_GPS).
 // The first matching pattern wins, "text" is the fallback.
 const TYPE_PATTERNS = [
     ['qcm', /mcq|qcm|choice|multiple/i],
-    ['qr', /qr/i],
     ['gps', /gps|geo|location/i],
     ['text', /.*/],
 ];
 
 // Labels shown in the type <select> (the option values are left untouched)
-const TYPE_LABELS = { text: 'Texte', qcm: 'QCM', qr: 'QR Code', gps: 'GPS' };
+const TYPE_LABELS = { text: 'Texte', qcm: 'QCM', gps: 'GPS' };
 
 const STATEMENT_PLACEHOLDERS = {
     text: 'Posez la question aux joueurs',
     qcm: 'Posez la question aux joueurs',
-    qr: 'Décrivez où trouver le QR Code',
     gps: 'Décrivez ce que les joueurs doivent trouver',
 };
 

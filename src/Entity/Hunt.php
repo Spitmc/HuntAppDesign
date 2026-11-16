@@ -81,13 +81,13 @@ class Hunt
     #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'hunt')]
     private Collection $includeTos;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?User $participant = null;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: Team::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?Team $team = null;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?Location $location = null;
 
     /**

@@ -1,6 +1,6 @@
 {# Fields for a single riddle, laid out as in the mockup:
    The "riddle-entry" controller shows the panels matching the selected type
-   (data-riddle-types="text qcm qr gps") and disables the fields of the hidden ones.
+   (data-riddle-types="text qcm gps") and disables the fields of the hidden ones.
    Optional fields (choices, hunt) are only rendered when the form defines them. #}
 {% import 'hunt/ui.html.twig' as ui %}
 
@@ -40,8 +40,8 @@
         <div class="col-lg-5">
             {{ ui.row(riddleForm.riddleHint, 'Indice', {placeholder: 'Un coup de pouce pour les joueurs'}) }}
 
-            {# Text: the answer the player has to type. QR: the text the QR code must contain. #}
-            <div data-riddle-entry-target="panel" data-riddle-types="text qr" hidden>
+            {# Text: the answer the player has to type. #}
+            <div data-riddle-entry-target="panel" data-riddle-types="text" hidden>
                 {{ ui.row(riddleForm.expectedAnswer, 'Réponse attendue', {placeholder: 'La réponse que les joueurs doivent saisir'}) }}
             </div>
 

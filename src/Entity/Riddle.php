@@ -203,7 +203,7 @@ class Riddle
     #[Assert\Callback]
     public function validateByType(ExecutionContextInterface $context): void
     {
-        $needsAnswer = in_array($this->riddleType, [riddleTypeEnum::RIDDLE_TYPE_TEXT, riddleTypeEnum::RIDDLE_TYPE_QR], true);
+        $needsAnswer = riddleTypeEnum::RIDDLE_TYPE_TEXT === $this->riddleType;
         if ($needsAnswer && '' === trim((string) $this->expectedAnswer)) {
             $context->buildViolation('La réponse attendue est obligatoire.')
                 ->atPath('expectedAnswer')->addViolation();
