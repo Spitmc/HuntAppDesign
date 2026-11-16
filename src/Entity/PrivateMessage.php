@@ -48,6 +48,11 @@ class PrivateMessage
     #[Groups(['private_message:read', 'private_message:write'])]
     private ?User $sender = null;
 
+    #[ORM\ManyToOne(inversedBy: 'receivedPrivateMessages')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['private_message:read', 'private_message:write'])]
+    private ?User $receiver = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -97,6 +102,18 @@ class PrivateMessage
     public function setSender(?User $sender): static
     {
         $this->sender = $sender;
+
+        return $this;
+    }
+
+    public function getReceiver(): ?User
+    {
+        return $this->receiver;
+    }
+
+    public function setReceiver(?User $receiver): static
+    {
+        $this->receiver = $receiver;
 
         return $this;
     }
