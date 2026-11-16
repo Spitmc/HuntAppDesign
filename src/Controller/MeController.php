@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Run;
 use App\Entity\User;
+use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -56,5 +57,13 @@ class MeController extends AbstractController
         }
 
         return $this->json($data);
+    }
+
+    #[Route('/clan', name: 'api_me_clan', methods: ['GET'])]
+    public function clan(#[CurrentUser] User $user, JoinClanRepository $joinClanRepository): JsonResponse
+    {
+        $joinClan = $joinClanRepository->findOneBy(['userRelation' => $user]);
+
+        return $this->json(['clanId' => $joinClan?->getClan()?->getId()]);
     }
 }
