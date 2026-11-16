@@ -6,9 +6,12 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\RunRepository;
 use App\State\RunAbandonProcessor;
+use App\State\RunStartProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -21,6 +24,15 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
         new Get(security: "is_granted('ROLE_ADMIN') or object.isPlayedBy(user)"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Post(
+            uriTemplate: '/hunts/{huntId}/runs',
+            uriVariables: ['huntId' => new Link(toProperty: 'hunt', fromClass: Hunt::class)],
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            read: false,
+            processor: RunStartProcessor::class,
+            name: 'run_start'
+        ),
         new Patch(
             uriTemplate: '/runs/{id}/finish',
             controller: 'App\Controller\RunController::finish',
