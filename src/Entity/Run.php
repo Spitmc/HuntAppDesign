@@ -34,11 +34,6 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'run_start'
         ),
         new Patch(
-            uriTemplate: '/runs/{id}/finish',
-            controller: 'App\Controller\RunController::finish',
-            name: 'run_finish'
-        ),
-        new Patch(
             uriTemplate: '/runs/{id}/abandon',
             security: 'object.isPlayedBy(user)',
             input: false,
