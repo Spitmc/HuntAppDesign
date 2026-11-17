@@ -6,8 +6,10 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Enum\rolesEnum;
 use App\Repository\UserRepository;
+use App\State\UserRegisterProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,6 +29,13 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(),
         new Get(),
         new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
+        new Post(
+            uriTemplate: '/register',
+            denormalizationContext: ['groups' => ['user:write', 'user:register']],
+            security: "is_granted('PUBLIC_ACCESS')",
+            validationContext: ['groups' => ['Default', 'user:register']],
+            processor: UserRegisterProcessor::class
+        ),
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
@@ -56,6 +65,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
+    #[Groups(['user:register'])]
+    #[Assert\NotBlank(
+        message: 'You must provide a password.',
+        groups: ['user:register']
+    )]
+    #[Assert\Length(
+        min: 6,
+        max: 4096,
+        minMessage: 'Your password must be at least {{ limit }} characters long.',
+        groups: ['user:register']
+    )]
     private ?string $password = null;
 
     #[ORM\Column(length: 80, nullable: true)]
@@ -88,6 +108,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:write'])]
+    #[Assert\NotBlank(message: 'You must provide a nickname.')]
+    #[Assert\Length(
+        max: 180,
+        maxMessage: 'The nickname is too long.'
+    )]
     private ?string $userNickname = null;
 
     /**

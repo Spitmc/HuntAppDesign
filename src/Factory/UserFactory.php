@@ -29,7 +29,7 @@ final class UserFactory extends PersistentObjectFactory
     {
         return [
             'userEmail' => self::faker()->unique()->safeEmail(),
-            'userNickname' => self::faker()->userName(),
+            'userNickname' => self::faker()->unique()->userName(),
             'roles' => [self::faker()->randomElement(rolesEnum::cases())->value],
             'password' => 'password',
             'registeredAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeThisYear()),
