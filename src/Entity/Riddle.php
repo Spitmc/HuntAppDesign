@@ -16,6 +16,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: RiddleRepository::class)]
 #[ApiResource(
@@ -65,10 +66,9 @@ class Riddle
     private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     #[Groups(['riddle:write'])]
-    private ?string $expectedAnswer = null;
+    private ?string $expectedAnswer = '';
 
     #[ORM\Column(nullable: true)]
     #[Assert\Range(min: 5, max: 500)]
@@ -110,7 +110,9 @@ class Riddle
     /**
      * @var Collection<int, Choice>
      */
-    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle', cascade: ['remove'])]
+    #[ORM\OneToMany(targetEntity: Choice::class, mappedBy: 'riddle', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['choicePosition' => 'ASC'])]
+    #[Assert\Valid]
     #[Groups(['riddle:read'])]
     private Collection $choices;
 
@@ -196,6 +198,37 @@ class Riddle
         $this->expectedAnswer = $expectedAnswer;
 
         return $this;
+    }
+
+    #[Assert\Callback]
+    public function validateByType(ExecutionContextInterface $context): void
+    {
+        $needsAnswer = riddleTypeEnum::RIDDLE_TYPE_TEXT === $this->riddleType;
+        if ($needsAnswer && '' === trim((string) $this->expectedAnswer)) {
+            $context->buildViolation('La réponse attendue est obligatoire.')
+                ->atPath('expectedAnswer')->addViolation();
+        }
+
+        if (riddleTypeEnum::RIDDLE_TYPE_GPS === $this->riddleType && null === $this->location) {
+            $context->buildViolation('Choisissez un lieu pour une énigme GPS.')
+                ->atPath('location')->addViolation();
+        }
+        if (riddleTypeEnum::RIDDLE_TYPE_GPS === $this->riddleType && null === $this->toleranceRadiusMeters) {
+            $context->buildViolation('Veuillez saisir la marge de tolérance en mètre')
+                ->atPath('toleranceRadiusMeters')->addViolation();
+        }
+        if (riddleTypeEnum::RIDDLE_TYPE_MCQ === $this->riddleType) {
+            if ($this->choices->count() < 2) {
+                $context->buildViolation('Un QCM doit avoir au moins deux réponses.')
+                    ->atPath('choices')->addViolation();
+            }
+
+            $correct = $this->choices->filter(static fn (Choice $choice): bool => true === $choice->isCorrect())->count();
+            if (1 !== $correct) {
+                $context->buildViolation('Cochez exactement une bonne réponse.')
+                    ->atPath('choices')->addViolation();
+            }
+        }
     }
 
     public function getToleranceRadiusMeters(): ?int
@@ -331,6 +364,7 @@ class Riddle
         if (!$this->choices->contains($choice)) {
             $this->choices->add($choice);
             $choice->setRiddle($this);
+            $this->renumberChoices();
         }
 
         return $this;
@@ -343,8 +377,17 @@ class Riddle
             if ($choice->getRiddle() === $this) {
                 $choice->setRiddle(null);
             }
+            $this->renumberChoices();
         }
 
         return $this;
+    }
+
+    private function renumberChoices(): void
+    {
+        $position = 1;
+        foreach ($this->choices as $choice) {
+            $choice->setChoicePosition($position++);
+        }
     }
 }

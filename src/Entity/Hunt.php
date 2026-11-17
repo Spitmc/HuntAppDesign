@@ -12,6 +12,8 @@ use ApiPlatform\Metadata\Put;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
+use App\State\HuntCreateProcessor;
+use App\State\HuntDeleteProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -24,10 +26,10 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new GetCollection(),
         new Get(),
-        new Post(security: "is_granted('ROLE_USER')"),
-        new Put(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER')"),
-        new Delete(security: "is_granted('ROLE_ADMIN')"),
+        new Post(security: "is_granted('ROLE_USER')", processor: HuntCreateProcessor::class),
+        new Put(security: "is_granted('ROLE_ADMIN') or object.isManagedBy(user)"),
+        new Patch(security: "is_granted('ROLE_ADMIN') or object.isManagedBy(user)"),
+        new Delete(security: "is_granted('ROLE_ADMIN')", processor: HuntDeleteProcessor::class),
     ],
     normalizationContext: ['groups' => ['hunt:read']],
     denormalizationContext: ['groups' => ['hunt:write']]
@@ -49,9 +51,11 @@ class Hunt
     #[Groups(['hunt:read', 'hunt:write'])]
     private ?string $huntDescription = null;
 
+    // Not writable through the API: status changes go through the publish/unpublish/archive routes,
+    // which check ownership and ongoing runs.
     #[ORM\Column(type: 'string', enumType: huntStatusEnum::class)]
-    #[Groups(['hunt:read', 'hunt:write'])]
-    private ?huntStatusEnum $huntStatus = null;
+    #[Groups(['hunt:read'])]
+    private ?huntStatusEnum $huntStatus = huntStatusEnum::HUNT_DRAFT;
 
     #[ORM\Column]
     #[Groups(['hunt:read'])]
@@ -69,6 +73,7 @@ class Hunt
 
     #[ORM\Column(type: 'string', enumType: difficultyEnum::class)]
     #[Groups(['hunt:read', 'hunt:write'])]
+    #[Assert\NotNull]
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
@@ -81,13 +86,13 @@ class Hunt
     #[ORM\OneToMany(targetEntity: IncludeTo::class, mappedBy: 'hunt')]
     private Collection $includeTos;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?User $participant = null;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: Team::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?Team $team = null;
 
-    #[ORM\ManyToOne(inversedBy: 'hunts')]
+    #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'hunts', cascade: ['persist'])]
     private ?Location $location = null;
 
     /**
@@ -148,7 +153,9 @@ class Hunt
     {
         $this->huntStatus = $huntStatus;
 
-        if (huntStatusEnum::HUNT_PUBLISHED === $huntStatus && null === $this->huntPublishedAt) {
+        if (huntStatusEnum::HUNT_DRAFT === $huntStatus) {
+            $this->huntPublishedAt = null;
+        } elseif (huntStatusEnum::HUNT_PUBLISHED === $huntStatus && null === $this->huntPublishedAt) {
             $this->huntPublishedAt = new \DateTimeImmutable();
         }
 
@@ -341,7 +348,15 @@ class Hunt
      */
     public function getRiddles(): Collection
     {
-        return $this->riddles;
+        $positions = [];
+        foreach ($this->includeTos as $includeTo) {
+            $positions[$includeTo->getRiddle()?->getId()] = $includeTo->getRiddlePosition();
+        }
+
+        $riddles = $this->riddles->toArray();
+        usort($riddles, fn (Riddle $a, Riddle $b) => ($positions[$a->getId()] ?? PHP_INT_MAX) <=> ($positions[$b->getId()] ?? PHP_INT_MAX));
+
+        return new ArrayCollection($riddles);
     }
 
     public function addRiddle(Riddle $riddle): static
@@ -364,5 +379,32 @@ class Hunt
         }
 
         return $this;
+    }
+
+    /**
+     * Same rule as HuntRepository::findByUserAndId(): the creator or a member of the hunt's team.
+     */
+    public function isManagedBy(?User $user): bool
+    {
+        if (null === $user) {
+            return false;
+        }
+
+        if (self::isSameUser($this->participant, $user)) {
+            return true;
+        }
+
+        foreach ($this->team?->getBelongTos() ?? [] as $belongTo) {
+            if (self::isSameUser($belongTo->getUserRelation(), $user)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isSameUser(?User $a, User $b): bool
+    {
+        return null !== $a && ($a === $b || (null !== $a->getId() && $a->getId() === $b->getId()));
     }
 }

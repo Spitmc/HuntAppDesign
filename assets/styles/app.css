@@ -212,3 +212,286 @@ body {
     font-family: var(--font-title), serif;
     font-weight: 500;
 }
+
+/* ---------- Hunt Form ---------- */
+
+/* Same color inversion as the navbar and the cards, for buttons placed directly on the teal page */
+.on-dark {
+    --btn-main: var(--chasse-beige);
+    --btn-on: var(--chasse-teal-dark);
+}
+
+/* .card uses a percentage radius, which looks stretched on wide cards */
+.card-form {
+    border-radius: 1rem;
+}
+
+.page-title-sm {
+    font-size: 1.75rem;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-title), serif;
+    font-size: 0.78rem;
+}
+
+.card-form .form-control::placeholder {
+    color: color-mix(in srgb, var(--chasse-brown) 75%, var(--chasse-beige));
+    opacity: 1;
+}
+
+.card-form .form-check-input:checked {
+    background-color: var(--chasse-teal);
+    border-color: var(--chasse-beige);
+}
+
+.riddle-heading {
+    margin: 0;
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: 1.15rem;
+}
+
+.riddle-type {
+    width: auto;
+    min-width: 9rem;
+}
+
+/* Dashed "+" zones reuse .hunt-add; these rules let it work on <button> and <label> too */
+button.hunt-add,
+label.hunt-add {
+    background-color: transparent;
+    font: inherit;
+}
+
+.hunt-add-wide {
+    min-height: 5.5rem;
+    border-radius: 1rem;
+}
+
+.hunt-add-wide .hunt-add-icon {
+    font-size: 2rem;
+}
+
+.hunt-add-sm {
+    width: 100%;
+    min-height: 2.5rem;
+    border-width: 1px;
+    border-radius: 0.6rem;
+}
+
+.hunt-add-sm .hunt-add-icon {
+    font-size: 1.25rem;
+}
+
+/* Image upload zones (cover image, riddle image) */
+.dropzone {
+    position: relative;
+    overflow: hidden;
+    min-height: 7rem;
+    margin: 0;
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+.dropzone-sm {
+    min-height: 4.5rem;
+}
+
+.dropzone .hunt-add-icon {
+    font-size: 1.75rem;
+}
+
+.dropzone.has-image .hunt-add-icon {
+    display: none;
+}
+
+.dropzone:focus-within {
+    outline: 2px solid var(--chasse-beige);
+    outline-offset: 2px;
+}
+
+.dropzone-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* QCM answers: the numbered circle is also the "correct answer" checkbox */
+.choice-mark {
+    position: relative;
+    flex: none;
+    margin: 0;
+    cursor: pointer;
+}
+
+.choice-mark span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--chasse-beige);
+    border-radius: 50%;
+    font-size: 0.8rem;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.choice-mark input:checked + span {
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+}
+
+.choice-mark input:focus-visible + span {
+    outline: 2px solid var(--chasse-beige);
+    outline-offset: 2px;
+}
+
+.choice-remove {
+    flex: none;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--chasse-beige);
+    font-size: 1.25rem;
+    line-height: 1;
+    opacity: 0.6;
+}
+
+.choice-remove:hover,
+.choice-remove:focus-visible {
+    opacity: 1;
+}
+
+/* GPS riddle map (Leaflet) */
+.riddle-map-wrap {
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.riddle-map {
+    height: 14rem;
+    z-index: 0; /* keeps Leaflet's internal z-indexes below the navbar and modals */
+    border: 1px solid var(--chasse-brown);
+    border-radius: 0.6rem;
+}
+
+.riddle-map-hint {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 1000;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem;
+    background-color: var(--chasse-teal-dark);
+    color: var(--chasse-beige);
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+.riddle-pin {
+    background: none;
+    border: 0;
+}
+
+/* "Add a riddle" modal */
+.modal-chasse .modal-content {
+    border: 0;
+    border-radius: 1.5rem;
+    background-color: var(--chasse-beige);
+    color: #6b4a2f;
+}
+
+.modal-chasse .modal-title {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: 1.75rem;
+    color: var(--chasse-teal-dark);
+}
+
+.modal-chasse .modal-title span {
+    color: var(--chasse-brown);
+}
+
+.modal-chasse .modal-subtitle {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-title), serif;
+    color: var(--chasse-teal-dark);
+}
+
+.modal-chasse .btn-close {
+    --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231f8f76'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+    padding: 0.7rem;
+    border: 1px solid var(--chasse-brown);
+    border-radius: 0.6rem;
+    background-size: 0.75rem;
+    opacity: 1;
+}
+
+.type-option {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--chasse-brown);
+    border-radius: 0.8rem;
+    background-color: transparent;
+    color: #6b4a2f;
+    text-align: left;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.type-option strong {
+    display: block;
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.type-option small {
+    display: block;
+}
+
+.type-option:hover {
+    background-color: color-mix(in srgb, var(--chasse-beige) 85%, var(--chasse-brown));
+}
+
+.type-option.active {
+    border-color: var(--chasse-teal-dark);
+    background-color: var(--chasse-teal-dark);
+    color: var(--chasse-beige);
+}
+
+/* "New location" popup of the riddle map */
+.riddle-map .leaflet-popup-content {
+    margin: 0.75rem;
+    color: #6b4a2f;
+}
+
+.location-popup {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 13rem;
+}
+
+.location-popup strong {
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+    color: var(--chasse-teal-dark);
+}
+
+.location-popup .btn {
+    --btn-main: var(--chasse-teal-dark);
+    --btn-on: var(--chasse-beige);
+}
+
+.location-popup-error {
+    min-height: 1em;
+    font-size: 0.75rem;
+    color: #b02a37;
+}

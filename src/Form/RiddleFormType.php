@@ -2,14 +2,17 @@
 
 namespace App\Form;
 
+use App\Entity\Choice;
 use App\Entity\Hunt;
 use App\Entity\Location;
 use App\Entity\Riddle;
 use App\Enum\riddleTypeEnum;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -55,7 +58,8 @@ class RiddleFormType extends AbstractType
             ->add('expectedAnswer', TextType::class, [
                 'label' => 'Expected Answer',
                 'attr' => ['maxlength' => 255],
-                'required' => true,
+                'required' => false,
+                'empty_data' => '',
             ])
             ->add('toleranceRadiusMeters', IntegerType::class, [
                 'label' => 'Tolerance Radius (meters)',
@@ -65,22 +69,43 @@ class RiddleFormType extends AbstractType
                 'label' => 'Riddle Estimated Minutes',
                 'required' => true,
             ])
-            ->add('riddleType', ChoiceType::class, [
+            ->add('riddleType', EnumType::class, [
                 'label' => 'Riddle Type',
-                'choices' => riddleTypeEnum::cases(),
+                'class' => riddleTypeEnum::class,
                 'choice_label' => fn (riddleTypeEnum $case) => $case->name,
                 'required' => true,
             ])
             ->add('location', EntityType::class, [
                 'class' => Location::class,
                 'choice_label' => 'locationLabel',
+                'choice_attr' => fn (Location $location) => [
+                    'data-lat' => $location->getLatitude(),
+                    'data-lng' => $location->getLongitude(),
+                ],
                 'required' => false,
             ])
+            ->add('choices', CollectionType::class, [
+                'entry_type' => ChoiceFormType::class,
+                'allow_add' => true,
+                'allow_delete' => true,
+                'delete_empty' => static fn (?Choice $choice): bool => null === $choice || '' === trim((string) $choice->getChoiceLabel()),
+                'by_reference' => false,
+                'prototype' => true,
+                'prototype_name' => '__choice__',
+                'required' => false,
+                'label' => false,
+            ])
         ;
+
         if ($options['include_hunt']) {
             $builder->add('hunt', EntityType::class, [
                 'class' => Hunt::class,
                 'choice_label' => 'huntTitle',
+                'required' => false,
+            ]);
+        } else {
+            $builder->add('riddlePosition', HiddenType::class, [
+                'mapped' => false,
                 'required' => false,
             ]);
         }

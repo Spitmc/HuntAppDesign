@@ -1,0 +1,25 @@
+{# One QCM answer: numbered circle (click = correct answer) + text field + remove button.
+   The sub-form fields are found by type (one checkbox, one text), so no field name is assumed. #}
+{% set correct = null %}
+{% set text = null %}
+{% for child in choiceForm %}
+    {% if 'checkbox' in child.vars.block_prefixes %}
+        {% set correct = child %}
+    {% elseif text is null and 'text' in child.vars.block_prefixes %}
+        {% set text = child %}
+    {% endif %}
+{% endfor %}
+
+<div class="d-flex align-items-center gap-2 mb-2" data-riddle-entry-target="choice">
+    {% if correct %}
+        <label class="choice-mark" title="Cochez la bonne réponse">
+            {{ form_widget(correct, {attr: {class: 'visually-hidden', 'data-action': 'change->riddle-entry#markCorrect'}}) }}
+            <span data-choice-number>•</span>
+        </label>
+    {% endif %}
+    {% if text %}
+        {{ form_widget(text, {attr: {class: 'form-control', 'aria-label': 'Réponse'}}) }}
+    {% endif %}
+    {{ form_rest(choiceForm) }}
+    <button type="button" class="choice-remove" aria-label="Supprimer cette réponse" data-action="riddle-entry#removeChoice">×</button>
+</div>

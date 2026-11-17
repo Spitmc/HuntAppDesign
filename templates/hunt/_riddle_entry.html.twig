@@ -1,7 +1,22 @@
-{# A riddles block IN the scavenger hunt form: the fields + a button to remove the block. #}
-<div class="border rounded p-3 mb-3" data-riddle-entry>
-    {{ include('riddle/_fields.html.twig', {riddleForm: riddleForm}, with_context: false) }}
+{# A riddle card IN the hunt form: the shared fields + a button to remove the card. #}
+{% import 'hunt/ui.html.twig' as ui %}
 
-    <button type="button" class="btn btn-sm btn-outline-danger"
-            data-action="riddle-collection#remove">Supprimer cette énigme</button>
+{# "Énigme N": the number is kept up to date by the riddle-collection controller #}
+{% set heading %}Énigme <span data-riddle-number>1</span>{% endset %}
+
+{% set actions %}
+    <div class="d-flex gap-2 mb-2">
+        <button type="button" class="btn btn-sm btn-chasse-outline flex-fill" aria-label="Monter l'énigme" data-action="riddle-collection#moveUp">↑ Monter</button>
+        <button type="button" class="btn btn-sm btn-chasse-outline flex-fill" aria-label="Descendre l'énigme" data-action="riddle-collection#moveDown">↓ Descendre</button>
+    </div>
+    <button type="button" class="btn btn-sm btn-chasse-outline w-100 d-inline-flex align-items-center justify-content-center gap-2"
+            data-action="riddle-collection#remove">
+        {{ ui.icon('trash', 16) }} Supprimer
+    </button>
+{% endset %}
+
+<div class="card card-form mb-4" data-riddle-entry>
+    <div class="card-body p-4">
+        {{ include('riddle/_fields.html.twig', {riddleForm: riddleForm, heading: heading, actions: actions}, with_context: false) }}
+    </div>
 </div>

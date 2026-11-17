@@ -53,7 +53,7 @@ class Location
     #[Groups(['location:read', 'location:write'])]
     private ?float $longitude = null;
 
-    #[ORM\Column(type: Types::BLOB)]
+    #[ORM\Column(type: Types::BLOB, nullable: true)]
     #[Groups(['location:read', 'location:write'])]
     private mixed $locationImage = null;
 
