@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-class ScoreController extends AbstractController
+final class ScoreController extends AbstractController
 {
     private const int RANKING_SIZE = 10;
     private const int CLAN_RANKING_SIZE = 3;
