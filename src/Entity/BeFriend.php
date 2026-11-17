@@ -16,11 +16,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: BeFriendRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_ADMIN') or object.involves(user)"),
         new Post(security: "is_granted('ROLE_USER')"),
-        new Patch(security: "is_granted('ROLE_USER')"),
-        new Delete(security: "is_granted('ROLE_USER')"),
+        new Delete(security: "is_granted('ROLE_ADMIN') or object.involves(user)"),
         new Patch(
             uriTemplate: '/befriends/{id}/accept',
             controller: 'App\Controller\BeFriendController::accept',
@@ -129,5 +128,20 @@ class BeFriend
         $this->addressee = $addressee;
 
         return $this;
+    }
+
+    public function isRequestedBy(?User $user): bool
+    {
+        return null !== $user && $this->requester?->getId() === $user->getId();
+    }
+
+    public function isAddressedTo(?User $user): bool
+    {
+        return null !== $user && $this->addressee?->getId() === $user->getId();
+    }
+
+    public function involves(?User $user): bool
+    {
+        return $this->isRequestedBy($user) || $this->isAddressedTo($user);
     }
 }
