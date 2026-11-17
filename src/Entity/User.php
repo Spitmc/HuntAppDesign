@@ -31,7 +31,9 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
         new Post(
             uriTemplate: '/register',
+            denormalizationContext: ['groups' => ['user:write', 'user:register']],
             security: "is_granted('PUBLIC_ACCESS')",
+            validationContext: ['groups' => ['Default', 'user:register']],
             processor: UserRegisterProcessor::class
         ),
     ],
@@ -63,12 +65,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    #[Groups(['user:write'])]
-    #[Assert\NotBlank(message: 'You must provide a password.')]
+    #[Groups(['user:register'])]
+    #[Assert\NotBlank(
+        message: 'You must provide a password.',
+        groups: ['user:register']
+    )]
     #[Assert\Length(
         min: 6,
         max: 4096,
-        minMessage: 'Your password must be at least {{ limit }} characters long.'
+        minMessage: 'Your password must be at least {{ limit }} characters long.',
+        groups: ['user:register']
     )]
     private ?string $password = null;
 
