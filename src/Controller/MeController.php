@@ -59,6 +59,36 @@ class MeController extends AbstractController
         return $this->json($data);
     }
 
+    #[Route('/runs/ongoing', name: 'api_me_runs_ongoing', methods: ['GET'])]
+    public function ongoingRuns(#[CurrentUser] User $user, RunRepository $runRepository): JsonResponse
+    {
+        $runs = $runRepository->findBy(
+            ['player' => $user, 'runStatus' => Run::STATUS_ONGOING],
+            ['runStartedAt' => 'DESC'],
+        );
+
+        $data = [];
+        foreach ($runs as $run) {
+            $hunt = $run->getHunt();
+            if (null === $hunt) {
+                continue;
+            }
+
+            $data[] = [
+                'id' => $run->getId(),
+                'startedAt' => $run->getRunStartedAt()?->format(\DATE_ATOM),
+                'solvedCount' => $run->getSteps()->filter(static fn ($step) => null !== $step->getSolvedAt())->count(),
+                'hunt' => [
+                    'id' => $hunt->getId(),
+                    'title' => $hunt->getHuntTitle(),
+                    'riddleCount' => $hunt->getIncludeTos()->count(),
+                ],
+            ];
+        }
+
+        return $this->json($data);
+    }
+
     #[Route('/clan', name: 'api_me_clan', methods: ['GET'])]
     public function clan(#[CurrentUser] User $user, JoinClanRepository $joinClanRepository): JsonResponse
     {
