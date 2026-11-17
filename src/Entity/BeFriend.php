@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Post;
 use App\Dto\FriendRequestInput;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\BeFriendRepository;
+use App\State\FriendAcceptProcessor;
 use App\State\FriendRequestProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -28,8 +29,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Delete(security: "is_granted('ROLE_ADMIN') or object.involves(user)"),
         new Patch(
-            uriTemplate: '/befriends/{id}/accept',
-            controller: 'App\Controller\BeFriendController::accept',
+            uriTemplate: '/be_friends/{id}/accept',
+            security: 'object.isAddressedTo(user)',
+            input: false,
+            processor: FriendAcceptProcessor::class,
             name: 'befriend_accept'
         ),
         new Patch(
