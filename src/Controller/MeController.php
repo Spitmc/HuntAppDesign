@@ -24,6 +24,7 @@ class MeController extends AbstractController
             'firstName' => $user->getUserFirstName(),
             'lastName' => $user->getUserLastName(),
             'role' => $user->getRole(),
+            'registeredAt' => $user->getRegisteredAt()?->format(\DATE_ATOM),
         ]);
     }
 
