@@ -8,8 +8,10 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\FriendRequestInput;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\BeFriendRepository;
+use App\State\FriendRequestProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -18,7 +20,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
         new Get(security: "is_granted('ROLE_ADMIN') or object.involves(user)"),
-        new Post(security: "is_granted('ROLE_USER')"),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            input: FriendRequestInput::class,
+            denormalizationContext: ['groups' => ['friend:request']],
+            processor: FriendRequestProcessor::class
+        ),
         new Delete(security: "is_granted('ROLE_ADMIN') or object.involves(user)"),
         new Patch(
             uriTemplate: '/befriends/{id}/accept',
@@ -31,8 +38,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             name: 'befriend_decline'
         ),
     ],
-    normalizationContext: ['groups' => ['befriend:read']],
-    denormalizationContext: ['groups' => ['befriend:write']]
+    normalizationContext: ['groups' => ['befriend:read']]
 )]
 #[ORM\UniqueConstraint(name: 'unique_friend_request', columns: ['requester_id', 'addressee_id'])]
 class BeFriend
@@ -44,7 +50,7 @@ class BeFriend
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: friendshipStatusEnum::class)]
-    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Groups(['befriend:read'])]
     private ?friendshipStatusEnum $friendshipStatus = null;
 
     #[ORM\Column]
@@ -52,17 +58,17 @@ class BeFriend
     private ?\DateTimeImmutable $requestedAt = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Groups(['befriend:read'])]
     private ?\DateTimeImmutable $respondedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'requested')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Groups(['befriend:read'])]
     private ?User $requester = null;
 
     #[ORM\ManyToOne(inversedBy: 'addressed')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Groups(['befriend:read'])]
     private ?User $addressee = null;
 
     public function getId(): ?int
