@@ -5,6 +5,7 @@ test:
   script:
     - composer install --no-interaction --no-progress
     - vendor/bin/codecept build
+    - php bin/console lexik:jwt:generate-keypair --skip-if-exists
     - composer test
   artifacts:
     when: on_failure
