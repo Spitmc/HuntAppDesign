@@ -156,4 +156,9 @@ class BeFriend
     {
         return $this->isRequestedBy($user) || $this->isAddressedTo($user);
     }
+
+    public function getFriendOf(User $user): ?User
+    {
+        return $this->isRequestedBy($user) ? $this->addressee : $this->requester;
+    }
 }

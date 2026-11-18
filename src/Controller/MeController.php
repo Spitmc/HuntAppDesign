@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Run;
 use App\Entity\User;
+use App\Enum\friendshipStatusEnum;
 use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +27,31 @@ class MeController extends AbstractController
             'role' => $user->getRole(),
             'registeredAt' => $user->getRegisteredAt()?->format(\DATE_ATOM),
         ]);
+    }
+
+    #[Route('/friends', name: 'api_me_friends', methods: ['GET'])]
+    public function friends(#[CurrentUser] User $user): JsonResponse
+    {
+        $data = [];
+        foreach ([...$user->getRequested()->toArray(), ...$user->getAddressed()->toArray()] as $friendship) {
+            $friend = $friendship->getFriendOf($user);
+            if (null === $friend || friendshipStatusEnum::ACCEPTED->value !== $friendship->getFriendshipStatus()) {
+                continue;
+            }
+
+            $data[] = [
+                'id' => $friendship->getId(),
+                'since' => $friendship->getRespondedAt()?->format(\DATE_ATOM),
+                'friend' => [
+                    'id' => $friend->getId(),
+                    'nickname' => $friend->getUserNickname(),
+                ],
+            ];
+        }
+
+        usort($data, static fn (array $a, array $b): int => strcasecmp((string) $a['friend']['nickname'], (string) $b['friend']['nickname']));
+
+        return $this->json($data);
     }
 
     #[Route('/runs', name: 'api_me_runs', methods: ['GET'])]
