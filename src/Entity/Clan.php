@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
@@ -9,6 +10,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\ClanJoinInput;
 use App\Dto\ClanMemberInput;
 use App\Enum\clanJoinModeEnum;
@@ -31,7 +33,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: ClanRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            parameters: [
+                'clanName' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'clanName',
+                ),
+            ],
+        ),
         new Get(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_USER')", processor: ClanCreateProcessor::class),
         new Patch(security: "is_granted('ROLE_USER') and object.isChief(user)", processor: ClanUpdateProcessor::class),
@@ -39,11 +49,11 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             uriTemplate: '/clans/{id}/join',
             status: 200,
+            denormalizationContext: ['groups' => ['clan:join']],
             security: "is_granted('ROLE_USER')",
             input: ClanJoinInput::class,
-            denormalizationContext: ['groups' => ['clan:join']],
-            processor: ClanJoinProcessor::class,
-            name: 'clan_join'
+            name: 'clan_join',
+            processor: ClanJoinProcessor::class
         ),
         new Post(
             uriTemplate: '/clans/{id}/leave',
@@ -52,27 +62,27 @@ use Symfony\Component\Validator\Constraints as Assert;
             input: false,
             output: false,
             read: true,
-            processor: ClanLeaveProcessor::class,
-            name: 'clan_leave'
+            name: 'clan_leave',
+            processor: ClanLeaveProcessor::class
         ),
         new Post(
             uriTemplate: '/clans/{id}/transfer',
             status: 200,
+            denormalizationContext: ['groups' => ['clan:member']],
             security: "is_granted('ROLE_USER')",
             input: ClanMemberInput::class,
-            denormalizationContext: ['groups' => ['clan:member']],
-            processor: ClanTransferProcessor::class,
-            name: 'clan_transfer'
+            name: 'clan_transfer',
+            processor: ClanTransferProcessor::class
         ),
         new Post(
             uriTemplate: '/clans/{id}/kick',
             status: 204,
+            denormalizationContext: ['groups' => ['clan:member']],
             security: "is_granted('ROLE_USER')",
             input: ClanMemberInput::class,
             output: false,
-            denormalizationContext: ['groups' => ['clan:member']],
-            processor: ClanKickProcessor::class,
-            name: 'clan_kick'
+            name: 'clan_kick',
+            processor: ClanKickProcessor::class
         ),
         new Post(
             uriTemplate: '/clans/{id}/invite_code',
@@ -80,8 +90,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_USER')",
             input: false,
             read: true,
-            processor: ClanInviteCodeProcessor::class,
-            name: 'clan_invite_code'
+            name: 'clan_invite_code',
+            processor: ClanInviteCodeProcessor::class
         ),
     ],
     normalizationContext: ['groups' => ['clan:read']],
@@ -132,7 +142,7 @@ class Clan
     /**
      * @var Collection<int, JoinClan>
      */
-    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', orphanRemoval: true, fetch: 'EXTRA_LAZY')]
+    #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', fetch: 'EXTRA_LAZY', orphanRemoval: true)]
     private Collection $joinClans;
 
     public function __construct()
