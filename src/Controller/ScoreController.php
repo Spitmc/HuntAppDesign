@@ -3,10 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\Hunt;
-use App\Entity\JoinClan;
 use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
+use App\Repository\JoinClanRepository;
+use App\Repository\RunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -85,28 +86,22 @@ final class ScoreController extends AbstractController
     }
 
     #[Route('/api/hunts/{id}/score', name: 'api_hunt_score', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function huntScore(Hunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $em): JsonResponse
-    {
+    public function huntScore(
+        Hunt $hunt,
+        #[CurrentUser] User $user,
+        RunRepository $runRepository,
+        JoinClanRepository $joinClanRepository,
+    ): JsonResponse {
         if (huntStatusEnum::HUNT_PUBLISHED !== $hunt->getHuntStatus()) {
             throw $this->createNotFoundException('Cette chasse n\'est pas disponible.');
         }
-        $playerRows = $em->createQuery(
-            'SELECT IDENTITY(r.player) AS id, u.userNickname AS name,
-                    COALESCE(MAX(r.finalScore), 0) AS score
-             FROM App\Entity\Run r JOIN r.player u
-             WHERE r.hunt = :hunt AND r.runStatus = :status
-             GROUP BY r.player, u.userNickname
-             ORDER BY score DESC, u.userNickname ASC'
-        )
-            ->setParameter('hunt', $hunt)
-            ->setParameter('status', Run::STATUS_COMPLETED)
-            ->getArrayResult();
+        $playerRows = $runRepository->findPlayerRankingByHunt($hunt);
         $players = [];
         $myPlayer = null;
         foreach ($playerRows as $index => $row) {
             $entry = [
                 'position' => $index + 1,
-                'name' => (string) $row['name'],
+                'name' => $row['name'],
                 'score' => (int) $row['score'],
             ];
             if ((int) $row['id'] === $user->getId()) {
@@ -116,27 +111,14 @@ final class ScoreController extends AbstractController
                 $players[] = $entry;
             }
         }
-        $clanRows = $em->createQuery(
-            'SELECT IDENTITY(r.clan) AS id, c.clanName AS name,
-                    COALESCE(SUM(r.finalScore), 0) AS score
-             FROM App\Entity\Run r JOIN r.clan c
-             WHERE r.hunt = :hunt AND r.runStatus = :status
-             GROUP BY r.clan, c.clanName
-             ORDER BY score DESC, c.clanName ASC'
-        )
-            ->setParameter('hunt', $hunt)
-            ->setParameter('status', Run::STATUS_COMPLETED)
-            ->getArrayResult();
-        $myClanId = $em->getRepository(JoinClan::class)
-            ->findOneBy(['userRelation' => $user])
-            ?->getClan()
-            ?->getId();
+        $clanRows = $runRepository->findClanRankingByHunt($hunt);
+        $myClanId = $joinClanRepository->findClanIdByUser($user);
         $clans = [];
         $myClan = null;
         foreach ($clanRows as $index => $row) {
             $entry = [
                 'position' => $index + 1,
-                'name' => (string) $row['name'],
+                'name' => $row['name'],
                 'score' => (int) $row['score'],
             ];
             if ((int) $row['id'] === $myClanId) {
