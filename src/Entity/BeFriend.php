@@ -12,6 +12,7 @@ use App\Dto\FriendRequestInput;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\BeFriendRepository;
 use App\State\FriendAcceptProcessor;
+use App\State\FriendDeclineProcessor;
 use App\State\FriendRequestProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -36,8 +37,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
             name: 'befriend_accept'
         ),
         new Patch(
-            uriTemplate: '/befriends/{id}/decline',
-            controller: 'App\Controller\BeFriendController::decline',
+            uriTemplate: '/be_friends/{id}/decline',
+            security: 'object.isAddressedTo(user)',
+            input: false,
+            processor: FriendDeclineProcessor::class,
             name: 'befriend_decline'
         ),
     ],
