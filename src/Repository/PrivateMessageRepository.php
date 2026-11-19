@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\PrivateMessage;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,21 @@ class PrivateMessageRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, PrivateMessage::class);
+    }
+
+    /**
+     * @return list<PrivateMessage>
+     */
+    public function findConversation(User $user, User $other): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('(m.sender = :user AND m.receiver = :other) OR (m.sender = :other AND m.receiver = :user)')
+            ->setParameter('user', $user)
+            ->setParameter('other', $other)
+            ->orderBy('m.privateMessageSentAt', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**

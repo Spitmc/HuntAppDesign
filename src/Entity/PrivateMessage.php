@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Dto\PrivateMessageInput;
 use App\Repository\PrivateMessageRepository;
+use App\State\PrivateConversationProvider;
 use App\State\PrivateMessageProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -29,6 +30,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
     uriTemplate: '/users/{userId}/private_messages',
     shortName: 'PrivateConversation',
     operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            provider: PrivateConversationProvider::class,
+            name: 'private_conversation'
+        ),
         new Post(
             security: "is_granted('ROLE_USER')",
             input: PrivateMessageInput::class,
