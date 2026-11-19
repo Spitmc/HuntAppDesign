@@ -7,6 +7,7 @@ use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\JoinClanRepository;
+use App\Repository\PrivateMessageRepository;
 use App\Repository\RunRepository;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -90,6 +91,32 @@ class MeController extends AbstractController
         }
 
         return $data;
+    }
+
+    #[Route('/conversations', name: 'api_me_conversations', methods: ['GET'])]
+    public function conversations(#[CurrentUser] User $user, PrivateMessageRepository $privateMessageRepository): JsonResponse
+    {
+        $data = [];
+        foreach ($privateMessageRepository->findInvolving($user) as $message) {
+            $other = $message->getSender()?->getId() === $user->getId() ? $message->getReceiver() : $message->getSender();
+            if (null === $other || $other->getId() === $user->getId() || isset($data[$other->getId()])) {
+                continue;
+            }
+
+            $data[$other->getId()] = [
+                'user' => [
+                    'id' => $other->getId(),
+                    'nickname' => $other->getUserNickname(),
+                ],
+                'lastMessage' => [
+                    'content' => $message->getPrivateMessageContent(),
+                    'sentAt' => $message->getPrivateMessageSentAt()?->format(\DATE_ATOM),
+                    'senderId' => $message->getSenderId(),
+                ],
+            ];
+        }
+
+        return $this->json(array_values($data));
     }
 
     #[Route('/runs', name: 'api_me_runs', methods: ['GET'])]

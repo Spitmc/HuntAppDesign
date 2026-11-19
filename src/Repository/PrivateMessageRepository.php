@@ -20,6 +20,20 @@ class PrivateMessageRepository extends ServiceEntityRepository
     /**
      * @return list<PrivateMessage>
      */
+    public function findInvolving(User $user): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.sender = :user OR m.receiver = :user')
+            ->setParameter('user', $user)
+            ->orderBy('m.privateMessageSentAt', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return list<PrivateMessage>
+     */
     public function findConversation(User $user, User $other): array
     {
         return $this->createQueryBuilder('m')
