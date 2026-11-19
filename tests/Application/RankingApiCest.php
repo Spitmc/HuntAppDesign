@@ -27,7 +27,7 @@ final class RankingApiCest
      */
     #[Examples('/api/rankings/players')]
     #[Examples('/api/rankings/clans')]
-    #[Examples('/api/hunts/1/rankings')]
+    #[Examples('/api/hunts/1/score')]
     public function testRankingRoutesRequireAuthentication(ApplicationTester $I, Example $example): void
     {
         $I->haveHttpHeader('Accept', 'application/json');
@@ -149,50 +149,88 @@ final class RankingApiCest
     /**
      * @throws \Throwable
      */
-    public function testHuntRankingOnlyCountsRunsOfThisHunt(ApplicationTester $I): void
+    public function testHuntScoreCountsBestRunsOfThisHuntOnly(ApplicationTester $I): void
     {
         $me = $this->createPlayer('me@example.com', 'me_player');
         $alice = $this->createPlayer('alice@example.com', 'alice');
+        $bob = $this->createPlayer('bob@example.com', 'bob');
         $wolves = $this->createClan('Wolves');
+        $foxes = $this->createClan('Foxes');
+        $this->joinClan($me, $foxes);
         $hunt = $this->createHunt();
 
+        // Each member brings their best run on the hunt: 60 + 25 = 85, not 105.
         $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 60, $wolves);
         $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 20, $wolves);
-        $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 30);
-        $this->createRun($me, $this->createHunt(), Run::STATUS_COMPLETED, 1000);
+        $this->createRun($bob, $hunt, Run::STATUS_COMPLETED, 25, $wolves);
+        $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 30, $foxes);
+        // Runs of other hunts do not count.
+        $this->createRun($me, $this->createHunt(), Run::STATUS_COMPLETED, 1000, $foxes);
 
-        $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/rankings', $me);
+        $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/score', $me);
 
-        $I->assertSame(['alice', 'me_player'], array_column($data['players']['ranking'], 'nickname'));
-        $I->assertSame([60, 30], array_column($data['players']['ranking'], 'score'));
-        $I->assertSame(30, $data['players']['me']['score']);
-        $I->assertSame([['position' => 1, 'clanId' => $wolves->getId(), 'name' => 'Wolves', 'score' => 60]], $data['clans']['ranking']);
-        $I->assertNull($data['clans']['myClan']);
+        $I->assertSame([
+            ['position' => 1, 'name' => 'alice', 'score' => 60],
+            ['position' => 2, 'name' => 'me_player', 'score' => 30],
+            ['position' => 3, 'name' => 'bob', 'score' => 25],
+        ], $data['players']);
+        $I->assertSame(['position' => 2, 'name' => 'me_player', 'score' => 30], $data['myPlayer']);
+        $I->assertSame([
+            ['position' => 1, 'name' => 'Wolves', 'score' => 85],
+            ['position' => 2, 'name' => 'Foxes', 'score' => 30],
+        ], $data['clans']);
+        $I->assertSame(['position' => 2, 'name' => 'Foxes', 'score' => 30], $data['myClan']);
     }
 
     /**
      * @throws \Throwable
      */
-    public function testHuntRankingOfArchivedHuntIsAvailable(ApplicationTester $I): void
+    public function testHuntScoreShowsTopThreeClans(ApplicationTester $I): void
     {
         $me = $this->createPlayer('me@example.com', 'me_player');
-        $hunt = $this->createHunt(huntStatusEnum::HUNT_ARCHIVED);
-        $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 30);
+        $myClan = $this->createClan('Clan 4');
+        $this->joinClan($me, $myClan);
+        $hunt = $this->createHunt();
 
-        $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/rankings', $me);
+        for ($i = 1; $i <= 3; ++$i) {
+            $this->createRun($this->createPlayer("player$i@example.com", "player_$i"), $hunt, Run::STATUS_COMPLETED, 100 - $i, $this->createClan("Clan $i"));
+        }
+        $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 10, $myClan);
 
-        $I->assertSame(30, $data['players']['me']['score']);
+        $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/score', $me);
+
+        $I->assertSame(['Clan 1', 'Clan 2', 'Clan 3'], array_column($data['clans'], 'name'));
+        $I->assertSame(['position' => 4, 'name' => 'Clan 4', 'score' => 10], $data['myClan']);
     }
 
     /**
      * @throws \Throwable
      */
-    public function testHuntRankingOfDraftHuntIsNotFound(ApplicationTester $I): void
+    public function testHuntScoreWithoutCompletedRun(ApplicationTester $I): void
     {
         $me = $this->createPlayer('me@example.com', 'me_player');
-        $hunt = $this->createHunt(huntStatusEnum::HUNT_DRAFT);
+        $this->joinClan($me, $this->createClan('Foxes'));
+        $hunt = $this->createHunt();
+        $this->createRun($me, $hunt, Run::STATUS_ONGOING, null);
 
-        $this->sendAuthenticatedRequest($I, '/api/hunts/'.$hunt->getId().'/rankings', $me);
+        $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/score', $me);
+
+        $I->assertSame(['players' => [], 'myPlayer' => null, 'clans' => [], 'myClan' => null], $data);
+    }
+
+    /**
+     * @param Example<int, string> $example
+     *
+     * @throws \Throwable
+     */
+    #[Examples('HUNT_DRAFT')]
+    #[Examples('HUNT_ARCHIVED')]
+    public function testHuntScoreOfUnpublishedHuntIsNotFound(ApplicationTester $I, Example $example): void
+    {
+        $me = $this->createPlayer('me@example.com', 'me_player');
+        $hunt = $this->createHunt(huntStatusEnum::from($example[0]));
+
+        $this->sendAuthenticatedRequest($I, '/api/hunts/'.$hunt->getId().'/score', $me);
 
         $I->seeResponseCodeIs(404);
     }
@@ -200,11 +238,11 @@ final class RankingApiCest
     /**
      * @throws \Throwable
      */
-    public function testHuntRankingOfUnknownHuntIsNotFound(ApplicationTester $I): void
+    public function testHuntScoreOfUnknownHuntIsNotFound(ApplicationTester $I): void
     {
         $me = $this->createPlayer('me@example.com', 'me_player');
 
-        $this->sendAuthenticatedRequest($I, '/api/hunts/999999/rankings', $me);
+        $this->sendAuthenticatedRequest($I, '/api/hunts/999999/score', $me);
 
         $I->seeResponseCodeIs(404);
     }
