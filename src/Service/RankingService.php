@@ -18,6 +18,7 @@ use App\Repository\RunRepository;
 final readonly class RankingService
 {
     public const int RANKING_SIZE = 10;
+    public const int HUNT_CLAN_RANKING_SIZE = 3;
 
     public function __construct(
         private RunRepository $runRepository,
@@ -95,6 +96,54 @@ final readonly class RankingService
         }
 
         return ['ranking' => \array_slice($ranking, 0, self::RANKING_SIZE), 'myClan' => $myClan];
+    }
+
+    /**
+     * Rankings of the players and the clans on one hunt.
+     * The user and their clan are null when they have not completed the hunt.
+     *
+     * @return array{
+     *     players: list<array{position: int, name: string, score: int}>,
+     *     myPlayer: array{position: int, name: string, score: int}|null,
+     *     clans: list<array{position: int, name: string, score: int}>,
+     *     myClan: array{position: int, name: string, score: int}|null,
+     * }
+     */
+    public function huntRanking(User $user, Hunt $hunt): array
+    {
+        $players = $this->rank($this->runRepository->findBestPlayerScores($hunt));
+        $clans = $this->rank($this->runRepository->findBestClanScores($hunt));
+        $myClanId = $this->joinClanRepository->findClanIdByUser($user);
+
+        return [
+            'players' => $this->toHuntEntries(\array_slice($players, 0, self::RANKING_SIZE)),
+            'myPlayer' => $this->toHuntEntries($this->filterById($players, (int) $user->getId()))[0] ?? null,
+            'clans' => $this->toHuntEntries(\array_slice($clans, 0, self::HUNT_CLAN_RANKING_SIZE)),
+            'myClan' => null !== $myClanId ? $this->toHuntEntries($this->filterById($clans, $myClanId))[0] ?? null : null,
+        ];
+    }
+
+    /**
+     * @param list<array{position: int, id: int, name: string, score: int, runCount: int}> $ranking
+     *
+     * @return list<array{position: int, id: int, name: string, score: int, runCount: int}>
+     */
+    private function filterById(array $ranking, int $id): array
+    {
+        return array_values(array_filter($ranking, static fn (array $entry): bool => $entry['id'] === $id));
+    }
+
+    /**
+     * @param list<array{position: int, id: int, name: string, score: int, runCount: int}> $ranking
+     *
+     * @return list<array{position: int, name: string, score: int}>
+     */
+    private function toHuntEntries(array $ranking): array
+    {
+        return array_map(
+            static fn (array $entry): array => ['position' => $entry['position'], 'name' => $entry['name'], 'score' => $entry['score']],
+            $ranking,
+        );
     }
 
     /**
