@@ -2,11 +2,13 @@
 
 namespace App\Controller;
 
+use App\Entity\BeFriend;
 use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\friendshipStatusEnum;
 use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -52,6 +54,42 @@ class MeController extends AbstractController
         usort($data, static fn (array $a, array $b): int => strcasecmp((string) $a['friend']['nickname'], (string) $b['friend']['nickname']));
 
         return $this->json($data);
+    }
+
+    #[Route('/friend_requests', name: 'api_me_friend_requests', methods: ['GET'])]
+    public function friendRequests(#[CurrentUser] User $user): JsonResponse
+    {
+        return $this->json([
+            'received' => $this->pendingRequests($user->getAddressed(), $user),
+            'sent' => $this->pendingRequests($user->getRequested(), $user),
+        ]);
+    }
+
+    /**
+     * @param Collection<int, BeFriend> $friendships
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function pendingRequests(Collection $friendships, User $user): array
+    {
+        $data = [];
+        foreach ($friendships as $friendship) {
+            $other = $friendship->getFriendOf($user);
+            if (null === $other || friendshipStatusEnum::PENDING->value !== $friendship->getFriendshipStatus()) {
+                continue;
+            }
+
+            $data[] = [
+                'id' => $friendship->getId(),
+                'requestedAt' => $friendship->getRequestedAt()?->format(\DATE_ATOM),
+                'user' => [
+                    'id' => $other->getId(),
+                    'nickname' => $other->getUserNickname(),
+                ],
+            ];
+        }
+
+        return $data;
     }
 
     #[Route('/runs', name: 'api_me_runs', methods: ['GET'])]
