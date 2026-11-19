@@ -16,6 +16,7 @@ use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -59,10 +60,19 @@ final readonly class RunStartProcessor implements ProcessorInterface
             throw new UnprocessableEntityHttpException('Cette chasse n\'a pas encore d\'énigme.');
         }
 
-        $run = (new Run())
+        $clan = null;
+        $request = $context['request'] ?? null;
+        if ($request instanceof Request && 'team' === $request->query->get('mode')) {
+            $clan = $this->joinClanRepository->findOneBy(['userRelation' => $user])?->getClan();
+            if (null === $clan) {
+                throw new UnprocessableEntityHttpException('Vous devez faire partie d\'une équipe pour jouer en équipe.');
+            }
+        }
+
+        $run = new Run()
             ->setPlayer($user)
             ->setHunt($hunt)
-            ->setClan($this->joinClanRepository->findOneBy(['userRelation' => $user])?->getClan())
+            ->setClan($clan)
             ->setRunStatus(Run::STATUS_ONGOING)
             ->setRunStartedAt(new \DateTimeImmutable());
 
