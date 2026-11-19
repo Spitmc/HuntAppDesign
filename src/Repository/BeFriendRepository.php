@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\BeFriend;
+use App\Entity\User;
+use App\Enum\friendshipStatusEnum;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +16,19 @@ class BeFriendRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, BeFriend::class);
+    }
+
+    public function areFriends(User $user, User $other): bool
+    {
+        return 0 < (int) $this->createQueryBuilder('f')
+            ->select('COUNT(f.id)')
+            ->where('f.friendshipStatus = :accepted')
+            ->andWhere('(f.requester = :user AND f.addressee = :other) OR (f.requester = :other AND f.addressee = :user)')
+            ->setParameter('accepted', friendshipStatusEnum::ACCEPTED)
+            ->setParameter('user', $user)
+            ->setParameter('other', $other)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     //    /**
