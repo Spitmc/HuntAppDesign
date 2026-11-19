@@ -116,7 +116,8 @@ final class MeApiCest
 
         $data = $this->getJson($I, '/api/me/score', $me);
 
-        $I->assertSame(['position' => 2, 'nickname' => 'me_player', 'score' => 150, 'completedHunts' => 2], $data['me']);
+        // Both completed runs are on the same hunt: only the best one counts in the ranking.
+        $I->assertSame(['position' => 2, 'userId' => $me->getId(), 'nickname' => 'me_player', 'score' => 100, 'completedHunts' => 1], $data['me']);
         $I->assertSame(['other_player', 'me_player'], array_column($data['ranking'], 'nickname'));
         $I->assertSame(2, $data['stats']['huntCount']);
         $I->assertSame(75, $data['stats']['playMinutes']);
@@ -157,7 +158,7 @@ final class MeApiCest
 
         $data = $this->getJson($I, '/api/me/score', $me);
 
-        $I->assertSame(['position' => 2, 'nickname' => 'me_player', 'score' => 0, 'completedHunts' => 0], $data['me']);
+        $I->assertSame(['position' => 2, 'userId' => $me->getId(), 'nickname' => 'me_player', 'score' => 0, 'completedHunts' => 0], $data['me']);
         $I->assertSame(['other_player'], array_column($data['ranking'], 'nickname'));
         $I->assertSame(['playMinutes' => 0, 'malusMinutes' => 0, 'huntCount' => 0, 'precision' => null], $data['stats']);
     }
