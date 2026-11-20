@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -9,6 +10,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
@@ -24,7 +26,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: HuntRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(),
+        new GetCollection(
+            parameters: [
+                'huntStatus' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'huntStatus',
+                ),
+            ],
+        ),
         new Get(),
         new Post(security: "is_granted('ROLE_USER')", processor: HuntCreateProcessor::class),
         new Put(security: "is_granted('ROLE_ADMIN') or object.isManagedBy(user)"),
