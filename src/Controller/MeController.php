@@ -125,6 +125,7 @@ class MeController extends AbstractController
                 'startedAt' => $run->getRunStartedAt()?->format(\DATE_ATOM),
                 'endedAt' => $run->getRunEndedAt()?->format(\DATE_ATOM),
                 'finalScore' => $run->getFinalScore(),
+                'teamRun' => $run->isTeamRun(),
                 'hunt' => [
                     'id' => $hunt->getId(),
                     'title' => $hunt->getHuntTitle(),
@@ -156,6 +157,7 @@ class MeController extends AbstractController
                 'id' => $run->getId(),
                 'startedAt' => $run->getRunStartedAt()?->format(\DATE_ATOM),
                 'solvedCount' => $run->getSteps()->filter(static fn ($step) => null !== $step->getSolvedAt())->count(),
+                'teamRun' => $run->isTeamRun(),
                 'hunt' => [
                     'id' => $hunt->getId(),
                     'title' => $hunt->getHuntTitle(),
