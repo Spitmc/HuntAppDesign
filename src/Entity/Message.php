@@ -70,6 +70,8 @@ class Message
 
     #[ORM\Column(length: 2000)]
     #[Groups(['message:read', 'message:write', 'clan_message:read'])]
+    #[Assert\NotBlank(message: 'Le contenu du message est obligatoire.')]
+    #[Assert\Length(max: 2000, maxMessage: 'Le contenu du message ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $messageContent = null;
 
     #[ORM\Column]
