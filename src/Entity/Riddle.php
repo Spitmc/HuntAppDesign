@@ -214,7 +214,7 @@ class Riddle
                 ->atPath('location')->addViolation();
         }
         if (riddleTypeEnum::RIDDLE_TYPE_GPS === $this->riddleType && null === $this->toleranceRadiusMeters) {
-            $context->buildViolation('Veuillez saisir la marge de tolérance en mètre')
+            $context->buildViolation('Veuillez saisir la marge de tolérance en mètres.')
                 ->atPath('toleranceRadiusMeters')->addViolation();
         }
         if (riddleTypeEnum::RIDDLE_TYPE_MCQ === $this->riddleType) {
