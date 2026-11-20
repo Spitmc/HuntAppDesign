@@ -41,7 +41,7 @@ class Choice
 
     #[ORM\Column]
     #[Groups(['choice:read', 'choice:write'])]
-    #[Assert\NotNull(message: 'Le statut du choix est obligatoire.')]
+    #[Assert\NotNull(message: 'Indiquez si ce choix est la bonne réponse.')]
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
