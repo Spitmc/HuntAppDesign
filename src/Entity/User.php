@@ -123,6 +123,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 180,
         maxMessage: 'Le pseudonyme ne peut pas dépasser {{ limit }} caractères.'
     )]
+    #[Assert\Regex(
+        pattern: '/@/',
+        message: 'Le pseudonyme ne peut pas contenir le caractère @.',
+        match: false
+    )]
     private ?string $userNickname = null;
 
     /**
