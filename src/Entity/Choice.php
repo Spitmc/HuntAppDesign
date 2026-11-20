@@ -47,6 +47,7 @@ class Choice
     #[ORM\Column]
     #[Assert\GreaterThanOrEqual(1)]
     #[Groups(['choice:read', 'choice:write'])]
+    #[Assert\NotNull(message: 'La position du choix est obligatoire.')]
     private ?int $choicePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'choices')]
