@@ -78,13 +78,13 @@ class Hunt
 
     #[ORM\Column]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\Positive]
-    #[Assert\NotBlank]
+    #[Assert\Positive(message: 'La durée estimée de la chasse doit être supérieure à 0.')]
+    #[Assert\NotBlank(message: 'La durée estimée de la chasse est obligatoire.')]
     private ?int $huntEstimatedMinutes = null;
 
     #[ORM\Column(type: 'string', enumType: difficultyEnum::class)]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\NotNull]
+    #[Assert\NotNull(message: 'La difficulté de la chasse est obligatoire.')]
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]

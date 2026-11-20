@@ -39,7 +39,7 @@ class IncludeTo
     private ?int $id = null;
 
     #[ORM\Column]
-    #[Assert\GreaterThanOrEqual(1)]
+    #[Assert\GreaterThanOrEqual(1, message: 'La position de l\'énigme doit être supérieure ou égale à {{ compared_value }}.')]
     #[Groups(['include_to:read', 'include_to:write'])]
     #[Assert\NotNull(message: 'La position de l\'énigme dans la chasse est obligatoire.')]
     private ?int $riddlePosition = null;

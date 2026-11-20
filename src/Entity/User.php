@@ -83,6 +83,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         min: 6,
         max: 4096,
         minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.',
+        maxMessage: 'Le mot de passe ne peut pas dépasser {{ limit }} caractères.',
         groups: ['user:register']
     )]
     private ?string $password = null;

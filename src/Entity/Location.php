@@ -44,13 +44,13 @@ class Location
 
     #[ORM\Column]
     #[Assert\NotBlank(message: 'La latitude du lieu est obligatoire.')]
-    #[Assert\Range(min: -90, max: 90)]
+    #[Assert\Range(notInRangeMessage: 'La latitude doit être comprise entre {{ min }} et {{ max }}.', min: -90, max: 90)]
     #[Groups(['location:read', 'location:write'])]
     private ?float $latitude = null;
 
     #[ORM\Column]
     #[Assert\NotBlank(message: 'La longitude du lieu est obligatoire.')]
-    #[Assert\Range(min: -180, max: 180)]
+    #[Assert\Range(notInRangeMessage: 'La longitude doit être comprise entre {{ min }} et {{ max }}.', min: -180, max: 180)]
     #[Groups(['location:read', 'location:write'])]
     private ?float $longitude = null;
 

@@ -36,7 +36,7 @@ class Choice
     #[ORM\Column(length: 255)]
     #[Groups(['choice:read', 'choice:write'])]
     #[Assert\NotBlank(message: 'Le libellé du choix est obligatoire.')]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'Le libellé du choix ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $choiceLabel = null;
 
     #[ORM\Column]
@@ -45,7 +45,7 @@ class Choice
     private ?bool $isCorrect = null;
 
     #[ORM\Column]
-    #[Assert\GreaterThanOrEqual(1)]
+    #[Assert\GreaterThanOrEqual(1, message: 'La position du choix doit être supérieure ou égale à {{ compared_value }}.')]
     #[Groups(['choice:read', 'choice:write'])]
     #[Assert\NotNull(message: 'La position du choix est obligatoire.')]
     private ?int $choicePosition = null;
