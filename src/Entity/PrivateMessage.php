@@ -15,8 +15,13 @@ use App\State\PrivateConversationProvider;
 use App\State\PrivateMessageProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PrivateMessageRepository::class)]
+#[Assert\Expression(
+    'this.getSender() === null or this.getSender() !== this.getReceiver()',
+    message: 'Vous ne pouvez pas vous envoyer un message à vous-même.'
+)]
 #[ApiResource(
     operations: [
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
@@ -59,7 +64,9 @@ class PrivateMessage
     private ?int $id = null;
 
     #[ORM\Column(length: 2000)]
-    #[Groups(['private_message:read'])]
+    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Assert\NotBlank(message: 'Le contenu du message est obligatoire.')]
+    #[Assert\Length(max: 2000, maxMessage: 'Le contenu du message ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $privateMessageContent = null;
 
     #[ORM\Column]
@@ -76,7 +83,8 @@ class PrivateMessage
 
     #[ORM\ManyToOne(inversedBy: 'receivedPrivateMessages')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['private_message:read'])]
+    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Assert\NotNull(message: 'Le destinataire est obligatoire.')]
     private ?User $receiver = null;
 
     public function __construct()
