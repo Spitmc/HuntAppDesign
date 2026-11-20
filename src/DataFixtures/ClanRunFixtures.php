@@ -19,7 +19,10 @@ class ClanRunFixtures extends Fixture implements DependentFixtureInterface
     {
         $joinClanRepository = $manager->getRepository(JoinClan::class);
 
-        foreach ($manager->getRepository(Run::class)->findAll() as $run) {
+        foreach ($manager->getRepository(Run::class)->findAll() as $index => $run) {
+            if (0 === $index % 3) {
+                continue;
+            }
             $joinClan = $joinClanRepository->findOneBy(['userRelation' => $run->getPlayer()]);
             if (null !== $joinClan) {
                 $run->setClan($joinClan->getClan());
