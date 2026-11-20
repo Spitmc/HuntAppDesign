@@ -53,11 +53,13 @@ class Hunt
 
     #[ORM\Column(length: 120)]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Le titre de la chasse est obligatoire.')]
+    #[Assert\Length(max: 120, maxMessage: 'Le titre de la chasse ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $huntTitle = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Groups(['hunt:read', 'hunt:write'])]
+    #[Assert\Length(max: 255, maxMessage: 'La description de la chasse ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $huntDescription = null;
 
     // Not writable through the API: status changes go through the publish/unpublish/archive routes,
