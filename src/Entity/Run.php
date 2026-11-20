@@ -30,15 +30,15 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_USER')",
             input: false,
             read: false,
-            processor: RunStartProcessor::class,
-            name: 'run_start'
+            name: 'run_start',
+            processor: RunStartProcessor::class
         ),
         new Patch(
             uriTemplate: '/runs/{id}/abandon',
             security: 'object.isPlayedBy(user)',
             input: false,
-            processor: RunAbandonProcessor::class,
-            name: 'run_abandon'
+            name: 'run_abandon',
+            processor: RunAbandonProcessor::class
         ),
     ],
     normalizationContext: ['groups' => ['run:read']]
@@ -90,7 +90,7 @@ class Run
     /**
      * Clan of the player when the run was played, kept even if the player leaves the clan.
      */
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'runs')]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Clan $clan = null;
 
@@ -208,6 +208,15 @@ class Run
     public function getClan(): ?Clan
     {
         return $this->clan;
+    }
+
+    /**
+     * A team run counts for the clan score, a solo run does not.
+     */
+    #[Groups(['run:read'])]
+    public function isTeamRun(): bool
+    {
+        return null !== $this->clan;
     }
 
     public function setClan(?Clan $clan): static
