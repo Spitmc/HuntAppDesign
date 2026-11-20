@@ -68,8 +68,10 @@ final readonly class StepAnswerProcessor implements ProcessorInterface
 
         $output = new StepAnswerOutput();
 
+        // Every answer counts as an attempt, the right one included.
+        $step->setAttemptCount((int) $step->getAttemptCount() + 1);
+
         if (!$this->answerChecker->isCorrect($riddle, (string) $data->answer)) {
-            $step->setAttemptCount((int) $step->getAttemptCount() + 1);
             $this->entityManager->flush();
             $output->attemptCount = (int) $step->getAttemptCount();
 
