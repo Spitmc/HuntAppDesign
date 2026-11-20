@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\huntStatusEnum;
 use App\Repository\JoinClanRepository;
 use App\Repository\RunRepository;
+use App\Service\ClanScore;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -119,7 +120,8 @@ final class ScoreController extends AbstractController
             $entry = [
                 'position' => $index + 1,
                 'name' => $row['name'],
-                'score' => (int) $row['score'],
+                'score' => $row['score'],
+                'players' => $row['players'],
             ];
             if ((int) $row['id'] === $myClanId) {
                 $myClan = $entry;
@@ -134,6 +136,7 @@ final class ScoreController extends AbstractController
             'myPlayer' => $myPlayer,
             'clans' => $clans,
             'myClan' => $myClan,
+            'minClanPlayers' => ClanScore::MIN_PLAYERS,
         ]);
     }
 }
