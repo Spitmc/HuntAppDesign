@@ -37,18 +37,19 @@ class Location
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Le libellé du lieu est obligatoire.')]
     #[Groups(['location:read', 'location:write'])]
+    #[Assert\Length(max: 120, maxMessage: 'Le libellé du lieu ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $locationLabel = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'La latitude du lieu est obligatoire.')]
     #[Assert\Range(min: -90, max: 90)]
     #[Groups(['location:read', 'location:write'])]
     private ?float $latitude = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'La longitude du lieu est obligatoire.')]
     #[Assert\Range(min: -180, max: 180)]
     #[Groups(['location:read', 'location:write'])]
     private ?float $longitude = null;
