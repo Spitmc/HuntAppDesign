@@ -10,12 +10,15 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\IncludeToRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IncludeToRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_hunt_riddle', columns: ['hunt_id', 'riddle_id'])]
 #[ORM\UniqueConstraint(name: 'unique_hunt_position', columns: ['hunt_id', 'riddle_position'])]
+#[UniqueEntity(fields: ['hunt', 'riddle'], message: 'Cette énigme fait déjà partie de la chasse.')]
+#[UniqueEntity(fields: ['hunt', 'riddlePosition'], message: 'Cette position est déjà occupée dans la chasse.')]
 #[ApiResource(
     operations: [
         new GetCollection(security: "is_granted('ROLE_USER')"),
@@ -38,16 +41,19 @@ class IncludeTo
     #[ORM\Column]
     #[Assert\GreaterThanOrEqual(1)]
     #[Groups(['include_to:read', 'include_to:write'])]
+    #[Assert\NotNull(message: 'La position de l\'énigme dans la chasse est obligatoire.')]
     private ?int $riddlePosition = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['include_to:read', 'include_to:write'])]
+    #[Assert\NotNull(message: 'La chasse est obligatoire.')]
     private ?Hunt $hunt = null;
 
     #[ORM\ManyToOne(inversedBy: 'includeTos')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['include_to:read', 'include_to:write'])]
+    #[Assert\NotNull(message: 'L\'énigme est obligatoire.')]
     private ?Riddle $riddle = null;
 
     public function getId(): ?int
