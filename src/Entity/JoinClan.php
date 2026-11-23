@@ -17,9 +17,9 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: '/clans/{clanId}/members',
     operations: [
         new GetCollection(
-            security: "is_granted('ROLE_USER')",
-            order: ['clanJoinedAt' => 'ASC'],
             paginationEnabled: false,
+            order: ['clanJoinedAt' => 'ASC'],
+            security: "is_granted('ROLE_USER')",
             name: 'clan_members'
         ),
     ],
@@ -79,6 +79,16 @@ class JoinClan
     public function getUserNickname(): ?string
     {
         return $this->userRelation?->getUserNickname();
+    }
+
+    #[Groups(['clan_member:read'])]
+    public function getScore(): int
+    {
+        if (null === $this->clan || null === $this->userRelation) {
+            return 0;
+        }
+
+        return $this->clan->getMemberScore($this->userRelation);
     }
 
     public function getClanRole(): ?clanRoleEnum

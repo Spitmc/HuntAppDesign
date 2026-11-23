@@ -16,6 +16,7 @@ use App\Dto\ClanMemberInput;
 use App\Enum\clanJoinModeEnum;
 use App\Enum\clanRoleEnum;
 use App\Repository\ClanRepository;
+use App\Service\ClanScore;
 use App\State\ClanCreateProcessor;
 use App\State\ClanInviteCodeProcessor;
 use App\State\ClanJoinProcessor;
@@ -146,9 +147,18 @@ class Clan
     #[ORM\OneToMany(targetEntity: JoinClan::class, mappedBy: 'clan', fetch: 'EXTRA_LAZY', orphanRemoval: true)]
     private Collection $joinClans;
 
+    /**
+     * Runs played in team mode for this clan.
+     *
+     * @var Collection<int, Run>
+     */
+    #[ORM\OneToMany(targetEntity: Run::class, mappedBy: 'clan', fetch: 'EXTRA_LAZY')]
+    private Collection $runs;
+
     public function __construct()
     {
         $this->joinClans = new ArrayCollection();
+        $this->runs = new ArrayCollection();
         $this->clanCreatedAt = new \DateTimeImmutable();
     }
 
@@ -269,6 +279,31 @@ class Clan
     public function getMemberCount(): int
     {
         return $this->joinClans->count();
+    }
+
+    /**
+     * @return Collection<int, Run>
+     */
+    public function getRuns(): Collection
+    {
+        return $this->runs;
+    }
+
+    /**
+     * General score of the clan: sum of its scores on each hunt played in team mode.
+     */
+    #[Groups(['clan:read'])]
+    public function getScore(): int
+    {
+        return ClanScore::total($this->runs);
+    }
+
+    /**
+     * Points brought to the clan by one member.
+     */
+    public function getMemberScore(User $member): int
+    {
+        return ClanScore::forMember($this->runs, $member);
     }
 
     public function hasMember(?User $user): bool
