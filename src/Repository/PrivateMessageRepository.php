@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\PrivateMessage;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -32,18 +33,21 @@ class PrivateMessageRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return list<PrivateMessage>
+     * @return Paginator<PrivateMessage>
      */
-    public function findConversation(User $user, User $other): array
+    public function paginateConversation(User $user, User $other, int $offset, int $limit): Paginator
     {
-        return $this->createQueryBuilder('m')
+        $query = $this->createQueryBuilder('m')
             ->where('(m.sender = :user AND m.receiver = :other) OR (m.sender = :other AND m.receiver = :user)')
             ->setParameter('user', $user)
             ->setParameter('other', $other)
             ->orderBy('m.privateMessageSentAt', 'DESC')
             ->addOrderBy('m.id', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery();
+
+        return new Paginator($query, false);
     }
 
     //    /**

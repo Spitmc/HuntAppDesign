@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\State;
 
+use ApiPlatform\Doctrine\Orm\Paginator;
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
 use App\Entity\PrivateMessage;
 use App\Entity\User;
@@ -22,13 +24,14 @@ final readonly class PrivateConversationProvider implements ProviderInterface
         private Security $security,
         private UserRepository $userRepository,
         private PrivateMessageRepository $privateMessageRepository,
+        private Pagination $pagination,
     ) {
     }
 
     /**
-     * @return list<PrivateMessage>
+     * @return Paginator<PrivateMessage>
      */
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): Paginator
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {
@@ -40,6 +43,11 @@ final readonly class PrivateConversationProvider implements ProviderInterface
             throw new NotFoundHttpException('Ce joueur n\'existe pas.');
         }
 
-        return $this->privateMessageRepository->findConversation($user, $other);
+        return new Paginator($this->privateMessageRepository->paginateConversation(
+            $user,
+            $other,
+            $this->pagination->getOffset($operation, $context),
+            $this->pagination->getLimit($operation, $context),
+        ));
     }
 }

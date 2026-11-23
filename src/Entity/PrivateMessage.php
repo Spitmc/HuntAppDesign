@@ -32,6 +32,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(
             security: "is_granted('ROLE_USER')",
+            paginationItemsPerPage: 50,
             provider: PrivateConversationProvider::class,
             name: 'private_conversation'
         ),
