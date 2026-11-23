@@ -83,13 +83,13 @@ class MeController extends AbstractController
     public function conversations(#[CurrentUser] User $user, PrivateMessageRepository $privateMessageRepository): JsonResponse
     {
         $data = [];
-        foreach ($privateMessageRepository->findInvolving($user) as $message) {
+        foreach ($privateMessageRepository->findLastMessages($user) as $message) {
             $other = $message->getSender()?->getId() === $user->getId() ? $message->getReceiver() : $message->getSender();
-            if (null === $other || $other->getId() === $user->getId() || isset($data[$other->getId()])) {
+            if (null === $other) {
                 continue;
             }
 
-            $data[$other->getId()] = [
+            $data[] = [
                 'user' => [
                     'id' => $other->getId(),
                     'nickname' => $other->getUserNickname(),
@@ -102,7 +102,7 @@ class MeController extends AbstractController
             ];
         }
 
-        return $this->json(array_values($data));
+        return $this->json($data);
     }
 
     #[Route('/runs', name: 'api_me_runs', methods: ['GET'])]

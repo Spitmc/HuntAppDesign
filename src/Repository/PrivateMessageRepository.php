@@ -21,11 +21,25 @@ class PrivateMessageRepository extends ServiceEntityRepository
     /**
      * @return list<PrivateMessage>
      */
-    public function findInvolving(User $user): array
+    public function findLastMessages(User $user): array
     {
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            'SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id
+            FROM private_message
+            WHERE (sender_id = :user OR receiver_id = :user) AND sender_id IS NOT NULL AND sender_id <> receiver_id
+            ORDER BY LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id), private_message_sent_at DESC, id DESC',
+            ['user' => $user->getId()],
+        );
+        if ([] === $ids) {
+            return [];
+        }
+
         return $this->createQueryBuilder('m')
-            ->where('m.sender = :user OR m.receiver = :user')
-            ->setParameter('user', $user)
+            ->addSelect('sender', 'receiver')
+            ->join('m.sender', 'sender')
+            ->join('m.receiver', 'receiver')
+            ->where('m.id IN (:ids)')
+            ->setParameter('ids', $ids)
             ->orderBy('m.privateMessageSentAt', 'DESC')
             ->addOrderBy('m.id', 'DESC')
             ->getQuery()
