@@ -13,7 +13,7 @@ use App\Repository\RunRepository;
  * Builds the player and clan rankings.
  *
  * Only the best completed run of a player on each hunt counts: playing a hunt again
- * can improve a score but never adds up. A clan scores the runs played on its behalf.
+ * can improve a score but never adds up. Clan scores follow the rules of ClanScore.
  */
 final readonly class RankingService
 {
@@ -35,7 +35,7 @@ final readonly class RankingService
     public function playerRanking(User $user, ?Hunt $hunt = null): array
     {
         $ranking = [];
-        foreach ($this->rank($this->runRepository->findBestPlayerScores($hunt)) as $entry) {
+        foreach ($this->rankPlayers($this->runRepository->findBestPlayerScores($hunt)) as $entry) {
             $ranking[] = [
                 'position' => $entry['position'],
                 'userId' => $entry['id'],
@@ -62,6 +62,8 @@ final readonly class RankingService
     }
 
     /**
+     * Clans without any ranked hunt are left out of the ranking.
+     *
      * @return array{
      *     ranking: list<array{position: int, clanId: int, name: string, score: int}>,
      *     myClan: array{position: int, clanId: int, name: string, score: int}|null,
@@ -70,7 +72,7 @@ final readonly class RankingService
     public function clanRanking(User $user, ?Hunt $hunt = null): array
     {
         $ranking = [];
-        foreach ($this->rank($this->runRepository->findBestClanScores($hunt)) as $entry) {
+        foreach ($this->rankClans($this->runRepository->findBestClanScores($hunt)) as $entry) {
             $ranking[] = [
                 'position' => $entry['position'],
                 'clanId' => $entry['id'],
@@ -100,60 +102,61 @@ final readonly class RankingService
 
     /**
      * Rankings of the players and the clans on one hunt.
-     * The user and their clan are null when they have not completed the hunt.
+     * The user and their clan are null when they are not ranked on the hunt.
      *
      * @return array{
      *     players: list<array{position: int, name: string, score: int}>,
      *     myPlayer: array{position: int, name: string, score: int}|null,
-     *     clans: list<array{position: int, name: string, score: int}>,
-     *     myClan: array{position: int, name: string, score: int}|null,
+     *     clans: list<array{position: int, name: string, score: int, players: int}>,
+     *     myClan: array{position: int, name: string, score: int, players: int}|null,
+     *     minClanPlayers: int,
      * }
      */
     public function huntRanking(User $user, Hunt $hunt): array
     {
-        $players = $this->rank($this->runRepository->findBestPlayerScores($hunt));
-        $clans = $this->rank($this->runRepository->findBestClanScores($hunt));
+        $players = [];
+        $myPlayer = null;
+        foreach ($this->rankPlayers($this->runRepository->findBestPlayerScores($hunt)) as $player) {
+            $entry = ['position' => $player['position'], 'name' => $player['name'], 'score' => $player['score']];
+            $players[] = $entry;
+            if ($player['id'] === $user->getId()) {
+                $myPlayer = $entry;
+            }
+        }
+
+        $clans = [];
+        $myClan = null;
         $myClanId = $this->joinClanRepository->findClanIdByUser($user);
+        foreach ($this->rankClans($this->runRepository->findBestClanScores($hunt)) as $clan) {
+            $entry = [
+                'position' => $clan['position'],
+                'name' => $clan['name'],
+                'score' => $clan['score'],
+                'players' => $clan['runCount'],
+            ];
+            $clans[] = $entry;
+            if ($clan['id'] === $myClanId) {
+                $myClan = $entry;
+            }
+        }
 
         return [
-            'players' => $this->toHuntEntries(\array_slice($players, 0, self::RANKING_SIZE)),
-            'myPlayer' => $this->toHuntEntries($this->filterById($players, (int) $user->getId()))[0] ?? null,
-            'clans' => $this->toHuntEntries(\array_slice($clans, 0, self::HUNT_CLAN_RANKING_SIZE)),
-            'myClan' => null !== $myClanId ? $this->toHuntEntries($this->filterById($clans, $myClanId))[0] ?? null : null,
+            'players' => \array_slice($players, 0, self::RANKING_SIZE),
+            'myPlayer' => $myPlayer,
+            'clans' => \array_slice($clans, 0, self::HUNT_CLAN_RANKING_SIZE),
+            'myClan' => $myClan,
+            'minClanPlayers' => ClanScore::MIN_PLAYERS,
         ];
     }
 
     /**
-     * @param list<array{position: int, id: int, name: string, score: int, runCount: int}> $ranking
-     *
-     * @return list<array{position: int, id: int, name: string, score: int, runCount: int}>
-     */
-    private function filterById(array $ranking, int $id): array
-    {
-        return array_values(array_filter($ranking, static fn (array $entry): bool => $entry['id'] === $id));
-    }
-
-    /**
-     * @param list<array{position: int, id: int, name: string, score: int, runCount: int}> $ranking
-     *
-     * @return list<array{position: int, name: string, score: int}>
-     */
-    private function toHuntEntries(array $ranking): array
-    {
-        return array_map(
-            static fn (array $entry): array => ['position' => $entry['position'], 'name' => $entry['name'], 'score' => $entry['score']],
-            $ranking,
-        );
-    }
-
-    /**
-     * Adds up the best scores of each competitor, then sorts them by score, and by name for ties.
+     * Adds up the best scores of each player.
      *
      * @param list<array{id: int|string, name: string, score: int|string|null}> $rows
      *
      * @return list<array{position: int, id: int, name: string, score: int, runCount: int}>
      */
-    private function rank(array $rows): array
+    private function rankPlayers(array $rows): array
     {
         $totals = [];
         foreach ($rows as $row) {
@@ -163,6 +166,50 @@ final readonly class RankingService
             ++$totals[$id]['runCount'];
         }
 
+        return $this->sortByScore($totals);
+    }
+
+    /**
+     * Adds up the scores of each clan on the hunts where it has enough players.
+     *
+     * @param list<array{id: int|string, name: string, huntId: int|string, score: int|string}> $rows
+     *
+     * @return list<array{position: int, id: int, name: string, score: int, runCount: int}>
+     */
+    private function rankClans(array $rows): array
+    {
+        $names = [];
+        $scores = [];
+        foreach ($rows as $row) {
+            $names[(int) $row['id']] = $row['name'];
+            $scores[(int) $row['id']][(int) $row['huntId']][] = (int) $row['score'];
+        }
+
+        $totals = [];
+        foreach ($scores as $id => $hunts) {
+            foreach ($hunts as $playerScores) {
+                $huntScore = ClanScore::forHunt($playerScores);
+                if (null === $huntScore) {
+                    continue;
+                }
+                $totals[$id] ??= ['id' => $id, 'name' => $names[$id], 'score' => 0, 'runCount' => 0];
+                $totals[$id]['score'] += $huntScore;
+                $totals[$id]['runCount'] += \count($playerScores);
+            }
+        }
+
+        return $this->sortByScore($totals);
+    }
+
+    /**
+     * Sorts by score, and by name for ties, then adds the positions.
+     *
+     * @param array<int, array{id: int, name: string, score: int, runCount: int}> $totals
+     *
+     * @return list<array{position: int, id: int, name: string, score: int, runCount: int}>
+     */
+    private function sortByScore(array $totals): array
+    {
         usort(
             $totals,
             static fn (array $a, array $b): int => [$b['score'], $a['name']] <=> [$a['score'], $b['name']],

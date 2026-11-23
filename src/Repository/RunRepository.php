@@ -41,18 +41,19 @@ class RunRepository extends ServiceEntityRepository
     /**
      * Best completed score of each player on each hunt, for the runs played on behalf of a clan.
      *
-     * @return list<array{id: int|string, name: string, score: int|string|null}>
+     * @return list<array{id: int|string, name: string, huntId: int|string, score: int|string}>
      */
     public function findBestClanScores(?Hunt $hunt = null): array
     {
         $queryBuilder = $this->createQueryBuilder('r')
-            ->select('IDENTITY(r.clan) AS id', 'c.clanName AS name', 'MAX(r.finalScore) AS score')
+            ->select('IDENTITY(r.clan) AS id', 'c.clanName AS name', 'IDENTITY(r.hunt) AS huntId', 'MAX(r.finalScore) AS score')
             ->join('r.clan', 'c')
             ->where('r.runStatus = :status')
+            ->andWhere('r.finalScore IS NOT NULL')
             ->setParameter('status', Run::STATUS_COMPLETED)
             ->groupBy('r.clan', 'c.clanName', 'r.player', 'r.hunt');
 
-        /** @var list<array{id: int|string, name: string, score: int|string|null}> $rows */
+        /** @var list<array{id: int|string, name: string, huntId: int|string, score: int|string}> $rows */
         $rows = $this->filterByHunt($queryBuilder, $hunt)->getQuery()->getArrayResult();
 
         return $rows;
