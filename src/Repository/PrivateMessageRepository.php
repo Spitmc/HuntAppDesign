@@ -23,23 +23,19 @@ class PrivateMessageRepository extends ServiceEntityRepository
      */
     public function findLastMessages(User $user): array
     {
-        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
-            'SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id
-            FROM private_message
-            WHERE (sender_id = :user OR receiver_id = :user) AND sender_id IS NOT NULL AND sender_id <> receiver_id
-            ORDER BY LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id), private_message_sent_at DESC, id DESC',
-            ['user' => $user->getId()],
-        );
-        if ([] === $ids) {
-            return [];
-        }
+        $newer = $this->createQueryBuilder('newer')
+            ->select('1')
+            ->where('(newer.sender = m.sender AND newer.receiver = m.receiver) OR (newer.sender = m.receiver AND newer.receiver = m.sender)')
+            ->andWhere('newer.privateMessageSentAt > m.privateMessageSentAt OR (newer.privateMessageSentAt = m.privateMessageSentAt AND newer.id > m.id)');
 
         return $this->createQueryBuilder('m')
             ->addSelect('sender', 'receiver')
             ->join('m.sender', 'sender')
             ->join('m.receiver', 'receiver')
-            ->where('m.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->where('m.sender = :user OR m.receiver = :user')
+            ->andWhere('m.sender <> m.receiver')
+            ->andWhere('NOT EXISTS ('.$newer->getDQL().')')
+            ->setParameter('user', $user)
             ->orderBy('m.privateMessageSentAt', 'DESC')
             ->addOrderBy('m.id', 'DESC')
             ->getQuery()
