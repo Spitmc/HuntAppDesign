@@ -15,7 +15,9 @@ use App\State\FriendAcceptProcessor;
 use App\State\FriendDeclineProcessor;
 use App\State\FriendRequestProcessor;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BeFriendRepository::class)]
 #[ApiResource(
@@ -47,6 +49,11 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['befriend:read']]
 )]
 #[ORM\UniqueConstraint(name: 'unique_friend_request', columns: ['requester_id', 'addressee_id'])]
+#[UniqueEntity(fields: ['requester', 'addressee'], message: 'Une demande d\'ami existe déjà entre ces deux joueurs.')]
+#[Assert\Expression(
+    'this.getRequester() === null or this.getRequester() !== this.getAddressee()',
+    message: 'Vous ne pouvez pas vous demander vous-même en ami.'
+)]
 class BeFriend
 {
     #[ORM\Id]
@@ -56,7 +63,8 @@ class BeFriend
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', enumType: friendshipStatusEnum::class)]
-    #[Groups(['befriend:read'])]
+    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Assert\NotNull(message: 'Le statut de l\'amitié est obligatoire.')]
     private ?friendshipStatusEnum $friendshipStatus = null;
 
     #[ORM\Column]
@@ -69,12 +77,14 @@ class BeFriend
 
     #[ORM\ManyToOne(inversedBy: 'requested')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['befriend:read'])]
+    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Assert\NotNull(message: 'Le demandeur est obligatoire.')]
     private ?User $requester = null;
 
     #[ORM\ManyToOne(inversedBy: 'addressed')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['befriend:read'])]
+    #[Groups(['befriend:read', 'befriend:write'])]
+    #[Assert\NotNull(message: 'Le destinataire est obligatoire.')]
     private ?User $addressee = null;
 
     public function getId(): ?int

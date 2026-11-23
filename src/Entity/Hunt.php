@@ -53,11 +53,13 @@ class Hunt
 
     #[ORM\Column(length: 120)]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Le titre de la chasse est obligatoire.')]
+    #[Assert\Length(max: 120, maxMessage: 'Le titre de la chasse ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $huntTitle = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Groups(['hunt:read', 'hunt:write'])]
+    #[Assert\Length(max: 255, maxMessage: 'La description de la chasse ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $huntDescription = null;
 
     // Not writable through the API: status changes go through the publish/unpublish/archive routes,
@@ -76,13 +78,13 @@ class Hunt
 
     #[ORM\Column]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\Positive]
-    #[Assert\NotBlank]
+    #[Assert\Positive(message: 'La durée estimée de la chasse doit être supérieure à 0.')]
+    #[Assert\NotBlank(message: 'La durée estimée de la chasse est obligatoire.')]
     private ?int $huntEstimatedMinutes = null;
 
     #[ORM\Column(type: 'string', enumType: difficultyEnum::class)]
     #[Groups(['hunt:read', 'hunt:write'])]
-    #[Assert\NotNull]
+    #[Assert\NotNull(message: 'La difficulté de la chasse est obligatoire.')]
     private ?difficultyEnum $difficultyLevel = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]

@@ -115,13 +115,14 @@ class Clan
     #[Assert\Length(
         min: 3,
         max: 80,
-        minMessage: 'Le nom doit faire au moins 3 caractères.'
+        minMessage: 'Le nom doit faire au moins 3 caractères.',
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
     )]
     private ?string $clanName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Groups(['clan:read', 'clan:write'])]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'La description du clan ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $clanDescription = null;
 
     #[ORM\Column]
@@ -136,7 +137,7 @@ class Clan
     #[ORM\Column(length: 20, unique: true, nullable: true)]
     #[Groups(['clan:read'])]
     #[ApiProperty(security: 'object.hasMember(user)')]
-    #[Assert\Length(max: 20)]
+    #[Assert\Length(max: 20, maxMessage: 'Le code d\'invitation ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $clanInviteCode = null;
 
     /**

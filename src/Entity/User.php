@@ -58,11 +58,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
-    #[Assert\NotBlank(message: 'You must provide an email address.')]
-    #[Assert\Email(message: 'This value is not a valid email address.')]
+    #[Assert\NotBlank(message: 'L\'adresse e-mail est obligatoire.')]
+    #[Assert\Email(message: 'L\'adresse e-mail n\'est pas valide.')]
     #[Assert\Length(
         max: 180,
-        maxMessage: 'The email address is too long.'
+        maxMessage: 'L\'adresse e-mail ne peut pas dépasser {{ limit }} caractères.'
     )]
     #[Groups(['user:read:self', 'user:write'])]
     private ?string $userEmail = null;
@@ -76,13 +76,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Groups(['user:register'])]
     #[Assert\NotBlank(
-        message: 'You must provide a password.',
+        message: 'Le mot de passe est obligatoire.',
         groups: ['user:register']
     )]
     #[Assert\Length(
         min: 6,
         max: 4096,
-        minMessage: 'Your password must be at least {{ limit }} characters long.',
+        minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.',
+        maxMessage: 'Le mot de passe ne peut pas dépasser {{ limit }} caractères.',
         groups: ['user:register']
     )]
     private ?string $password = null;
@@ -91,18 +92,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
-        maxMessage: 'The last name is too long.'
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
     )]
-    #[Assert\NotBlank(message: 'You must provide a last name.')]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     private ?string $userLastName = null;
 
     #[ORM\Column(length: 80, nullable: true)]
     #[Groups(['user:read', 'user:write'])]
     #[Assert\Length(
         max: 80,
-        maxMessage: 'The first name is too long.'
+        maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.'
     )]
-    #[Assert\NotBlank(message: 'You must provide a first name.')]
+    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
     private ?string $userFirstName = null;
 
     #[ORM\Column]
@@ -117,10 +118,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:write'])]
-    #[Assert\NotBlank(message: 'You must provide a nickname.')]
+    #[Assert\NotBlank(message: 'Le pseudonyme est obligatoire.')]
     #[Assert\Length(
         max: 180,
-        maxMessage: 'The nickname is too long.'
+        maxMessage: 'Le pseudonyme ne peut pas dépasser {{ limit }} caractères.'
     )]
     private ?string $userNickname = null;
 

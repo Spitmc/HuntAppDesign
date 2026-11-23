@@ -42,7 +42,8 @@ class Team
     #[Assert\Length(
         min: 3,
         max: 80,
-        minMessage: 'Le nom doit faire au moins 3 caractères.'
+        minMessage: 'Le nom doit faire au moins 3 caractères.',
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
     )]
     private ?string $teamName = null;
 

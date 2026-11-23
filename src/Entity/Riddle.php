@@ -39,25 +39,25 @@ class Riddle
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 120)]
+    #[Assert\NotBlank(message: 'Le titre de l\'énigme est obligatoire.')]
+    #[Assert\Length(max: 120, maxMessage: 'Le titre de l\'énigme ne peut pas dépasser {{ limit }} caractères.')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?string $riddleTitle = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['riddle:read', 'riddle:write'])]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
+    #[Assert\NotBlank(message: 'L\'énoncé de l\'énigme est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'L\'énoncé de l\'énigme ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $riddleStatement = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'L\'indice ne peut pas dépasser {{ limit }} caractères.')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?string $riddleHint = null;
 
     #[ORM\Column]
-    #[Assert\PositiveOrZero]
-    #[Assert\NotNull]
+    #[Assert\PositiveOrZero(message: 'Le nombre de points ne peut pas être négatif.')]
+    #[Assert\NotNull(message: 'Le nombre de points est obligatoire.')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $riddlePoints = null;
 
@@ -66,18 +66,18 @@ class Riddle
     private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(max: 255, maxMessage: 'La réponse attendue ne peut pas dépasser {{ limit }} caractères.')]
     #[Groups(['riddle:write'])]
     private ?string $expectedAnswer = '';
 
     #[ORM\Column(nullable: true)]
-    #[Assert\Range(min: 5, max: 500)]
+    #[Assert\Range(notInRangeMessage: 'La marge de tolérance doit être comprise entre {{ min }} et {{ max }} mètres.', min: 5, max: 500)]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $toleranceRadiusMeters = null;
 
     #[ORM\Column]
-    #[Assert\Positive]
-    #[Assert\NotBlank]
+    #[Assert\Positive(message: 'La durée estimée de l\'énigme doit être supérieure à 0.')]
+    #[Assert\NotBlank(message: 'La durée estimée de l\'énigme est obligatoire.')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?int $riddleEstimatedMinutes = null;
 
@@ -94,7 +94,7 @@ class Riddle
     private Collection $steps;
 
     #[ORM\Column(type: 'string', enumType: riddleTypeEnum::class)]
-    #[Assert\NotNull]
+    #[Assert\NotNull(message: 'Le type d\'énigme est obligatoire.')]
     #[Groups(['riddle:read', 'riddle:write'])]
     private ?riddleTypeEnum $riddleType = null;
 
@@ -214,7 +214,7 @@ class Riddle
                 ->atPath('location')->addViolation();
         }
         if (riddleTypeEnum::RIDDLE_TYPE_GPS === $this->riddleType && null === $this->toleranceRadiusMeters) {
-            $context->buildViolation('Veuillez saisir la marge de tolérance en mètre')
+            $context->buildViolation('Veuillez saisir la marge de tolérance en mètres.')
                 ->atPath('toleranceRadiusMeters')->addViolation();
         }
         if (riddleTypeEnum::RIDDLE_TYPE_MCQ === $this->riddleType) {
