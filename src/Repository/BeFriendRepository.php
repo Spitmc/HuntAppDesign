@@ -18,6 +18,24 @@ class BeFriendRepository extends ServiceEntityRepository
         parent::__construct($registry, BeFriend::class);
     }
 
+    /**
+     * @return list<BeFriend>
+     */
+    public function findByUserAndStatus(User $user, friendshipStatusEnum $status): array
+    {
+        return $this->createQueryBuilder('f')
+            ->addSelect('requester', 'addressee')
+            ->join('f.requester', 'requester')
+            ->join('f.addressee', 'addressee')
+            ->where('f.friendshipStatus = :status')
+            ->andWhere('f.requester = :user OR f.addressee = :user')
+            ->setParameter('status', $status)
+            ->setParameter('user', $user)
+            ->orderBy('f.requestedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function areFriends(User $user, User $other): bool
     {
         return 0 < (int) $this->createQueryBuilder('f')

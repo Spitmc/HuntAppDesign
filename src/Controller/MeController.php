@@ -2,14 +2,13 @@
 
 namespace App\Controller;
 
-use App\Entity\BeFriend;
 use App\Entity\Run;
 use App\Entity\User;
 use App\Enum\friendshipStatusEnum;
+use App\Repository\BeFriendRepository;
 use App\Repository\JoinClanRepository;
 use App\Repository\PrivateMessageRepository;
 use App\Repository\RunRepository;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -33,12 +32,12 @@ class MeController extends AbstractController
     }
 
     #[Route('/friends', name: 'api_me_friends', methods: ['GET'])]
-    public function friends(#[CurrentUser] User $user): JsonResponse
+    public function friends(#[CurrentUser] User $user, BeFriendRepository $beFriendRepository): JsonResponse
     {
         $data = [];
-        foreach ([...$user->getRequested()->toArray(), ...$user->getAddressed()->toArray()] as $friendship) {
+        foreach ($beFriendRepository->findByUserAndStatus($user, friendshipStatusEnum::ACCEPTED) as $friendship) {
             $friend = $friendship->getFriendOf($user);
-            if (null === $friend || friendshipStatusEnum::ACCEPTED->value !== $friendship->getFriendshipStatus()) {
+            if (null === $friend) {
                 continue;
             }
 
@@ -58,29 +57,16 @@ class MeController extends AbstractController
     }
 
     #[Route('/friend_requests', name: 'api_me_friend_requests', methods: ['GET'])]
-    public function friendRequests(#[CurrentUser] User $user): JsonResponse
+    public function friendRequests(#[CurrentUser] User $user, BeFriendRepository $beFriendRepository): JsonResponse
     {
-        return $this->json([
-            'received' => $this->pendingRequests($user->getAddressed(), $user),
-            'sent' => $this->pendingRequests($user->getRequested(), $user),
-        ]);
-    }
-
-    /**
-     * @param Collection<int, BeFriend> $friendships
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function pendingRequests(Collection $friendships, User $user): array
-    {
-        $data = [];
-        foreach ($friendships as $friendship) {
+        $data = ['received' => [], 'sent' => []];
+        foreach ($beFriendRepository->findByUserAndStatus($user, friendshipStatusEnum::PENDING) as $friendship) {
             $other = $friendship->getFriendOf($user);
-            if (null === $other || friendshipStatusEnum::PENDING->value !== $friendship->getFriendshipStatus()) {
+            if (null === $other) {
                 continue;
             }
 
-            $data[] = [
+            $data[$friendship->isAddressedTo($user) ? 'received' : 'sent'][] = [
                 'id' => $friendship->getId(),
                 'requestedAt' => $friendship->getRequestedAt()?->format(\DATE_ATOM),
                 'user' => [
@@ -90,7 +76,7 @@ class MeController extends AbstractController
             ];
         }
 
-        return $data;
+        return $this->json($data);
     }
 
     #[Route('/conversations', name: 'api_me_conversations', methods: ['GET'])]
