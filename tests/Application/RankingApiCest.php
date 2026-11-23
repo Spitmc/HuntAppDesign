@@ -104,32 +104,59 @@ final class RankingApiCest
     /**
      * @throws \Throwable
      */
-    public function testClanRankingAddsUpBestRunsPlayedOnBehalfOfClan(ApplicationTester $I): void
+    public function testClanRankingAddsUpAverageScoreOfEachHunt(ApplicationTester $I): void
     {
         $me = $this->createPlayer('me@example.com', 'me_player');
         $alice = $this->createPlayer('alice@example.com', 'alice');
         $bob = $this->createPlayer('bob@example.com', 'bob');
+        $carol = $this->createPlayer('carol@example.com', 'carol');
         $wolves = $this->createClan('Wolves');
         $foxes = $this->createClan('Foxes');
         $this->joinClan($me, $foxes);
-        $hunt = $this->createHunt();
+        $firstHunt = $this->createHunt();
+        $secondHunt = $this->createHunt();
 
-        // Each member brings their best run on the hunt: 70 + 50 = 120.
-        $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 40, $wolves);
-        $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 70, $wolves);
-        $this->createRun($bob, $hunt, Run::STATUS_COMPLETED, 50, $wolves);
-        $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 90, $foxes);
+        // Average of the best run of each member, added up on both hunts: 60 + 40 = 100.
+        $this->createRun($alice, $firstHunt, Run::STATUS_COMPLETED, 40, $wolves);
+        $this->createRun($alice, $firstHunt, Run::STATUS_COMPLETED, 70, $wolves);
+        $this->createRun($bob, $firstHunt, Run::STATUS_COMPLETED, 50, $wolves);
+        $this->createRun($alice, $secondHunt, Run::STATUS_COMPLETED, 30, $wolves);
+        $this->createRun($bob, $secondHunt, Run::STATUS_COMPLETED, 50, $wolves);
+        $this->createRun($me, $firstHunt, Run::STATUS_COMPLETED, 90, $foxes);
+        $this->createRun($carol, $firstHunt, Run::STATUS_COMPLETED, 80, $foxes);
+        // Only one player of the clan completed this hunt: it does not count.
+        $this->createRun($me, $secondHunt, Run::STATUS_COMPLETED, 500, $foxes);
         // Runs played without a clan or not completed do not count.
         $this->createRun($bob, $this->createHunt(), Run::STATUS_COMPLETED, 500);
-        $this->createRun($me, $this->createHunt(), Run::STATUS_ABANDONED, 500, $foxes);
+        $this->createRun($carol, $secondHunt, Run::STATUS_ABANDONED, 500, $foxes);
 
         $data = $this->getJson($I, '/api/rankings/clans', $me);
 
         $I->assertSame([
-            ['position' => 1, 'clanId' => $wolves->getId(), 'name' => 'Wolves', 'score' => 120],
-            ['position' => 2, 'clanId' => $foxes->getId(), 'name' => 'Foxes', 'score' => 90],
+            ['position' => 1, 'clanId' => $wolves->getId(), 'name' => 'Wolves', 'score' => 100],
+            ['position' => 2, 'clanId' => $foxes->getId(), 'name' => 'Foxes', 'score' => 85],
         ], $data['ranking']);
-        $I->assertSame(['position' => 2, 'clanId' => $foxes->getId(), 'name' => 'Foxes', 'score' => 90], $data['myClan']);
+        $I->assertSame(['position' => 2, 'clanId' => $foxes->getId(), 'name' => 'Foxes', 'score' => 85], $data['myClan']);
+
+        // The clan page shows the same score as the ranking.
+        $clan = $this->getJson($I, '/api/clans/'.$wolves->getId(), $me, 'application/ld+json');
+        $I->assertSame(100, $clan['score']);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testClanWithoutRankedHuntIsNotRanked(ApplicationTester $I): void
+    {
+        $me = $this->createPlayer('me@example.com', 'me_player');
+        $foxes = $this->createClan('Foxes');
+        $this->joinClan($me, $foxes);
+        $this->createRun($me, $this->createHunt(), Run::STATUS_COMPLETED, 90, $foxes);
+
+        $data = $this->getJson($I, '/api/rankings/clans', $me);
+
+        $I->assertSame([], $data['ranking']);
+        $I->assertSame(['position' => 1, 'clanId' => $foxes->getId(), 'name' => 'Foxes', 'score' => 0], $data['myClan']);
     }
 
     /**
@@ -159,10 +186,11 @@ final class RankingApiCest
         $this->joinClan($me, $foxes);
         $hunt = $this->createHunt();
 
-        // Each member brings their best run on the hunt: 60 + 25 = 85, not 105.
+        // Average of the best run of each member: (60 + 25) / 2, rounded to 43.
         $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 60, $wolves);
         $this->createRun($alice, $hunt, Run::STATUS_COMPLETED, 20, $wolves);
         $this->createRun($bob, $hunt, Run::STATUS_COMPLETED, 25, $wolves);
+        // Only one player of the clan completed this hunt: the clan is not ranked.
         $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 30, $foxes);
         // Runs of other hunts do not count.
         $this->createRun($me, $this->createHunt(), Run::STATUS_COMPLETED, 1000, $foxes);
@@ -176,10 +204,10 @@ final class RankingApiCest
         ], $data['players']);
         $I->assertSame(['position' => 2, 'name' => 'me_player', 'score' => 30], $data['myPlayer']);
         $I->assertSame([
-            ['position' => 1, 'name' => 'Wolves', 'score' => 85],
-            ['position' => 2, 'name' => 'Foxes', 'score' => 30],
+            ['position' => 1, 'name' => 'Wolves', 'score' => 43, 'players' => 2],
         ], $data['clans']);
-        $I->assertSame(['position' => 2, 'name' => 'Foxes', 'score' => 30], $data['myClan']);
+        $I->assertNull($data['myClan']);
+        $I->assertSame(2, $data['minClanPlayers']);
     }
 
     /**
@@ -193,14 +221,17 @@ final class RankingApiCest
         $hunt = $this->createHunt();
 
         for ($i = 1; $i <= 3; ++$i) {
-            $this->createRun($this->createPlayer("player$i@example.com", "player_$i"), $hunt, Run::STATUS_COMPLETED, 100 - $i, $this->createClan("Clan $i"));
+            $clan = $this->createClan("Clan $i");
+            $this->createRun($this->createPlayer("first$i@example.com", "first_$i"), $hunt, Run::STATUS_COMPLETED, 100 - $i, $clan);
+            $this->createRun($this->createPlayer("second$i@example.com", "second_$i"), $hunt, Run::STATUS_COMPLETED, 100 - $i, $clan);
         }
         $this->createRun($me, $hunt, Run::STATUS_COMPLETED, 10, $myClan);
+        $this->createRun($this->createPlayer('other@example.com', 'other'), $hunt, Run::STATUS_COMPLETED, 20, $myClan);
 
         $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/score', $me);
 
         $I->assertSame(['Clan 1', 'Clan 2', 'Clan 3'], array_column($data['clans'], 'name'));
-        $I->assertSame(['position' => 4, 'name' => 'Clan 4', 'score' => 10], $data['myClan']);
+        $I->assertSame(['position' => 4, 'name' => 'Clan 4', 'score' => 15, 'players' => 2], $data['myClan']);
     }
 
     /**
@@ -215,7 +246,7 @@ final class RankingApiCest
 
         $data = $this->getJson($I, '/api/hunts/'.$hunt->getId().'/score', $me);
 
-        $I->assertSame(['players' => [], 'myPlayer' => null, 'clans' => [], 'myClan' => null], $data);
+        $I->assertSame(['players' => [], 'myPlayer' => null, 'clans' => [], 'myClan' => null, 'minClanPlayers' => 2], $data);
     }
 
     /**
@@ -299,12 +330,12 @@ final class RankingApiCest
     /**
      * @throws \Throwable
      */
-    private function sendAuthenticatedRequest(ApplicationTester $I, string $url, User $user): void
+    private function sendAuthenticatedRequest(ApplicationTester $I, string $url, User $user, string $accept = 'application/json'): void
     {
         $token = $I->grabService(JWTTokenManagerInterface::class)->create($user);
 
         $I->haveHttpHeader('Authorization', 'Bearer '.$token);
-        $I->haveHttpHeader('Accept', 'application/json');
+        $I->haveHttpHeader('Accept', $accept);
         $I->amOnPage($url);
     }
 
@@ -313,9 +344,9 @@ final class RankingApiCest
      *
      * @throws \Throwable
      */
-    private function getJson(ApplicationTester $I, string $url, User $user): array
+    private function getJson(ApplicationTester $I, string $url, User $user, string $accept = 'application/json'): array
     {
-        $this->sendAuthenticatedRequest($I, $url, $user);
+        $this->sendAuthenticatedRequest($I, $url, $user, $accept);
         $I->seeResponseCodeIs(200);
 
         return json_decode($I->grabPageSource(), true, flags: \JSON_THROW_ON_ERROR);
