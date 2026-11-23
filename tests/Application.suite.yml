@@ -6,6 +6,8 @@ modules:
         - Symfony:
             app_path: 'src'
             environment: 'test'
+        - REST:
+            depends: Symfony
         - Doctrine:
             depends: Symfony
             cleanup: true

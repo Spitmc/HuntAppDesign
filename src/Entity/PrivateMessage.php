@@ -6,9 +6,13 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Dto\PrivateMessageInput;
 use App\Repository\PrivateMessageRepository;
+use App\State\PrivateConversationProvider;
+use App\State\PrivateMessageProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -17,12 +21,34 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(security: "is_granted('ROLE_ADMIN')"),
         new Get(security: "is_granted('ROLE_USER') and (object.getSender() == user or object.getReceiver() == user)"),
-        new Post(securityPostDenormalize: "is_granted('ROLE_USER') and object.getSender() == user"),
         new Patch(denormalizationContext: ['groups' => ['private_message:mark_read']], security: "is_granted('ROLE_USER') and object.getReceiver() == user"),
         new Delete(security: "is_granted('ROLE_USER') and object.getSender() == user"),
     ],
-    normalizationContext: ['groups' => ['private_message:read']],
-    denormalizationContext: ['groups' => ['private_message:write']]
+    normalizationContext: ['groups' => ['private_message:read']]
+)]
+#[ApiResource(
+    uriTemplate: '/users/{userId}/private_messages',
+    shortName: 'PrivateConversation',
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            paginationItemsPerPage: 50,
+            provider: PrivateConversationProvider::class,
+            name: 'private_conversation'
+        ),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            input: PrivateMessageInput::class,
+            read: false,
+            denormalizationContext: ['groups' => ['private_message:send']],
+            processor: PrivateMessageProcessor::class,
+            name: 'private_message_send'
+        ),
+    ],
+    uriVariables: [
+        'userId' => new Link(toProperty: 'receiver', fromClass: User::class),
+    ],
+    normalizationContext: ['groups' => ['private_message:read']]
 )]
 class PrivateMessage
 {
@@ -33,7 +59,7 @@ class PrivateMessage
     private ?int $id = null;
 
     #[ORM\Column(length: 2000)]
-    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Groups(['private_message:read'])]
     private ?string $privateMessageContent = null;
 
     #[ORM\Column]
@@ -45,12 +71,12 @@ class PrivateMessage
     private ?\DateTimeImmutable $privateMessageReadAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'privatesMessages')]
-    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Groups(['private_message:read'])]
     private ?User $sender = null;
 
     #[ORM\ManyToOne(inversedBy: 'receivedPrivateMessages')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['private_message:read', 'private_message:write'])]
+    #[Groups(['private_message:read'])]
     private ?User $receiver = null;
 
     public function __construct()
@@ -121,5 +147,11 @@ class PrivateMessage
         $this->receiver = $receiver;
 
         return $this;
+    }
+
+    #[Groups(['private_message:read'])]
+    public function getSenderId(): ?int
+    {
+        return $this->sender?->getId();
     }
 }

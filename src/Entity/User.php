@@ -2,11 +2,13 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Enum\rolesEnum;
 use App\Repository\UserRepository;
 use App\State\UserRegisterProcessor;
@@ -26,7 +28,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['userNickname'], message: 'Ce pseudonyme est déjà pris.')]
 #[ApiResource(
     operations: [
-        new GetCollection(),
+        new GetCollection(
+            parameters: [
+                'userNickname' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'userNickname',
+                ),
+            ],
+        ),
         new Get(),
         new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
         new Post(
