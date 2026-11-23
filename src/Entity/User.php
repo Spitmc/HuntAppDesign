@@ -58,11 +58,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180, unique: true)]
-    #[Assert\NotBlank(message: 'L\'adresse e-mail est obligatoire.')]
-    #[Assert\Email(message: 'L\'adresse e-mail n\'est pas valide.')]
+    #[Assert\NotBlank(message: 'Vous devez renseigner une adresse email.')]
+    #[Assert\Email(message: 'Cette adresse email n\'est pas valide.')]
     #[Assert\Length(
         max: 180,
-        maxMessage: 'L\'adresse e-mail ne peut pas dépasser {{ limit }} caractères.'
+        maxMessage: 'L\'adresse email ne peut pas dépasser {{ limit }} caractères.'
     )]
     #[Groups(['user:read:self', 'user:write'])]
     private ?string $userEmail = null;
@@ -76,7 +76,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Groups(['user:register'])]
     #[Assert\NotBlank(
-        message: 'Le mot de passe est obligatoire.',
+        message: 'Vous devez renseigner un mot de passe.',
         groups: ['user:register']
     )]
     #[Assert\Length(
@@ -94,7 +94,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 80,
         maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
     )]
-    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\NotBlank(message: 'Vous devez renseigner un nom.')]
     private ?string $userLastName = null;
 
     #[ORM\Column(length: 80, nullable: true)]
@@ -103,7 +103,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 80,
         maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.'
     )]
-    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
+    #[Assert\NotBlank(message: 'Vous devez renseigner un prénom.')]
     private ?string $userFirstName = null;
 
     #[ORM\Column]
@@ -118,10 +118,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180, unique: true)]
     #[Groups(['user:read', 'user:write'])]
-    #[Assert\NotBlank(message: 'Le pseudonyme est obligatoire.')]
+    #[Assert\NotBlank(message: 'Vous devez renseigner un pseudonyme.')]
     #[Assert\Length(
         max: 180,
         maxMessage: 'Le pseudonyme ne peut pas dépasser {{ limit }} caractères.'
+    )]
+    #[Assert\Regex(
+        pattern: '/@/',
+        message: 'Le pseudonyme ne peut pas contenir le caractère @.',
+        match: false
     )]
     private ?string $userNickname = null;
 

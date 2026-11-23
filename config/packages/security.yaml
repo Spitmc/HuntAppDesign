@@ -10,9 +10,9 @@ security:
     providers:
         # used to reload user from session & other features (e.g. switch_user)
         app_user_provider:
+            # Users log in with their email or their nickname: see UserRepository::loadUserByIdentifier().
             entity:
                 class: App\Entity\User
-                property: userEmail
 
     firewalls:
         dev:
