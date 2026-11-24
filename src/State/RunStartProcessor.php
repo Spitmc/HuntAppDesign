@@ -17,6 +17,7 @@ use App\Repository\RunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -40,6 +41,10 @@ final readonly class RunStartProcessor implements ProcessorInterface
         $user = $this->security->getUser();
         if (!$user instanceof User) {
             throw new \LogicException('The connected user is missing.');
+        }
+
+        if ($this->security->isGranted('ROLE_DESIGNER')) {
+            throw new AccessDeniedHttpException('Les concepteurs ne peuvent pas jouer.');
         }
 
         $hunt = $this->huntRepository->find($uriVariables['huntId']);
