@@ -77,7 +77,7 @@ php bin/console lexik:jwt:generate-keypair --overwrite
 
 ## Comptes et données de démonstration
 
-Le mot de passe est `password` pour tous les comptes.
+Le mot de passe est `password` pour tous les comptes. La connexion se fait avec l'adresse e-mail ou le pseudo.
 
 | Rôle | Adresse | Accès |
 | --- | --- | --- |
@@ -99,9 +99,10 @@ Site des concepteurs :
 API des participants :
 
 - inscription, connexion et profil
-- liste des chasses, démarrage et abandon d'une partie
+- liste des chasses, démarrage (seul ou en équipe) et abandon d'une partie
 - arrivée sur un lieu et réponse à l'énigme en cours
-- historique, statistiques et classements
+- historique et statistiques
+- classements des joueurs et des clans, généraux et par chasse
 - clans et messagerie de clan
 - demandes d'ami et messages privés
 
@@ -125,6 +126,16 @@ curl http://127.0.0.1:8000/api/me -H 'Authorization: Bearer <token>'
 ```
 
 Sans jeton, `/api/me` répond 401.
+
+Classements, avec le même jeton :
+
+| Route | Contenu |
+| --- | --- |
+| `/api/rankings/players` | Classement général des joueurs |
+| `/api/rankings/clans` | Classement général des clans |
+| `/api/hunts/{id}/score` | Classements d'une chasse publiée |
+
+Seule la meilleure partie terminée d'un joueur compte sur chaque chasse. Le score d'un clan sur une chasse est la moyenne des meilleurs scores de ses membres en équipe, à partir de 2 joueurs. Son score général est la somme de ces moyennes.
 
 Pour jouer une partie, suivre le README du front. Les réponses des énigmes de texte sont dans la colonne `expected_answer` de la table `riddle`, visible dans Adminer.
 
