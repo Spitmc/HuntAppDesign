@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Enum\riddleTypeEnum;
 use App\Repository\RiddleRepository;
+use App\Service\ImageDataUri;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -62,7 +63,7 @@ class Riddle
     private ?int $riddlePoints = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
-    #[Groups(['riddle:read', 'riddle:write'])]
+    #[Groups(['riddle:write'])]
     private mixed $riddleImage = null;
 
     #[ORM\Column(length: 255)]
@@ -186,6 +187,12 @@ class Riddle
         $this->riddleImage = $riddleImage;
 
         return $this;
+    }
+
+    #[Groups(['riddle:read'])]
+    public function getRiddleImageDataUri(): ?string
+    {
+        return ImageDataUri::fromBlob($this->riddleImage);
     }
 
     public function getExpectedAnswer(): ?string
