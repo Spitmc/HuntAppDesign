@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
+use App\Service\ImageDataUri;
 use App\State\HuntCreateProcessor;
 use App\State\HuntDeleteProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -236,26 +237,7 @@ class Hunt
     #[Groups(['hunt:read'])]
     public function getCoverImageDataUri(): ?string
     {
-        if (null === $this->coverImage || '' === $this->coverImage) {
-            return null;
-        }
-
-        $binary = $this->coverImage;
-        if (is_resource($binary)) {
-            if (0 !== ftell($binary)) {
-                rewind($binary);
-            }
-            $binary = stream_get_contents($binary);
-        }
-
-        if (false === $binary || '' === $binary) {
-            return null;
-        }
-
-        $imageInfo = @getimagesizefromstring((string) $binary);
-        $mimeType = $imageInfo['mime'] ?? 'image/jpeg';
-
-        return 'data:'.$mimeType.';base64,'.base64_encode((string) $binary);
+        return ImageDataUri::fromBlob($this->coverImage);
     }
 
     /**
