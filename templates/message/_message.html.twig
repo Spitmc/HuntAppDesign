@@ -1,0 +1,22 @@
+{% set is_mine = app.user and message.sender and message.sender.id == app.user.id %}
+<li class="d-flex mb-3 {{ is_mine ? 'justify-content-end' : 'justify-content-start' }}" id="message-{{ message.id }}">
+    <div class="card border-2 {{ is_mine ? 'text-bg-light' : '' }}" style="max-width: 75%;">
+        <div class="card-body py-2 px-3">
+            <div class="d-flex justify-content-between align-items-baseline gap-3 small text-body-secondary mb-1">
+                <strong>{{ is_mine ? 'Vous' : (message.sender.userNickname ?? 'Utilisateur supprimé') }}</strong>
+                <time datetime="{{ message.sendAt|date('c') }}">{{ message.sendAt|date('d/m/Y H:i') }}</time>
+            </div>
+            <p class="card-text mb-0" style="white-space: pre-line;">{{ message.messageContent }}</p>
+
+            {% if is_mine or is_granted('ROLE_ADMIN') %}
+                <form method="post"
+                      action="{{ path('app_team_message_delete', {id: team.id, messageId: message.id}) }}"
+                      class="text-end mt-1"
+                      onsubmit="return confirm('Supprimer ce message ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-message-' ~ message.id) }}">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Supprimer</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</li>

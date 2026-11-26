@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Discussion - {{ team.teamName }}{% endblock %}
+
+{% block body %}
+    <div class="container py-4 py-md-5" style="max-width: 800px;">
+        <h1 class="page-title mb-4">Discussion de <span>{{ team.teamName }}</span></h1>
+
+        <ul class="list-unstyled mb-4" id="team-messages">
+            {% for message in messages %}
+                {{ include('message/_message.html.twig', {message: message, team: team}) }}
+            {% else %}
+                <li class="text-center text-body-secondary py-4">Aucun message pour l'instant. Lancez la discussion !</li>
+            {% endfor %}
+        </ul>
+
+        {{ form_start(form, {attr: {id: 'team-message-form'}}) }}
+            {{ form_row(form.messageContent) }}
+            <div class="text-end">
+                <button type="submit" class="btn btn-chasse">Envoyer</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
