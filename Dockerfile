@@ -69,4 +69,5 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
 FROM nginx:${NGINX_VERSION}-alpine AS back_nginx
 
 COPY docker/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=back_prod /var/www/html/public /var/www/html/public
 
