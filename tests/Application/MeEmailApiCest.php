@@ -83,7 +83,7 @@ final class MeEmailApiCest
         $I->sendPost('/api/me/email', ['email' => 'not-an-email', 'password' => 'password']);
 
         $I->seeResponseCodeIs(422);
-        $I->seeResponseContainsJson(['detail' => 'L\'adresse e-mail n\'est pas valide.']);
+        $I->seeResponseContainsJson(['detail' => 'Cette adresse email n\'est pas valide.']);
         $I->seeInRepository(User::class, ['id' => $me->getId(), 'userEmail' => 'me@example.com']);
     }
 
