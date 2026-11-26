@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ team.teamName }}{% endblock %}
+
+{% block body %}
+    <div class="container py-4" style="max-width: 760px">
+        <h1 class="page-title mb-4">Modifier <span>l’équipe</span></h1>
+        {{ include('team/_form.html.twig', {
+            teamForm: teamForm,
+            cancelPath: path('app_team_show', {id: team.id}),
+            submitLabel: 'Enregistrer',
+        }) }}
+    </div>
+{% endblock %}
