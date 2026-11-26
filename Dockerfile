@@ -6,12 +6,13 @@ FROM php:${PHP_VERSION}-fpm-alpine AS back_base
 RUN apk add --no-cache \
         acl \
         icu-dev \
+        libpq-dev \
         libzip-dev \
         git \
         unzip \
         bash \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-    && docker-php-ext-install intl pdo pdo_mysql zip opcache \
+    && docker-php-ext-install intl pdo pdo_pgsql zip opcache \
     && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
