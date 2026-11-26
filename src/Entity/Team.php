@@ -153,6 +153,30 @@ class Team
         return $this;
     }
 
+    public function hasMember(?User $user): bool
+    {
+        return null !== $this->findBelongTo($user);
+    }
+
+    /**
+     * Returns the membership linking the given user to this team, or null if they are not a member.
+     */
+    public function findBelongTo(?User $user): ?BelongTo
+    {
+        if (null === $user) {
+            return null;
+        }
+
+        foreach ($this->belongTos as $belongTo) {
+            $member = $belongTo->getUserRelation();
+            if (null !== $member && ($member === $user || (null !== $member->getId() && $member->getId() === $user->getId()))) {
+                return $belongTo;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * @return Collection<int, Message>
      */
