@@ -541,3 +541,195 @@ label.hunt-add {
     font-family: var(--font-title), serif;
     font-weight: 500;
 }
+
+/* ---------- Team discussion ---------- */
+
+.chat-card {
+    overflow: hidden;
+}
+
+.chat-thread {
+    height: min(60vh, 34rem);
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.chat-thread:focus-visible {
+    outline: 2px solid var(--chasse-beige);
+    outline-offset: -4px;
+}
+
+/* Day separator: "Aujourd'hui", "Hier" or the date */
+.chat-day {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+    font-family: var(--font-title), serif;
+    font-size: 0.75rem;
+    color: color-mix(in srgb, var(--chasse-beige) 80%, transparent);
+}
+
+.chat-day::before,
+.chat-day::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid color-mix(in srgb, var(--chasse-brown) 60%, transparent);
+}
+
+.chat-message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 0.9rem;
+}
+
+.chat-message.is-grouped {
+    margin-top: 0.25rem;
+}
+
+.chat-message.is-mine {
+    align-items: flex-end;
+}
+
+.chat-author {
+    margin: 0 0.5rem 0.2rem;
+    font-family: var(--font-title), serif;
+    font-size: 0.78rem;
+    color: var(--chasse-beige);
+}
+
+.chat-bubble-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: min(75%, 36rem);
+}
+
+.chat-message.is-mine .chat-bubble-row {
+    flex-direction: row-reverse;
+}
+
+/* Other members: outlined bubble on the dark card. Own messages: beige bubble, like the role badges */
+.chat-bubble {
+    min-width: 0;
+    padding: 0.5rem 0.85rem 0.35rem;
+    border: 1px solid var(--chasse-brown);
+    border-radius: 1rem 1rem 1rem 0.3rem;
+    background-color: color-mix(in srgb, var(--chasse-teal) 30%, var(--chasse-teal-dark));
+    color: var(--chasse-beige);
+}
+
+.chat-message.is-mine .chat-bubble {
+    border-color: var(--chasse-beige);
+    border-radius: 1rem 1rem 0.3rem 1rem;
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+}
+
+.chat-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.chat-time {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
+    text-align: right;
+    opacity: 0.75;
+}
+
+/* Delete button: discreet, shown on hover or keyboard focus of the message */
+.chat-delete {
+    display: inline-flex;
+    padding: 0.3rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--chasse-beige);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.chat-message:hover .chat-delete,
+.chat-delete:focus-visible {
+    opacity: 0.7;
+}
+
+.chat-delete:hover,
+.chat-delete:focus-visible {
+    opacity: 1;
+    outline: 1px solid var(--chasse-beige);
+}
+
+@media (hover: none) {
+    .chat-delete {
+        opacity: 0.6;
+    }
+}
+
+/* Empty thread: same look as the dashed "+" zones */
+.chat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 100%;
+    color: var(--chasse-beige);
+    text-align: center;
+}
+
+.chat-empty .hunt-add-icon {
+    line-height: 1;
+    opacity: 0.8;
+}
+
+.chat-composer {
+    padding: 1rem 1.5rem 1.1rem;
+    border-top: 1px solid var(--chasse-brown);
+}
+
+.chat-input {
+    min-height: 2.75rem;
+    max-height: 10rem;
+    resize: vertical;
+    border-radius: 0.6rem;
+}
+
+.chat-input::placeholder {
+    color: color-mix(in srgb, var(--chasse-brown) 75%, var(--chasse-beige));
+    opacity: 1;
+}
+
+.chat-send {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+}
+
+.chat-hint {
+    margin-top: 0.4rem;
+    font-size: 0.72rem;
+    color: color-mix(in srgb, var(--chasse-beige) 75%, transparent);
+}
+
+@media (max-width: 575.98px) {
+    .chat-thread {
+        padding: 1rem;
+    }
+
+    .chat-composer {
+        padding: 0.85rem 1rem 1rem;
+    }
+
+    .chat-bubble-row {
+        max-width: 88%;
+    }
+}
