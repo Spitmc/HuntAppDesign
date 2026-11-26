@@ -17,7 +17,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-
 class MeEmailController extends AbstractController
 {
     #[Route('/api/me/email', name: 'api_me_email', methods: ['POST'])]
