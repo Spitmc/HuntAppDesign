@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\LocationRepository;
+use App\Service\ImageDataUri;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -19,8 +20,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: LocationRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_ADMIN')"),
         new Post(security: "is_granted('ROLE_ADMIN')"),
         new Patch(security: "is_granted('ROLE_ADMIN')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
@@ -55,7 +56,7 @@ class Location
     private ?float $longitude = null;
 
     #[ORM\Column(type: Types::BLOB, nullable: true)]
-    #[Groups(['location:read', 'location:write'])]
+    #[Groups(['location:write'])]
     private mixed $locationImage = null;
 
     /**
@@ -129,6 +130,12 @@ class Location
         $this->locationImage = $locationImage;
 
         return $this;
+    }
+
+    #[Groups(['location:read'])]
+    public function getLocationImageDataUri(): ?string
+    {
+        return ImageDataUri::fromBlob($this->locationImage);
     }
 
     /**

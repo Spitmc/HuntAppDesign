@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Enum\difficultyEnum;
 use App\Enum\huntStatusEnum;
 use App\Repository\HuntRepository;
+use App\Service\ImageDataUri;
 use App\State\HuntCreateProcessor;
 use App\State\HuntDeleteProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -35,9 +36,9 @@ use Symfony\Component\Validator\Constraints as Assert;
             ],
         ),
         new Get(),
-        new Post(security: "is_granted('ROLE_USER')", processor: HuntCreateProcessor::class),
-        new Put(security: "is_granted('ROLE_ADMIN') or object.isManagedBy(user)"),
-        new Patch(security: "is_granted('ROLE_ADMIN') or object.isManagedBy(user)"),
+        new Post(security: "is_granted('ROLE_DESIGNER')", processor: HuntCreateProcessor::class),
+        new Put(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_DESIGNER') and object.isManagedBy(user))"),
+        new Patch(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_DESIGNER') and object.isManagedBy(user))"),
         new Delete(security: "is_granted('ROLE_ADMIN')", processor: HuntDeleteProcessor::class),
     ],
     normalizationContext: ['groups' => ['hunt:read']],
@@ -236,26 +237,7 @@ class Hunt
     #[Groups(['hunt:read'])]
     public function getCoverImageDataUri(): ?string
     {
-        if (null === $this->coverImage || '' === $this->coverImage) {
-            return null;
-        }
-
-        $binary = $this->coverImage;
-        if (is_resource($binary)) {
-            if (0 !== ftell($binary)) {
-                rewind($binary);
-            }
-            $binary = stream_get_contents($binary);
-        }
-
-        if (false === $binary || '' === $binary) {
-            return null;
-        }
-
-        $imageInfo = @getimagesizefromstring((string) $binary);
-        $mimeType = $imageInfo['mime'] ?? 'image/jpeg';
-
-        return 'data:'.$mimeType.';base64,'.base64_encode((string) $binary);
+        return ImageDataUri::fromBlob($this->coverImage);
     }
 
     /**

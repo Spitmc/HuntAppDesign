@@ -17,6 +17,7 @@ use App\Repository\RunRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -45,6 +46,10 @@ final readonly class RunStartProcessor implements ProcessorInterface
         $hunt = $this->huntRepository->find($uriVariables['huntId']);
         if (!$hunt instanceof Hunt) {
             throw new NotFoundHttpException('Cette chasse n\'existe pas.');
+        }
+
+        if ($hunt->isManagedBy($user)) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas jouer une chasse de votre équipe.');
         }
 
         if (huntStatusEnum::HUNT_PUBLISHED !== $hunt->getHuntStatus()) {
