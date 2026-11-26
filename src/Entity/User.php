@@ -64,7 +64,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         max: 180,
         maxMessage: 'L\'adresse email ne peut pas dépasser {{ limit }} caractères.'
     )]
-    #[Groups(['user:read:self', 'user:write'])]
+    #[Groups(['user:read:self', 'user:register'])]
     private ?string $userEmail = null;
 
     #[ORM\Column(type: 'string', enumType: rolesEnum::class)]
