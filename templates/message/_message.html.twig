@@ -1,22 +1,32 @@
-{% set is_mine = app.user and message.sender and message.sender.id == app.user.id %}
-<li class="d-flex mb-3 {{ is_mine ? 'justify-content-end' : 'justify-content-start' }}" id="message-{{ message.id }}">
-    <div class="card border-2 {{ is_mine ? 'text-bg-light' : '' }}" style="max-width: 75%;">
-        <div class="card-body py-2 px-3">
-            <div class="d-flex justify-content-between align-items-baseline gap-3 small text-body-secondary mb-1">
-                <strong>{{ is_mine ? 'Vous' : (message.sender.userNickname ?? 'Utilisateur supprimé') }}</strong>
-                <time datetime="{{ message.sendAt|date('c') }}">{{ message.sendAt|date('d/m/Y H:i') }}</time>
-            </div>
-            <p class="card-text mb-0" style="white-space: pre-line;">{{ message.messageContent }}</p>
+{# One message of the team thread. Expects message, team and grouped (same author as the previous message). #}
+{% import 'hunt/ui.html.twig' as ui %}
+{% set isMine = message.sender and message.sender.id == app.user.id %}
+{% set canDelete = isMine or is_granted('ROLE_ADMIN') %}
 
-            {% if is_mine or is_granted('ROLE_ADMIN') %}
-                <form method="post"
-                      action="{{ path('app_team_message_delete', {id: team.id, messageId: message.id}) }}"
-                      class="text-end mt-1"
-                      onsubmit="return confirm('Supprimer ce message ?');">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete-message-' ~ message.id) }}">
-                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Supprimer</button>
-                </form>
-            {% endif %}
+<li class="chat-message{{ isMine ? ' is-mine' }}{{ grouped|default(false) ? ' is-grouped' }}" id="message-{{ message.id }}">
+    {% if not grouped|default(false) %}
+        <div class="chat-author">
+            {{ isMine ? 'Vous' : (message.sender.userNickname ?? 'Utilisateur supprimé') }}
         </div>
+    {% endif %}
+
+    <div class="chat-bubble-row">
+        <div class="chat-bubble">
+            <p class="chat-text mb-0">{{ message.messageContent }}</p>
+            <time class="chat-time" datetime="{{ message.sendAt|date('c') }}" title="{{ message.sendAt|date('d/m/Y H:i') }}">
+                {{ message.sendAt|date('H:i') }}
+            </time>
+        </div>
+
+        {% if canDelete %}
+            <form method="post"
+                  action="{{ path('app_team_message_delete', {id: team.id, messageId: message.id}) }}"
+                  onsubmit="return confirm('Supprimer ce message ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-message-' ~ message.id) }}">
+                <button type="submit" class="chat-delete" aria-label="Supprimer le message">
+                    {{ ui.icon('trash', 16) }}
+                </button>
+            </form>
+        {% endif %}
     </div>
 </li>

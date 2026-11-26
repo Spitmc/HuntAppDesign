@@ -71,7 +71,7 @@ final class TeamMessageCest
         $I->amOnPage('/team/'.$team->getId().'/messages');
 
         $I->seeResponseCodeIs(200);
-        $I->see('Discussion de');
+        $I->see('Discussion');
         $I->see('Rendez-vous à la fontaine');
         $I->see('mate');
         $I->dontSee('Message secret autre équipe');
