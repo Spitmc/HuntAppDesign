@@ -3,6 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\BelongTo;
+use App\Entity\Team;
+use App\Entity\User;
+use App\Enum\teamRolesEnum;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +19,26 @@ class BelongToRepository extends ServiceEntityRepository
         parent::__construct($registry, BelongTo::class);
     }
 
-    //    /**
-    //     * @return BelongTo[] Returns an array of BelongTo objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('b')
-    //            ->andWhere('b.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('b.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function findMembership(User $user, Team $team): ?BelongTo
+    {
+        return $this->findOneBy(['userRelation' => $user, 'team' => $team]);
+    }
 
-    //    public function findOneBySomeField($value): ?BelongTo
-    //    {
-    //        return $this->createQueryBuilder('b')
-    //            ->andWhere('b.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+
+    public function findByUserWithTeam(User $user): array
+    {
+        return $this->createQueryBuilder('b')
+            ->addSelect('t')
+            ->join('b.team', 't')
+            ->where('b.userRelation = :user')
+            ->setParameter('user', $user)
+            ->orderBy('t.teamName', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countOwners(Team $team): int
+    {
+        return $this->count(['team' => $team, 'teamRole' => teamRolesEnum::ROLE_OWNER]);
+    }
 }
