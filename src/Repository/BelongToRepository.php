@@ -24,7 +24,9 @@ class BelongToRepository extends ServiceEntityRepository
         return $this->findOneBy(['userRelation' => $user, 'team' => $team]);
     }
 
-
+    /**
+     * @return BelongTo[]
+     */
     public function findByUserWithTeam(User $user): array
     {
         return $this->createQueryBuilder('b')
