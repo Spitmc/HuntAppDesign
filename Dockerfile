@@ -45,6 +45,9 @@ COPY . .
 COPY --from=back_vendor /var/www/html/vendor ./vendor
 
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
+    && bin/console assets:install public \
+    && bin/console importmap:install \
+    && bin/console asset-map:compile \
     && mkdir -p var/cache var/log \
     && chown -R www-data:www-data var
 
