@@ -21,8 +21,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['hunt', 'riddlePosition'], message: 'Cette position est déjà occupée dans la chasse.')]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_DESIGNER')"),
-        new Get(security: "is_granted('ROLE_DESIGNER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('ROLE_ADMIN')"),
         new Post(security: "is_granted('ROLE_ADMIN')"),
         new Patch(security: "is_granted('ROLE_ADMIN')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
