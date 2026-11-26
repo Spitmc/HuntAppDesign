@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Application;
 
+use App\Entity\BelongTo;
 use App\Entity\Message;
 use App\Entity\Team;
 use App\Entity\User;
@@ -22,21 +23,19 @@ final class TeamMessageCest
      */
     public function testAnonymousUserIsRedirectedToLogin(ApplicationTester $I): void
     {
-        $team = $this->createTeam();
+        $team = $this->createTeam($this->createUser('owner'));
 
-        $I->stopFollowingRedirects();
         $I->amOnPage('/team/'.$team->getId().'/messages');
-        $I->seeResponseCodeIsRedirection();
-        $I->seeHttpHeader('Location', '/login');
+        $I->seeInCurrentUrl('/login');
     }
 
     /**
      * @throws \Throwable
      */
-    public function testNonMemberCannotSeeMessages(ApplicationTester $I): void
+    public function testPlayerCannotSeeMessages(ApplicationTester $I): void
     {
-        $team = $this->createTeam();
-        $this->login($I, $this->createPlayer('stranger'));
+        $team = $this->createTeam($this->createUser('owner'));
+        $this->login($I, $this->createUser('paul', rolesEnum::ROLE_PLAYER));
 
         $I->amOnPage('/team/'.$team->getId().'/messages');
         $I->seeResponseCodeIs(403);
@@ -45,11 +44,25 @@ final class TeamMessageCest
     /**
      * @throws \Throwable
      */
-    public function testMemberSeesTeamMessagesOnly(ApplicationTester $I): void
+    public function testNonMemberCannotSeeMessages(ApplicationTester $I): void
     {
-        $member = $this->createPlayer('member');
-        $mate = $this->createPlayer('mate');
-        $team = $this->createTeam($member, $mate);
+        $team = $this->createTeam($this->createUser('owner'));
+        $this->login($I, $this->createUser('stranger'));
+
+        $I->amOnPage('/team/'.$team->getId().'/messages');
+        $I->seeResponseCodeIs(403);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testMemberSeesTeamMessagesOnlyAndThreadIsMarkedAsRead(ApplicationTester $I): void
+    {
+        $member = $this->createUser('member');
+        $mate = $this->createUser('mate');
+        $team = $this->createTeam($mate);
+        $membership = $this->addMember($team, $member, teamRolesEnum::ROLE_VIEWER);
+        $membership->setLastReadAt(new \DateTimeImmutable('2020-01-01'));
         $otherTeam = $this->createTeam($mate);
         MessageFactory::createOne(['team' => $team, 'sender' => $mate, 'messageContent' => 'Rendez-vous à la fontaine']);
         MessageFactory::createOne(['team' => $otherTeam, 'sender' => $mate, 'messageContent' => 'Message secret autre équipe']);
@@ -62,6 +75,40 @@ final class TeamMessageCest
         $I->see('Rendez-vous à la fontaine');
         $I->see('mate');
         $I->dontSee('Message secret autre équipe');
+        /** @var BelongTo $read */
+        $read = $I->grabEntityFromRepository(BelongTo::class, ['id' => $membership->getId()]);
+        $I->assertGreaterThan(new \DateTimeImmutable('2020-01-02'), $read->getLastReadAt());
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testAdminCanReadDiscussionOfAnyTeam(ApplicationTester $I): void
+    {
+        $mate = $this->createUser('mate');
+        $team = $this->createTeam($mate);
+        MessageFactory::createOne(['team' => $team, 'sender' => $mate, 'messageContent' => 'Visible par l\'admin']);
+
+        $this->login($I, $this->createUser('admin', rolesEnum::ROLE_ADMIN));
+        $I->amOnPage('/team/'.$team->getId().'/messages');
+
+        $I->seeResponseCodeIs(200);
+        $I->see('Visible par l\'admin');
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testTeamPageLinksToDiscussion(ApplicationTester $I): void
+    {
+        $member = $this->createUser('member');
+        $team = $this->createTeam($member);
+
+        $this->login($I, $member);
+        $I->amOnPage('/team/'.$team->getId());
+        $I->click('Discussion');
+
+        $I->seeCurrentUrlEquals('/team/'.$team->getId().'/messages');
     }
 
     /**
@@ -69,7 +116,7 @@ final class TeamMessageCest
      */
     public function testMemberCanSendMessage(ApplicationTester $I): void
     {
-        $member = $this->createPlayer('member');
+        $member = $this->createUser('member');
         $team = $this->createTeam($member);
 
         $this->login($I, $member);
@@ -90,7 +137,7 @@ final class TeamMessageCest
      */
     public function testBlankMessageIsRejected(ApplicationTester $I): void
     {
-        $member = $this->createPlayer('member');
+        $member = $this->createUser('member');
         $team = $this->createTeam($member);
 
         $this->login($I, $member);
@@ -107,13 +154,12 @@ final class TeamMessageCest
      */
     public function testAuthorCanDeleteOwnMessageButNotOthers(ApplicationTester $I): void
     {
-        $member = $this->createPlayer('member');
-        $mate = $this->createPlayer('mate');
-        $team = $this->createTeam($member, $mate);
-        $mine = MessageFactory::createOne(['team' => $team, 'sender' => $member, 'messageContent' => 'À supprimer']);
-        $theirs = MessageFactory::createOne(['team' => $team, 'sender' => $mate, 'messageContent' => 'À garder']);
-        $mineId = $mine->getId();
-        $theirsId = $theirs->getId();
+        $member = $this->createUser('member');
+        $mate = $this->createUser('mate');
+        $team = $this->createTeam($member);
+        $this->addMember($team, $mate, teamRolesEnum::ROLE_EDITOR);
+        $mineId = MessageFactory::createOne(['team' => $team, 'sender' => $member, 'messageContent' => 'À supprimer'])->getId();
+        $theirsId = MessageFactory::createOne(['team' => $team, 'sender' => $mate, 'messageContent' => 'À garder'])->getId();
 
         $this->login($I, $member);
         $I->amOnPage('/team/'.$team->getId().'/messages');
@@ -128,31 +174,36 @@ final class TeamMessageCest
         $I->seeInRepository(Message::class, ['id' => $theirsId]);
     }
 
-    private function createPlayer(string $nickname): User
+    private function createUser(string $nickname, rolesEnum $role = rolesEnum::ROLE_DESIGNER): User
     {
         /** @var User $user */
         $user = UserFactory::createOne([
             'userEmail' => $nickname.'@example.com',
             'userNickname' => $nickname,
-            'roles' => [rolesEnum::ROLE_PLAYER->value],
+            'roles' => [$role->value],
         ]);
 
         return $user;
     }
 
-    private function createTeam(User ...$members): Team
+    private function createTeam(User $owner): Team
     {
         /** @var Team $team */
         $team = TeamFactory::createOne(['teamName' => 'Les Explorateurs']);
-        foreach ($members as $member) {
-            BelongToFactory::createOne([
-                'userRelation' => $member,
-                'team' => $team,
-                'teamRole' => teamRolesEnum::cases()[0],
-            ]);
-        }
+        $this->addMember($team, $owner, teamRolesEnum::ROLE_OWNER);
 
         return $team;
+    }
+
+    private function addMember(Team $team, User $user, teamRolesEnum $role): BelongTo
+    {
+        /** @var BelongTo $membership */
+        $membership = BelongToFactory::createOne(['team' => $team, 'userRelation' => $user, 'teamRole' => $role]);
+        // The application may reuse this EntityManager: keep the inverse sides in sync too
+        $team->addBelongTo($membership);
+        $user->addBelongTo($membership);
+
+        return $membership;
     }
 
     /**
