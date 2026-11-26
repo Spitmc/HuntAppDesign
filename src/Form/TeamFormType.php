@@ -4,9 +4,11 @@ namespace App\Form;
 
 use App\Entity\Team;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 
 class TeamFormType extends AbstractType
 {
@@ -14,14 +16,18 @@ class TeamFormType extends AbstractType
     {
         $builder
             ->add('teamName', TextType::class, [
-                'required' => true,
-                'label' => 'Team Name',
+                'label' => 'Nom de l’équipe',
+
+                'empty_data' => '',
                 'attr' => ['maxlength' => 80],
             ])
-            ->add('teamDescription', TextType::class, [
-                'required' => true,
-                'label' => 'Team Description',
-                'attr' => ['maxlength' => 255],
+            ->add('teamDescription', TextareaType::class, [
+                'label' => 'Description',
+                'required' => false,
+                'attr' => ['maxlength' => 255, 'rows' => 3],
+                'constraints' => [
+                    new Length(max: 255, maxMessage: 'La description ne peut pas dépasser {{ limit }} caractères.'),
+                ],
             ])
         ;
     }

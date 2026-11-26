@@ -1,0 +1,145 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ team.teamName }}{% endblock %}
+
+{% block body %}
+    {% import 'hunt/ui.html.twig' as ui %}
+
+    {% set canEdit = is_granted('TEAM_EDIT', team) %}
+    {% set canManage = is_granted('TEAM_MANAGE', team) %}
+    {% set statusLabels = {HUNT_DRAFT: 'Brouillon', HUNT_PUBLISHED: 'Publiée', HUNT_ARCHIVED: 'Archivée'} %}
+
+    <div class="container py-4 py-md-5">
+        <a href="{{ path('app_team') }}" class="team-back">← Mes équipes</a>
+
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mt-2 mb-4">
+            <div>
+                <h1 class="page-title mb-1">{{ team.teamName }}</h1>
+                <p class="team-meta mb-0">
+                    Créée le {{ team.teamCreatedAt|date('d/m/Y') }}
+                    {% if myMembership %} · Votre rôle : {{ roleLabels[myMembership.teamRole] }}{% endif %}
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 on-dark">
+                {% if canEdit %}
+                    <a href="{{ path('app_team_edit', {id: team.id}) }}" class="btn btn-chasse px-3">Modifier</a>
+                {% endif %}
+                {% if myMembership %}
+                    <form method="post" action="{{ path('app_team_leave', {id: team.id}) }}"
+                          onsubmit="return confirm('Quitter cette équipe ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('leave-team-' ~ team.id) }}">
+                        <button type="submit" class="btn btn-chasse-outline px-3">Quitter</button>
+                    </form>
+                {% endif %}
+                {% if canManage %}
+                    <form method="post" action="{{ path('app_team_delete', {id: team.id}) }}"
+                          onsubmit="return confirm('Supprimer définitivement cette équipe ? Ses chasses resteront à leurs créateurs.');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-team-' ~ team.id) }}">
+                        <button type="submit" class="btn btn-chasse-outline px-3">Supprimer</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if team.teamDescription %}
+            <p class="team-description mb-4">{{ team.teamDescription }}</p>
+        {% endif %}
+
+        <div class="row g-4">
+            {# Members #}
+            <div class="col-lg-7">
+                <div class="card card-form h-100">
+                    <div class="card-body p-4">
+                        <h2 class="riddle-heading mb-2">Membres ({{ team.belongTos|length }})</h2>
+
+                        <ul class="list-unstyled mb-0">
+                            {% for membership in team.belongTos %}
+                                {% set member = membership.userRelation %}
+                                {% set isMe = member.id == app.user.id %}
+                                <li class="team-row">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">
+                                            {{ member.userNickname }}
+                                            {% if isMe %}<span class="small fw-normal">(vous)</span>{% endif %}
+                                        </div>
+                                        <div class="small">Membre depuis le {{ membership.joinedAt|date('d/m/Y') }}</div>
+                                    </div>
+
+                                    {% if canManage %}
+                                        <form method="post" action="{{ path('app_team_member_role', {id: team.id, memberId: membership.id}) }}"
+                                              class="d-flex gap-2 align-items-center">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('team-member-role-' ~ membership.id) }}">
+                                            <label class="visually-hidden" for="team-role-{{ membership.id }}">Rôle de {{ member.userNickname }}</label>
+                                            <select id="team-role-{{ membership.id }}" name="teamRole" class="form-select form-select-sm"
+                                                    onchange="this.form.requestSubmit()">
+                                                {% for value, label in roleLabels %}
+                                                    <option value="{{ value }}"{% if value == membership.teamRole %} selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <noscript><button type="submit" class="btn btn-chasse btn-sm">OK</button></noscript>
+                                        </form>
+                                        {% if not isMe %}
+                                            <form method="post" action="{{ path('app_team_member_remove', {id: team.id, memberId: membership.id}) }}"
+                                                  onsubmit="return confirm('Retirer {{ member.userNickname|e('js') }} de l’équipe ?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('team-member-remove-' ~ membership.id) }}">
+                                                <button type="submit" class="btn btn-chasse-outline btn-sm" aria-label="Retirer {{ member.userNickname }}">
+                                                    {{ ui.icon('trash', 18) }}
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge team-role">{{ roleLabels[membership.teamRole] }}</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if canManage %}
+                            <hr class="hunt-divider mt-4">
+                            <h3 class="riddle-heading mb-3">Ajouter un membre</h3>
+                            {{ form_start(memberForm) }}
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-sm-6">
+                                        {{ ui.row(memberForm.member, 'Pseudo ou e-mail', {placeholder: 'Ex. : jdupont'}) }}
+                                    </div>
+                                    <div class="col-sm-3">
+                                        {{ ui.row(memberForm.teamRole, 'Rôle', {}, 'form-select') }}
+                                    </div>
+                                    <div class="col-sm-3 mb-3">
+                                        <button type="submit" class="btn btn-chasse w-100">Ajouter</button>
+                                    </div>
+                                </div>
+                            {{ form_end(memberForm) }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Hunts designed by the team #}
+            <div class="col-lg-5">
+                <div class="card card-form h-100">
+                    <div class="card-body p-4">
+                        <h2 class="riddle-heading mb-2">Chasses de l’équipe ({{ team.hunts|length }})</h2>
+
+                        <ul class="list-unstyled mb-0">
+                            {% for hunt in team.hunts %}
+                                <li class="team-row">
+                                    <div class="flex-grow-1 fw-bold">{{ hunt.huntTitle }}</div>
+                                    {% if hunt.huntStatus %}
+                                        <span class="badge team-role">{{ statusLabels[hunt.huntStatus.value] }}</span>
+                                    {% endif %}
+                                    {% if canEdit and hunt.huntStatus and hunt.huntStatus.value == 'HUNT_DRAFT' %}
+                                        <a href="{{ path('app_hunt_edit', {id: hunt.id}) }}" class="btn btn-chasse btn-sm">Modifier</a>
+                                    {% endif %}
+                                </li>
+                            {% else %}
+                                <li class="team-row">Aucune chasse n’est encore rattachée à cette équipe.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

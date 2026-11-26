@@ -495,3 +495,49 @@ label.hunt-add {
     font-size: 0.75rem;
     color: #b02a37;
 }
+
+/* ---------- Teams ---------- */
+
+.team-back {
+    font-family: var(--font-title), serif;
+    font-size: 0.9rem;
+    color: var(--chasse-beige);
+    text-decoration: none;
+}
+
+.team-back:hover {
+    color: var(--chasse-teal-dark);
+}
+
+.team-meta,
+.team-description {
+    color: var(--chasse-beige);
+}
+
+.team-description {
+    max-width: 60ch;
+}
+
+/* One line of the members or hunts list of a team */
+.team-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--chasse-brown) 60%, transparent);
+}
+
+.team-row:last-child {
+    border-bottom: 0;
+}
+
+.team-row .form-select {
+    width: auto;
+}
+
+.team-role {
+    background-color: var(--chasse-beige);
+    color: var(--chasse-teal-dark);
+    font-family: var(--font-title), serif;
+    font-weight: 500;
+}
