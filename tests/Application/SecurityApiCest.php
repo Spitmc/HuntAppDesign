@@ -9,10 +9,13 @@ use App\Entity\Hunt;
 use App\Entity\Team;
 use App\Entity\User;
 use App\Enum\huntStatusEnum;
+use App\Enum\riddleTypeEnum;
 use App\Enum\rolesEnum;
 use App\Enum\teamRolesEnum;
 use App\Factory\BelongToFactory;
 use App\Factory\HuntFactory;
+use App\Factory\IncludeToFactory;
+use App\Factory\RiddleFactory;
 use App\Factory\TeamFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\ApplicationTester;
@@ -117,11 +120,28 @@ final class SecurityApiCest
     #[Examples('/api/choices')]
     #[Examples('/api/include_tos')]
     #[Examples('/api/locations')]
-    #[Examples('/api/belong_tos')]
-    public function testPlayerCannotReadHuntContent(ApplicationTester $I, Example $example): void
+    public function testOnlyAdminsReadHuntContent(ApplicationTester $I, Example $example): void
     {
         $this->actAs($I, $this->createUser('player', rolesEnum::ROLE_PLAYER));
         $I->sendGet($example[0]);
+        $I->seeResponseCodeIs(403);
+
+        $this->actAs($I, $this->createUser('designer', rolesEnum::ROLE_DESIGNER));
+        $I->sendGet($example[0]);
+        $I->seeResponseCodeIs(403);
+
+        $this->actAs($I, $this->createUser('admin', rolesEnum::ROLE_ADMIN));
+        $I->sendGet($example[0]);
+        $I->seeResponseCodeIs(200);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testPlayerCannotReadTeamMemberships(ApplicationTester $I): void
+    {
+        $this->actAs($I, $this->createUser('player', rolesEnum::ROLE_PLAYER));
+        $I->sendGet('/api/belong_tos');
 
         $I->seeResponseCodeIs(403);
     }
@@ -129,15 +149,72 @@ final class SecurityApiCest
     /**
      * @throws \Throwable
      */
-    public function testDesignerCannotPlay(ApplicationTester $I): void
+    public function testDesignerOnlySeesPublishedAndOwnTeamHunts(ApplicationTester $I): void
     {
         $designer = $this->createUser('designer', rolesEnum::ROLE_DESIGNER);
-        $hunt = $this->createHunt(huntStatusEnum::HUNT_PUBLISHED, $designer);
+        $team = $this->createTeam();
+        $this->createMembership($designer, $team);
+        $other = $this->createUser('other_designer', rolesEnum::ROLE_DESIGNER);
+        $teamDraft = $this->createHunt(huntStatusEnum::HUNT_DRAFT, $other, $team);
+        $ownDraft = $this->createHunt(huntStatusEnum::HUNT_DRAFT, $designer);
+        $otherPublished = $this->createHunt(huntStatusEnum::HUNT_PUBLISHED, $other);
+        $otherDraft = $this->createHunt(huntStatusEnum::HUNT_DRAFT, $other);
+
+        $this->actAs($I, $designer);
+        $I->sendGet('/api/hunts');
+        $ids = array_column($this->grabJson($I)['member'], 'id');
+        sort($ids);
+        $expected = [$teamDraft->getId(), $ownDraft->getId(), $otherPublished->getId()];
+        sort($expected);
+        $I->assertSame($expected, $ids);
+        $I->sendGet('/api/hunts/'.$otherDraft->getId());
+        $I->seeResponseCodeIs(404);
+
+        $this->actAs($I, $this->createUser('admin', rolesEnum::ROLE_ADMIN));
+        $I->sendGet('/api/hunts/'.$otherDraft->getId());
+        $I->seeResponseCodeIs(200);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testOnlyAdminsCreateDesignTeams(ApplicationTester $I): void
+    {
+        $this->actAs($I, $this->createUser('designer', rolesEnum::ROLE_DESIGNER));
+        $I->sendPost('/api/teams', ['teamName' => 'Pirates']);
+
+        $I->seeResponseCodeIs(403);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testDesignerCannotPlayOwnTeamHunt(ApplicationTester $I): void
+    {
+        $designer = $this->createUser('designer', rolesEnum::ROLE_DESIGNER);
+        $team = $this->createTeam();
+        $this->createMembership($designer, $team);
+        $hunt = $this->createPlayableHunt($this->createUser('teammate', rolesEnum::ROLE_DESIGNER), $team);
 
         $this->actAs($I, $designer);
         $I->sendPost('/api/hunts/'.$hunt->getId().'/runs');
 
         $I->seeResponseCodeIs(403);
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function testDesignerCanPlayAnotherTeamHunt(ApplicationTester $I): void
+    {
+        $designer = $this->createUser('designer', rolesEnum::ROLE_DESIGNER);
+        $this->createMembership($designer, $this->createTeam());
+        $hunt = $this->createPlayableHunt($this->createUser('other_designer', rolesEnum::ROLE_DESIGNER), $this->createTeam());
+
+        $this->actAs($I, $designer);
+        $I->sendPost('/api/hunts/'.$hunt->getId().'/runs');
+
+        $I->seeResponseCodeIs(201);
     }
 
     /**
@@ -185,10 +262,27 @@ final class SecurityApiCest
         return $membership;
     }
 
-    private function createHunt(huntStatusEnum $status, User $participant): Hunt
+    private function createHunt(huntStatusEnum $status, User $participant, ?Team $team = null): Hunt
     {
         /** @var Hunt $hunt */
-        $hunt = HuntFactory::createOne(['huntStatus' => $status, 'participant' => $participant]);
+        $hunt = HuntFactory::createOne([
+            'huntStatus' => $status,
+            'participant' => $participant,
+            'team' => $team ?? $this->createTeam(),
+        ]);
+
+        return $hunt;
+    }
+
+    private function createPlayableHunt(User $participant, Team $team): Hunt
+    {
+        $hunt = $this->createHunt(huntStatusEnum::HUNT_PUBLISHED, $participant, $team);
+        $riddle = RiddleFactory::createOne([
+            'hunt' => $hunt,
+            'location' => null,
+            'riddleType' => riddleTypeEnum::RIDDLE_TYPE_TEXT,
+        ]);
+        IncludeToFactory::createOne(['hunt' => $hunt, 'riddle' => $riddle, 'riddlePosition' => 1]);
 
         return $hunt;
     }
