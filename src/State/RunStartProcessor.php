@@ -43,13 +43,13 @@ final readonly class RunStartProcessor implements ProcessorInterface
             throw new \LogicException('The connected user is missing.');
         }
 
-        if ($this->security->isGranted('ROLE_DESIGNER')) {
-            throw new AccessDeniedHttpException('Les concepteurs ne peuvent pas jouer.');
-        }
-
         $hunt = $this->huntRepository->find($uriVariables['huntId']);
         if (!$hunt instanceof Hunt) {
             throw new NotFoundHttpException('Cette chasse n\'existe pas.');
+        }
+
+        if ($hunt->isManagedBy($user)) {
+            throw new AccessDeniedHttpException('Vous ne pouvez pas jouer une chasse de votre équipe.');
         }
 
         if (huntStatusEnum::HUNT_PUBLISHED !== $hunt->getHuntStatus()) {
