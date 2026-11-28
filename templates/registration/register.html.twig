@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - Chasse au Trésor{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-body p-4">
+                        <h1 class="h3 mb-4 text-center">Créer un compte</h1>
+
+                        {{ form_errors(registrationForm) }}
+
+                        {{ form_start(registrationForm) }}
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.userFirstName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(registrationForm.userFirstName, {attr: {class: 'form-control' ~ (registrationForm.userFirstName.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_errors(registrationForm.userFirstName, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.userLastName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(registrationForm.userLastName, {attr: {class: 'form-control' ~ (registrationForm.userLastName.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_errors(registrationForm.userLastName, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.userNickname, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(registrationForm.userNickname, {attr: {class: 'form-control' ~ (registrationForm.userNickname.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_errors(registrationForm.userNickname, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.userEmail, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(registrationForm.userEmail, {attr: {class: 'form-control' ~ (registrationForm.userEmail.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_errors(registrationForm.userEmail, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.plainPassword, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                            {{ form_widget(registrationForm.plainPassword, {attr: {class: 'form-control' ~ (registrationForm.plainPassword.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_errors(registrationForm.plainPassword, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <div class="mb-4 mt-4 form-check">
+                            {{ form_widget(registrationForm.agreeTerms, {attr: {class: 'form-check-input' ~ (registrationForm.agreeTerms.vars.errors|length ? ' is-invalid' : '')}}) }}
+                            {{ form_label(registrationForm.agreeTerms, null, {label_attr: {class: 'form-check-label'}}) }}
+                            {{ form_errors(registrationForm.agreeTerms, {attr: {class: 'invalid-feedback d-block'}}) }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+                        {{ form_end(registrationForm) }}
+
+                        <div class="mt-4 text-center">
+                            <p class="mb-0">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

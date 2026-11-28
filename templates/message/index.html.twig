@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Discussion · {{ team.teamName }}{% endblock %}
+
+{% block body %}
+    {% import 'hunt/ui.html.twig' as ui %}
+    {% set memberCount = team.belongTos|length %}
+
+    <div class="container py-4 py-md-5" style="max-width: 860px">
+        <a href="{{ path('app_team_show', {id: team.id}) }}" class="team-back">← {{ team.teamName }}</a>
+
+        <h1 class="page-title mt-2 mb-1">Discussion <span>de l’équipe</span></h1>
+        <p class="team-meta mb-4">
+            {{ memberCount }} membre{{ memberCount > 1 ? 's' }} · Les messages ne sont visibles que par les membres de l’équipe.
+        </p>
+
+        <div class="card card-form chat-card" data-controller="chat-thread">
+            <div class="chat-thread" data-chat-thread-target="thread" tabindex="0" aria-label="Messages de l’équipe">
+                <ul class="list-unstyled mb-0" id="team-messages">
+                    {% set previousDay = null %}
+                    {% set previousSender = null %}
+                    {% for message in messages %}
+                        {% set day = message.sendAt|date('Y-m-d') %}
+                        {% if day != previousDay %}
+                            <li class="chat-day" aria-hidden="true">
+                                <span>
+                                    {% if day == 'now'|date('Y-m-d') %}Aujourd’hui
+                                    {% elseif day == '-1 day'|date('Y-m-d') %}Hier
+                                    {% else %}{{ message.sendAt|date('d/m/Y') }}{% endif %}
+                                </span>
+                            </li>
+                            {% set previousSender = null %}
+                        {% endif %}
+                        {{ include('message/_message.html.twig', {
+                            message: message,
+                            team: team,
+                            grouped: previousSender is not null and message.sender and previousSender == message.sender.id,
+                        }) }}
+                        {% set previousDay = day %}
+                        {% set previousSender = message.sender ? message.sender.id : null %}
+                    {% else %}
+                        <li class="chat-empty">
+                            <span class="hunt-add-icon" aria-hidden="true">{{ ui.icon('chat', 40) }}</span>
+                            <span class="hunt-add-label">Aucun message pour l’instant</span>
+                            <span class="small">Lancez la discussion avec votre équipe.</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="chat-composer">
+                {{ form_start(form, {attr: {id: 'team-message-form', novalidate: 'novalidate'}}) }}
+                    {{ form_label(form.messageContent, 'Votre message', {label_attr: {class: 'visually-hidden'}}) }}
+                    <div class="d-flex align-items-end gap-2">
+                        {{ form_widget(form.messageContent, {attr: form.messageContent.vars.attr|merge({
+                            class: 'form-control chat-input' ~ (form.messageContent.vars.errors|length ? ' is-invalid' : ''),
+                            rows: 2,
+                            'data-action': 'keydown->chat-thread#submitOnEnter',
+                        })}) }}
+                        <button type="submit" class="btn btn-chasse chat-send" aria-label="Envoyer le message">
+                            {{ ui.icon('send', 20) }}
+                        </button>
+                    </div>
+                    {{ form_errors(form.messageContent, {attr: {class: 'invalid-feedback d-block'}}) }}
+                    <p class="chat-hint mb-0">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</p>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

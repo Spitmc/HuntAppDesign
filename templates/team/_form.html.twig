@@ -1,0 +1,18 @@
+{# Team form, shared by the create and edit pages. Expects teamForm, cancelPath and submitLabel. #}
+{% import 'hunt/ui.html.twig' as ui %}
+
+{{ form_start(teamForm) }}
+    {{ form_errors(teamForm) }}
+
+    <div class="card card-form mb-4">
+        <div class="card-body p-4">
+            {{ ui.row(teamForm.teamName, 'Nom de l’équipe', {placeholder: 'Ex. : Les Énigmatiques'}) }}
+            {{ ui.row(teamForm.teamDescription, 'Description', {placeholder: 'Présentez votre équipe en quelques mots'}) }}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 on-dark">
+        <a href="{{ cancelPath }}" class="btn btn-chasse-outline px-4">Annuler</a>
+        <button type="submit" class="btn btn-chasse px-4">{{ submitLabel }}</button>
+    </div>
+{{ form_end(teamForm) }}

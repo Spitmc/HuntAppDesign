@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la chasse{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1 class="page-title mb-4">Modifier la <span>chasse</span></h1>
+        {{ include('hunt/_form.html.twig', {huntForm: huntForm, hunt: hunt}) }}
+    </div>
+{% endblock %}

@@ -9,10 +9,6 @@
 /vendor/
 ###< symfony/framework-bundle ###
 /.idea/
-###> phpunit/phpunit ###
-/phpunit.xml
-/.phpunit.cache/
-###< phpunit/phpunit ###
 
 ###> symfony/asset-mapper ###
 /public/assets/
@@ -31,3 +27,7 @@ phpstan.neon
 ###> vincentlanglet/twig-cs-fixer ###
 /.twig-cs-fixer.cache
 ###< vincentlanglet/twig-cs-fixer ###
+
+###> lexik/jwt-authentication-bundle ###
+/config/jwt/*.pem
+###< lexik/jwt-authentication-bundle ###

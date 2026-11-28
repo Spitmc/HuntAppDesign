@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une équipe{% endblock %}
+
+{% block body %}
+    <div class="container py-4" style="max-width: 760px">
+        <h1 class="page-title mb-4">Créer une <span>équipe</span></h1>
+        {{ include('team/_form.html.twig', {
+            teamForm: teamForm,
+            cancelPath: path('app_team'),
+            submitLabel: 'Créer l’équipe',
+        }) }}
+    </div>
+{% endblock %}

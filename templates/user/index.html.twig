@@ -1,0 +1,182 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - Chasse au Trésor{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h5 mb-0 py-1">Mon Profil</h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Pseudo</div>
+                            <div class="col-sm-8 fw-bold">{{ userDisplay.userNickname }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Nom complet</div>
+                            <div class="col-sm-8">{{ userDisplay.userFirstName }} {{ userDisplay.userLastName }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Adresse email</div>
+                            <div class="col-sm-8">{{ userDisplay.userEmail }}</div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Membre depuis le</div>
+                            <div class="col-sm-8">{{ userDisplay.registeredAt|date('d/m/Y') }}</div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top text-center d-flex flex-column flex-md-row justify-content-md-center gap-2">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                Modifier mes informations
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                Changer de mot de passe
+                            </button>
+                            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="editProfileModalLabel">Modifier mes informations</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                {{ form_start(form) }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ form_label(form.userFirstName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userFirstName, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userFirstName) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.userLastName, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userLastName, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userLastName) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.userNickname, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(form.userNickname, {attr: {class: 'form-control'}}) }}
+                        {{ form_errors(form.userNickname) }}
+                    </div>
+
+                    <hr class="my-4">
+                    <p class="small text-muted mb-2">Veuillez entrer votre mot de passe pour confirmer ces changements.</p>
+
+                    <div class="mb-3">
+                        {{ form_label(form.currentPassword, null, {label_attr: {class: 'd-block mb-1 text-danger'}}) }}
+                        {{ form_widget(form.currentPassword, {attr: {class: 'form-control border-danger'}}) }}
+                        <div class="text-danger small mt-1">
+                            {{ form_errors(form.currentPassword) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                </div>
+                {{ form_end(form) }}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title text-danger" id="changePasswordModalLabel">Changer de mot de passe</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                {{ form_start(passwordForm) }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ form_label(passwordForm.currentPassword, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(passwordForm.currentPassword, {attr: {class: 'form-control'}}) }}
+                        <div class="text-danger small mt-1">
+                            {{ form_errors(passwordForm.currentPassword) }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-3">
+                        {{ form_label(passwordForm.newPassword.first, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(passwordForm.newPassword.first, {attr: {class: 'form-control'}}) }}
+                        <div class="text-danger small mt-1">
+                            {{ form_errors(passwordForm.newPassword.first) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(passwordForm.newPassword.second, null, {label_attr: {class: 'd-block mb-1'}}) }}
+                        {{ form_widget(passwordForm.newPassword.second, {attr: {class: 'form-control'}}) }}
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger">Modifier le mot de passe</button>
+                </div>
+                {{ form_end(passwordForm) }}
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const editModalEl = document.getElementById('editProfileModal');
+            const passwordModalEl = document.getElementById('changePasswordModal');
+
+            {% if form.vars.submitted and not form.vars.valid %}
+            const editModal = new bootstrap.Modal(editModalEl);
+            editModal.show();
+            {% endif %}
+
+            editModalEl.addEventListener('hidden.bs.modal', function () {
+                {% if form.vars.submitted and not form.vars.valid %}
+                window.location.href = '{{ path('app_user_profile') }}';
+                {% else %}
+                editModalEl.querySelector('form').reset();
+                {% endif %}
+            });
+
+            {% if passwordForm.vars.submitted and not passwordForm.vars.valid %}
+            const passwordModal = new bootstrap.Modal(passwordModalEl);
+            passwordModal.show();
+            {% endif %}
+
+            passwordModalEl.addEventListener('hidden.bs.modal', function () {
+                {% if passwordForm.vars.submitted and not passwordForm.vars.valid %}
+                window.location.href = '{{ path('app_user_profile') }}';
+                {% else %}
+                passwordModalEl.querySelector('form').reset();
+                {% endif %}
+            });
+        });
+    </script>
+{% endblock %}

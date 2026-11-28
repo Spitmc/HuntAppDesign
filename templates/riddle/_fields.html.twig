@@ -1,0 +1,112 @@
+{# Fields for a single riddle, laid out as in the mockup:
+   The "riddle-entry" controller shows the panels matching the selected type
+   (data-riddle-types="text qcm gps") and disables the fields of the hidden ones.
+   Optional fields (choices, hunt) are only rendered when the form defines them. #}
+{% import 'hunt/ui.html.twig' as ui %}
+
+{% set choice_prototype = '' %}
+{% if riddleForm.choices is defined and riddleForm.choices.vars.prototype is defined %}
+    {% set choice_prototype = include('riddle/_choice_entry.html.twig', {choiceForm: riddleForm.choices.vars.prototype}, with_context: false) %}
+{% endif %}
+
+<div data-controller="riddle-entry"
+     data-riddle-entry-choice-prototype-value="{{ choice_prototype|e('html_attr') }}"
+     data-riddle-entry-create-location-url-value="{{ path('app_location_create') }}"
+     data-riddle-entry-create-location-token-value="{{ csrf_token('create_location') }}"
+     data-action="location:created@document->riddle-entry#locationCreated">
+    {% if riddleForm.riddlePosition is defined %}
+        {{ form_widget(riddleForm.riddlePosition, {type: 'hidden', attr: {'data-riddle-position': ''}}) }}
+    {% endif %}
+    {{ form_errors(riddleForm) }}
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="riddle-heading">{{ heading }}</h2>
+        <div class="d-flex align-items-center gap-2">
+            {{ form_label(riddleForm.riddleType, 'Type', {label_attr: {class: 'field-label m-0'}}) }}
+            {{ form_widget(riddleForm.riddleType, {attr: {class: 'form-select form-select-sm riddle-type', 'data-riddle-entry-target': 'type', 'data-action': 'change->riddle-entry#sync'}}) }}
+        </div>
+    </div>
+    {{ form_errors(riddleForm.riddleType, {attr: {class: 'invalid-feedback d-block'}}) }}
+    <hr class="hunt-divider">
+
+    <div class="row g-4">
+        {# Left column: title and statement #}
+        <div class="col-lg-4">
+            {{ ui.row(riddleForm.riddleTitle, 'Titre', {placeholder: "Titre de l'énigme"}) }}
+            {{ ui.row(riddleForm.riddleStatement, 'Énoncé', {placeholder: 'Posez la question aux joueurs', 'data-riddle-entry-target': 'statement'}) }}
+        </div>
+
+        {# Middle column: hint, then what depends on the type #}
+        <div class="col-lg-5">
+            {{ ui.row(riddleForm.riddleHint, 'Indice', {placeholder: 'Un coup de pouce pour les joueurs'}) }}
+
+            {# Text: the answer the player has to type. #}
+            <div data-riddle-entry-target="panel" data-riddle-types="text" hidden>
+                {{ ui.row(riddleForm.expectedAnswer, 'Réponse attendue', {placeholder: 'La réponse que les joueurs doivent saisir'}) }}
+            </div>
+
+            {# QCM: numbered answers, the circle marks the correct one #}
+            <div class="mb-3" data-riddle-entry-target="panel" data-riddle-types="qcm" hidden>
+                {% if riddleForm.choices is defined %}
+                    <span class="field-label">Réponses <small class="fw-normal opacity-75">(cochez la bonne)</small></span>
+                    <div data-riddle-entry-target="choiceList">
+                        {% for choiceForm in riddleForm.choices %}
+                            {{ include('riddle/_choice_entry.html.twig', {choiceForm: choiceForm}, with_context: false) }}
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="hunt-add hunt-add-sm" aria-label="Ajouter une réponse" data-action="riddle-entry#addChoice">
+                        <span class="hunt-add-icon" aria-hidden="true">+</span>
+                    </button>
+                    {{ form_errors(riddleForm.choices) }}
+                    {% do riddleForm.choices.setRendered %}
+                {% else %}
+                    <p class="small mb-0">Ajoutez le champ « choices » à RiddleFormType pour saisir les réponses du QCM.</p>
+                {% endif %}
+            </div>
+
+            {# GPS: the map shows the existing Locations (read from the data-lat / data-lng attributes
+               of the <select> options, see RiddleFormType). A click on a pin selects the Location,
+               a click on the map creates a new one (POST app_location_create). #}
+            <div data-riddle-entry-target="panel" data-riddle-types="gps" hidden>
+                <span class="field-label">Carte</span>
+                <div class="riddle-map-wrap">
+                    <div class="riddle-map" data-riddle-entry-target="map"></div>
+                    <span class="riddle-map-hint" data-riddle-entry-target="mapHint">Cliquer sur la carte pour créer un lieu, sur un repère pour le choisir</span>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-8">
+                        {{ ui.row(riddleForm.location, 'Lieu', {'data-riddle-entry-target': 'location', 'data-action': 'change->riddle-entry#locationChanged'}, 'form-select form-select-sm') }}
+                    </div>
+                    <div class="col-4">
+                        {{ ui.row(riddleForm.toleranceRadiusMeters, 'Rayon (m)', {min: 5, max: 500, 'data-riddle-entry-target': 'radius', 'data-action': 'input->riddle-entry#radiusChanged'}, 'form-control form-control-sm') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Right column: image, points, duration, actions #}
+        <div class="col-lg-3">
+            {{ ui.dropzone(riddleForm.riddleImage, 'Image', true) }}
+            <div class="row g-2">
+                <div class="col-6 col-lg-12 col-xl-6">
+                    {{ ui.row(riddleForm.riddlePoints, 'Points', {min: 0}) }}
+                </div>
+                <div class="col-6 col-lg-12 col-xl-6">
+                    {{ ui.row(riddleForm.riddleEstimatedMinutes, 'Durée (min)', {min: 1}) }}
+                </div>
+            </div>
+
+            {{ actions|default('') }}
+        </div>
+    </div>
+
+    {# The "hunt" field exists only on the standalone riddle page (include_hunt = true). In the hunt, it is absent. #}
+    {% if riddleForm.hunt is defined %}
+        <div class="row mt-2">
+            <div class="col-lg-4">
+                {{ ui.row(riddleForm.hunt, 'Chasse', {}, 'form-select') }}
+            </div>
+        </div>
+    {% endif %}
+</div>

@@ -5,12 +5,14 @@ grumphp:
         composer: null
         git_blacklist:
             keywords:
-                - 'dump\('
-                - 'var_dump\('
-                - 'print_r\('
-                - 'die\('
-                - 'exit\('
-                - 'exit;'
+                - "die("
+                - "var_dump("
+                - "exit("
+                - "exit;"
+                - "print_r("
+                - "dump("
+            ignore_patterns:
+                - /^config\/(.*)/
         git_commit_message:
             enforce_capitalized_subject: false
             type_scope_conventions:

@@ -1,0 +1,17 @@
+test:
+  tags:
+    - php8.4
+    - composer
+  script:
+    - composer install --no-interaction --no-progress
+    - vendor/bin/codecept build
+    - php bin/console lexik:jwt:generate-keypair --skip-if-exists
+    - composer test
+  artifacts:
+    when: on_failure
+    paths:
+      - tests/_output/
+    exclude:
+      - tests/_output/.gitignore
+    reports:
+      junit: tests/_output/report.xml
