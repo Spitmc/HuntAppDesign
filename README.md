@@ -17,7 +17,7 @@ API et site des concepteurs pour l'application de chasses au trésor de l'IUT de
 
 Symfony 8.1, API Platform 5, EasyAdmin 5, Doctrine et PostgreSQL 16. L'API utilise des jetons JWT (LexikJWTAuthenticationBundle).
 
-PHP tourne en local. Docker Compose lance PostgreSQL, Adminer et Mailpit.
+PHP tourne en local. Docker Compose lance PostgreSQL, Adminer et Mailpit. En production, tout tourne dans Docker : voir [Déploiement en production](#déploiement-en-production).
 
 ## Prérequis
 
@@ -146,6 +146,93 @@ composer test
 ```
 
 Cette commande lance PHP CS Fixer, PHPStan, Twig CS Fixer, la vérification des fichiers YAML et les tests Codeception. `composer fix` corrige le style automatiquement. La CI GitLab exécute `composer test`.
+
+## Déploiement en production
+
+Sur le serveur, Docker Compose lance cinq services : PostgreSQL, PHP, nginx, le front et, à la demande, le chargement des fixtures. nginx écoute seulement sur `127.0.0.1:8080`. Apache, déjà installé sur le serveur, gère le nom de domaine et le HTTPS, et lui transmet les requêtes.
+
+| Adresse | Contenu |
+| --- | --- |
+| `/` | Site des concepteurs (Symfony) |
+| `/admin` | Administration EasyAdmin |
+| `/api` | API |
+| `/app/` | Application React des participants |
+
+### Prérequis
+
+- Docker et Docker Compose
+- Apache avec un certificat HTTPS pour le domaine, et les modules `proxy`, `proxy_http` et `headers`
+- Un accès à Internet pendant la construction des images (Composer, npm et les bibliothèques JavaScript du site des concepteurs)
+
+### Installation
+
+Les deux dépôts doivent être clonés dans le même dossier :
+
+```bash
+git clone https://iut-info.univ-reims.fr/gitlab/re0055/sae5-01-back.git
+git clone https://iut-info.univ-reims.fr/gitlab/re0055/sae5-01-front.git
+cd sae5-01-back
+cp .env.prod.example .env.prod.local
+```
+
+Dans `.env.prod.local`, renseignez `SITE_URL` (l'adresse publique, par exemple `https://sae.example.com`) et les trois secrets. Générez chaque secret avec `openssl rand -hex 32`. Ce fichier est ignoré par Git et n'est pas copié dans les images.
+
+Construisez et lancez la pile :
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local up -d --build --wait
+```
+
+Au démarrage, PHP attend la base puis exécute les migrations. Pendant ces quelques secondes, le site répond « 502 Bad Gateway ».
+
+Générez ensuite les clés JWT, une seule fois. Elles sont conservées dans le volume `jwt_keys` :
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local exec -u root php sh -c 'bin/console lexik:jwt:generate-keypair --skip-if-exists && chown -R www-data: config/jwt'
+```
+
+Chargez enfin les données de démonstration. Comme `composer db`, cette commande **vide la base** avant de la remplir :
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local run --rm fixtures
+```
+
+Les comptes sont ceux de [Comptes et données de démonstration](#comptes-et-données-de-démonstration).
+
+### Apache
+
+Activez les modules (Debian et Ubuntu) :
+
+```bash
+sudo a2enmod proxy proxy_http headers
+```
+
+Dans le `VirtualHost` HTTPS du domaine, ajoutez :
+
+```apache
+ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto "https"
+ProxyPass / http://127.0.0.1:8080/
+ProxyPassReverse / http://127.0.0.1:8080/
+```
+
+Puis rechargez Apache avec `sudo systemctl reload apache2`. `ProxyPreserveHost` transmet le nom de domaine à Symfony, et `X-Forwarded-Proto` lui indique que la connexion est en HTTPS. Sans ces deux lignes, Symfony produirait des adresses en `http://127.0.0.1:8080` au lieu de l'adresse publique.
+
+### Mise à jour
+
+```bash
+git -C ../sae5-01-front pull
+git pull
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local up -d --build --wait
+```
+
+La base et les clés JWT sont conservées dans des volumes. N'utilisez pas `down -v`, qui les supprime.
+
+### Variantes
+
+- Autre port local : `HTTP_PORT` dans `.env.prod.local`, et le même port dans la configuration d'Apache.
+- Front cloné ailleurs : `FRONT_PATH=<chemin du dépôt front>` dans `.env.prod.local`.
+- Journaux : `docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local logs php`.
 
 ## En cas de problème
 

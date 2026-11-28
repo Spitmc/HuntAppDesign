@@ -22,6 +22,7 @@
 bin/*
 !bin/console
 build/
+config/jwt/*.pem
 docker/db/data/
 helm/
 public/bundles/

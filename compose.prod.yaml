@@ -1,0 +1,60 @@
+# Production stack, added to compose.yaml (see the README, "Déploiement en production"):
+# docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.prod.local up -d --build
+
+services:
+  database:
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.prod.local}
+
+  php:
+    build:
+      context: .
+      target: back_prod
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment: &php_environment
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env.prod.local}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-app}?serverVersion=16&charset=utf8
+      DEFAULT_URI: ${SITE_URL:?Set SITE_URL in .env.prod.local}
+      JWT_PASSPHRASE: ${JWT_PASSPHRASE:?Set JWT_PASSPHRASE in .env.prod.local}
+      # Apache and nginx are in front of PHP: trust their X-Forwarded-* headers
+      SYMFONY_TRUSTED_PROXIES: private_ranges
+    volumes:
+      - jwt_keys:/var/www/html/config/jwt
+
+  nginx:
+    build:
+      context: .
+      target: back_nginx
+    restart: unless-stopped
+    depends_on:
+      - php
+      - front
+    # Only reachable from the server itself: Apache handles HTTPS and the domain
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+
+  front:
+    build:
+      context: ${FRONT_PATH:-../sae5-01-front}
+      args:
+        VITE_BACKEND_URL: ${SITE_URL}
+    restart: unless-stopped
+
+  # Demo data, loaded on demand only: docker compose ... run --rm fixtures
+  fixtures:
+    build:
+      context: .
+      target: back_fixtures
+    profiles:
+      - tools
+    depends_on:
+      database:
+        condition: service_healthy
+    environment: *php_environment
+
+volumes:
+  jwt_keys:
